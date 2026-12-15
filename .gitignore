@@ -1,0 +1,22 @@
+# Node
+node_modules/
+client/dist/
+client/.vite/
+coverage/
+*.tsbuildinfo
+
+# Rust
+/target/
+/server/target/
+.env
+.env.*
+!.env.example
+
+# Local data, credentials, generated output
+*.log
+.DS_Store
+scripts/generated/
+
+# Python
+__pycache__/
+.venv/

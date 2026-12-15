@@ -1,0 +1,72 @@
+import { defineConfig, loadEnv } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, '.', '');
+  const apiTarget = env.VITE_DEV_API_TARGET || 'http://127.0.0.1:7860';
+
+  return {
+    plugins: [
+      react(),
+      VitePWA({
+        registerType: 'prompt',
+        includeAssets: ['favicon.svg', 'offline.html', 'icons/icon-192.png', 'icons/icon-512.png'],
+        manifest: {
+          name: 'QuizBlast — Play together',
+          short_name: 'QuizBlast',
+          description: 'Quick, lively quizzes for classrooms and friends.',
+          theme_color: '#f8f4eb',
+          background_color: '#f8f4eb',
+          display: 'standalone',
+          orientation: 'any',
+          icons: [
+            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+          additionalManifestEntries: [{ url: '/offline.html', revision: '1' }],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
+          runtimeCaching: [
+            {
+              urlPattern: ({ url, request }) => request.method === 'GET' && !request.headers.has('Authorization') && (url.pathname === '/api/v1/quizzes' || url.pathname === '/api/v1/categories'),
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'quizblast-api-v1',
+                expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 4 },
+                cacheableResponse: { statuses: [0, 200] }
+              }
+            },
+            {
+              urlPattern: ({ url }) => /\.(?:png|jpe?g|webp|avif)$/.test(url.pathname) && /imgbb|quizblast/i.test(url.hostname + url.pathname),
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'quizblast-images-v1', expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 14 } }
+            },
+            {
+              urlPattern: ({ request }) => request.destination === 'font',
+              handler: 'CacheFirst',
+              options: { cacheName: 'quizblast-fonts-v1', expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 365 } }
+            }
+          ]
+        },
+        devOptions: { enabled: false }
+      })
+    ],
+    server: {
+      host: '0.0.0.0',
+      port: 5173,
+      strictPort: true,
+      allowedHosts: ['.e2b.app'],
+      proxy: {
+        '/api/v1': { target: apiTarget, changeOrigin: true },
+        '/socket.io': { target: apiTarget, changeOrigin: true, ws: true }
+      }
+    },
+    preview: { host: '0.0.0.0', port: 4173, allowedHosts: ['.e2b.app'] },
+    build: { sourcemap: false, target: 'es2022', cssCodeSplit: true }
+  };
+});

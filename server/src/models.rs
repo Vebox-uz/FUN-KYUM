@@ -1,0 +1,115 @@
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use uuid::Uuid;
+use validator::Validate;
+
+#[derive(Debug, Clone, Serialize, Deserialize, Validate)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct QuizDraft {
+    #[validate(length(min = 4, max = 90))]
+    pub title: String,
+    #[validate(length(max = 280))]
+    pub description: String,
+    #[validate(length(min = 2, max = 60))]
+    pub category: String,
+    pub difficulty: Difficulty,
+    pub visibility: Visibility,
+    #[serde(default = "default_background")]
+    #[validate(length(min = 2, max = 24))]
+    pub background: String,
+    #[validate(length(min = 1, max = 50))]
+    pub questions: Vec<QuestionDraft>,
+}
+
+fn default_background() -> String { "orbit".to_owned() }
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]#[serde(rename_all = "lowercase")]
+pub enum Difficulty { Easy, Medium, Hard, Expert }
+impl Difficulty { pub fn as_str(&self) -> &'static str { match self { Self::Easy => "easy", Self::Medium => "medium", Self::Hard => "hard", Self::Expert => "expert" } } }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]#[serde(rename_all = "lowercase")]
+pub enum Visibility { Private, Unlisted, Public }
+impl Visibility { pub fn as_str(&self) -> &'static str { match self { Self::Private => "private", Self::Unlisted => "unlisted", Self::Public => "public" } } }
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]#[serde(rename_all = "snake_case")]
+pub enum QuestionType { MultipleChoice, MultiSelect, TrueFalse, TypeAnswer, NumberGuess, Image }
+impl QuestionType { pub fn as_str(&self) -> &'static str { match self { Self::MultipleChoice => "multiple_choice", Self::MultiSelect => "multi_select", Self::TrueFalse => "true_false", Self::TypeAnswer => "type_answer", Self::NumberGuess => "number_guess", Self::Image => "image" } } }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]#[serde(rename_all = "lowercase")]
+pub enum Points { Standard, Double, None }
+impl Points { pub fn as_str(&self) -> &'static str { match self { Self::Standard => "standard", Self::Double => "double", Self::None => "none" } } }
+
+#[derive(Debug, Clone, Serialize, Deserialize, Validate)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct QuestionDraft {
+    pub id: Option<Uuid>,
+    #[serde(rename = "type")]
+    pub kind: QuestionType,
+    #[validate(length(min = 4, max = 240))]
+    pub prompt: String,
+    #[serde(default)]
+    pub options: Vec<QuestionOption>,
+    pub answer: Value,
+    #[serde(default)]
+    pub accepted_answers: Vec<String>,
+    #[serde(default)]
+    pub tolerance: f64,
+    #[serde(default = "default_timer")]
+    pub timer_seconds: i16,
+    #[serde(default)]
+    pub points: Points,
+    #[serde(default)]
+    pub explanation: String,
+    pub image_url: Option<String>,
+}
+fn default_timer() -> i16 { 20 }
+impl Default for Points { fn default() -> Self { Self::Standard } }
+#[derive(Debug, Clone, Serialize, Deserialize, Validate)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct QuestionOption {
+    pub id: String,
+    #[validate(length(min = 1, max = 100))]
+    pub text: String,
+    pub shape: Option<String>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuizOwner { pub id: String, pub name: String, pub verified: bool, pub demo: bool }
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct QuizQuestion {
+    pub id: Uuid,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub prompt: String,
+    pub options: Vec<QuestionOption>,
+    pub answer: Value,
+    pub accepted_answers: Vec<String>,
+    pub tolerance: f64,
+    pub timer_seconds: i16,
+    pub points: String,
+    pub explanation: String,
+    pub image_url: Option<String>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Quiz {
+    pub id: Uuid,
+    pub title: String,
+    pub description: String,
+    pub category: String,
+    pub difficulty: String,
+    pub visibility: String,
+    pub questions: Vec<QuizQuestion>,
+    pub question_count: i64,
+    pub like_count: i64,
+    pub play_count: i64,
+    pub liked: bool,
+    pub owner: QuizOwner,
+    pub updated_at: DateTime<Utc>,
+    pub background: String,
+}
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct User { pub id: Uuid, pub display_name: String, pub email: String }
+#[derive(Debug, sqlx::FromRow)]
+pub struct UserRow { pub id: Uuid, pub display_name: String, pub email: String, pub password_hash: String, pub verified: bool, pub failed_login_attempts: i32, pub locked_until: Option<DateTime<Utc>>, pub token_version: i32 }
+impl From<UserRow> for User { fn from(row: UserRow) -> Self { Self { id: row.id, display_name: row.display_name, email: row.email } } }
