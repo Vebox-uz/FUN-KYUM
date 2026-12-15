@@ -1,0 +1,926 @@
+{
+  "English Grammar: Present Simple": [
+    [
+      "study",
+      "is studying",
+      "studied"
+    ],
+    [
+      "has",
+      "are having",
+      "had"
+    ],
+    [
+      "Do",
+      "Is",
+      "Did"
+    ],
+    [
+      "am not drinking",
+      "did not drink",
+      "does not drink"
+    ],
+    [
+      "move",
+      "is moving",
+      "moved"
+    ],
+    [
+      "visits",
+      "are visiting",
+      "visited"
+    ],
+    [
+      "do",
+      "is",
+      "did"
+    ],
+    [
+      "boil",
+      "is boiling",
+      "boiled"
+    ],
+    [
+      "watch",
+      "is watching",
+      "watched"
+    ],
+    [
+      "does",
+      "is",
+      "did"
+    ],
+    [
+      "give",
+      "is giving",
+      "gave"
+    ],
+    [
+      "stops",
+      "are stopping",
+      "stopped"
+    ],
+    [
+      "clean",
+      "is cleaning",
+      "cleaned"
+    ],
+    [
+      "understands",
+      "am understanding",
+      "understood"
+    ],
+    [
+      "barks",
+      "are barking",
+      "barked"
+    ]
+  ],
+  "English Grammar: Present Continuous": [
+    [
+      "is dancing",
+      "dance",
+      "were dancing"
+    ],
+    [
+      "do",
+      "is doing",
+      "was doing"
+    ],
+    [
+      "are taking",
+      "takes",
+      "was taking"
+    ],
+    [
+      "is preparing",
+      "prepare",
+      "were preparing"
+    ],
+    [
+      "Do",
+      "Did",
+      "Is"
+    ],
+    [
+      "are sleeping",
+      "sleeps",
+      "was sleeping"
+    ],
+    [
+      "are cooking",
+      "cooks",
+      "was cooking"
+    ],
+    [
+      "do",
+      "did",
+      "is"
+    ],
+    [
+      "are presenting",
+      "presents",
+      "was presenting"
+    ],
+    [
+      "work",
+      "is working",
+      "was working"
+    ],
+    [
+      "are getting",
+      "gets",
+      "was getting"
+    ],
+    [
+      "speak",
+      "is speaking",
+      "were speaking"
+    ],
+    [
+      "stay",
+      "is staying",
+      "were staying"
+    ],
+    [
+      "does",
+      "did",
+      "are"
+    ],
+    [
+      "are barking",
+      "barks",
+      "was barking"
+    ]
+  ],
+  "English Grammar: Past Simple": [
+    [
+      "visit",
+      "visits",
+      "were visiting"
+    ],
+    [
+      "buy",
+      "buys",
+      "was buying"
+    ],
+    [
+      "walk",
+      "walks",
+      "were walking"
+    ],
+    [
+      "Do",
+      "Does",
+      "Were"
+    ],
+    [
+      "eat",
+      "eats",
+      "was eating"
+    ],
+    [
+      "lose",
+      "loses",
+      "was losing"
+    ],
+    [
+      "arrive",
+      "arrives",
+      "was arriving"
+    ],
+    [
+      "send",
+      "sends",
+      "was sending"
+    ],
+    [
+      "take",
+      "takes",
+      "was taking"
+    ],
+    [
+      "meet",
+      "meets",
+      "was meeting"
+    ],
+    [
+      "travels",
+      "traveled",
+      "traveling"
+    ],
+    [
+      "cook",
+      "cooks",
+      "were cooking"
+    ],
+    [
+      "sleep",
+      "sleeps",
+      "was sleeping"
+    ],
+    [
+      "choose",
+      "chooses",
+      "was choosing"
+    ],
+    [
+      "finish",
+      "finishes",
+      "was finishing"
+    ]
+  ],
+  "English Grammar: Future Forms": [
+    [
+      "is going to",
+      "will be",
+      "would"
+    ],
+    [
+      "will",
+      "is",
+      "would"
+    ],
+    [
+      "is",
+      "am",
+      "was"
+    ],
+    [
+      "is leaving",
+      "will leave",
+      "left"
+    ],
+    [
+      "am going to",
+      "would",
+      "am"
+    ],
+    [
+      "will",
+      "is",
+      "was going to"
+    ],
+    [
+      "is",
+      "am",
+      "was"
+    ],
+    [
+      "do not",
+      "would not",
+      "am not"
+    ],
+    [
+      "will",
+      "is going to",
+      "was going to"
+    ],
+    [
+      "is going to",
+      "would",
+      "are"
+    ],
+    [
+      "is",
+      "am",
+      "were"
+    ],
+    [
+      "will arrive",
+      "is arriving",
+      "arrived"
+    ],
+    [
+      "will",
+      "are",
+      "were going to"
+    ],
+    [
+      "will see",
+      "am going to see",
+      "was seeing"
+    ],
+    [
+      "are going to",
+      "would",
+      "will be"
+    ]
+  ],
+  "English Grammar: Must, Have To, Should & Can": [
+    [
+      "must",
+      "has to",
+      "had to"
+    ],
+    [
+      "must",
+      "could",
+      "should have"
+    ],
+    [
+      "Could",
+      "Do",
+      "May"
+    ],
+    [
+      "mustn't",
+      "should not",
+      "do not have to"
+    ],
+    [
+      "must",
+      "has to",
+      "had to"
+    ],
+    [
+      "have to",
+      "should",
+      "must have"
+    ],
+    [
+      "must not",
+      "do not have to",
+      "did not have to"
+    ],
+    [
+      "must",
+      "have to",
+      "will have to"
+    ],
+    [
+      "could",
+      "must",
+      "should"
+    ],
+    [
+      "does not have to",
+      "did not have to",
+      "will not have to"
+    ],
+    [
+      "Should",
+      "Will",
+      "Do"
+    ],
+    [
+      "must",
+      "has to",
+      "had to"
+    ],
+    [
+      "should to",
+      "shoulds",
+      "should have"
+    ],
+    [
+      "must",
+      "have to",
+      "will have to"
+    ],
+    [
+      "mustn't",
+      "should not",
+      "do not have to"
+    ]
+  ],
+  "English Grammar: Articles & Quantifiers": [
+    [
+      "a",
+      "the",
+      "some"
+    ],
+    [
+      "A",
+      "Some",
+      "One"
+    ],
+    [
+      "an",
+      "the",
+      "some"
+    ],
+    [
+      "some",
+      "many",
+      "a few"
+    ],
+    [
+      "some",
+      "several",
+      "many"
+    ],
+    [
+      "many",
+      "few",
+      "little"
+    ],
+    [
+      "much",
+      "few",
+      "little"
+    ],
+    [
+      "a",
+      "the",
+      "some"
+    ],
+    [
+      "many",
+      "several",
+      "a few"
+    ],
+    [
+      "many",
+      "few",
+      "several"
+    ],
+    [
+      "many",
+      "little",
+      "much"
+    ],
+    [
+      "few",
+      "many",
+      "several"
+    ],
+    [
+      "any",
+      "many",
+      "few"
+    ],
+    [
+      "three",
+      "five",
+      "six"
+    ],
+    [
+      "a",
+      "an",
+      "some"
+    ]
+  ],
+  "English Grammar: Prepositions": [
+    [
+      "on",
+      "in",
+      "by"
+    ],
+    [
+      "at",
+      "on",
+      "since"
+    ],
+    [
+      "in",
+      "at",
+      "by"
+    ],
+    [
+      "above",
+      "under",
+      "inside"
+    ],
+    [
+      "on",
+      "behind",
+      "beside"
+    ],
+    [
+      "among",
+      "beside",
+      "opposite"
+    ],
+    [
+      "through",
+      "along",
+      "under"
+    ],
+    [
+      "in",
+      "on",
+      "by"
+    ],
+    [
+      "for",
+      "during",
+      "until"
+    ],
+    [
+      "since",
+      "during",
+      "from"
+    ],
+    [
+      "on",
+      "at",
+      "for"
+    ],
+    [
+      "across",
+      "along",
+      "into"
+    ],
+    [
+      "through",
+      "across",
+      "over"
+    ],
+    [
+      "beside",
+      "near",
+      "behind"
+    ],
+    [
+      "at",
+      "on",
+      "during"
+    ]
+  ],
+  "English Grammar: Present Perfect": [
+    [
+      "has finished",
+      "had finished",
+      "have finish"
+    ],
+    [
+      "be",
+      "being",
+      "was"
+    ],
+    [
+      "receive",
+      "receives",
+      "receiving"
+    ],
+    [
+      "try",
+      "tries",
+      "trying"
+    ],
+    [
+      "has lived",
+      "had lived",
+      "have live"
+    ],
+    [
+      "had just eaten",
+      "have just eaten",
+      "has just eat"
+    ],
+    [
+      "has lost",
+      "had lost",
+      "have lose"
+    ],
+    [
+      "has seen",
+      "had seen",
+      "have saw"
+    ],
+    [
+      "study",
+      "studies",
+      "studying"
+    ],
+    [
+      "have read",
+      "had read",
+      "has reading"
+    ],
+    [
+      "has never visited",
+      "had never visited",
+      "have never visit"
+    ],
+    [
+      "have not cleaned",
+      "had not cleaned",
+      "has not clean"
+    ],
+    [
+      "has just arrived",
+      "had just arrived",
+      "have just arrive"
+    ],
+    [
+      "Have",
+      "Did",
+      "Is"
+    ],
+    [
+      "has never ridden",
+      "had never ridden",
+      "have never rode"
+    ]
+  ],
+  "English Grammar: Pronouns & Possessives": [
+    [
+      "Her",
+      "Hers",
+      "They"
+    ],
+    [
+      "him",
+      "he",
+      "himself"
+    ],
+    [
+      "your",
+      "yourself",
+      "you"
+    ],
+    [
+      "themselves",
+      "ours",
+      "us"
+    ],
+    [
+      "she",
+      "hers",
+      "herself"
+    ],
+    [
+      "it's",
+      "it",
+      "itself"
+    ],
+    [
+      "our",
+      "us",
+      "ourselves"
+    ],
+    [
+      "theirs",
+      "them",
+      "they"
+    ],
+    [
+      "I",
+      "my",
+      "mine"
+    ],
+    [
+      "Whom",
+      "Whose",
+      "Which"
+    ],
+    [
+      "whom",
+      "whose",
+      "which"
+    ],
+    [
+      "our",
+      "us",
+      "ourselves"
+    ],
+    [
+      "himself",
+      "herself",
+      "themselves"
+    ],
+    [
+      "they",
+      "their",
+      "theirs"
+    ],
+    [
+      "your",
+      "you",
+      "yourself"
+    ]
+  ],
+  "English Grammar: Comparatives & Superlatives": [
+    [
+      "fast",
+      "fastest",
+      "more fast"
+    ],
+    [
+      "exciting",
+      "more exciting",
+      "excitingest"
+    ],
+    [
+      "expensive",
+      "most expensive",
+      "expensiver"
+    ],
+    [
+      "cold",
+      "coldest",
+      "more cold"
+    ],
+    [
+      "good",
+      "better",
+      "most good"
+    ],
+    [
+      "large",
+      "larger",
+      "most large"
+    ],
+    [
+      "easy",
+      "easiest",
+      "more easy"
+    ],
+    [
+      "fluently",
+      "most fluently",
+      "fluenter"
+    ],
+    [
+      "warmer",
+      "warmest",
+      "more warm"
+    ],
+    [
+      "more crowded",
+      "crowdeder",
+      "least crowded"
+    ],
+    [
+      "tall",
+      "taller",
+      "most tall"
+    ],
+    [
+      "good",
+      "best",
+      "more good"
+    ],
+    [
+      "short",
+      "shorter",
+      "most short"
+    ],
+    [
+      "heavy",
+      "heaviest",
+      "more heavy"
+    ],
+    [
+      "bad",
+      "worse",
+      "most bad"
+    ]
+  ],
+  "English Grammar: Zero, First & Second Conditionals": [
+    [
+      "melt",
+      "is melting",
+      "would melt"
+    ],
+    [
+      "stay",
+      "would stay",
+      "will stays"
+    ],
+    [
+      "will study",
+      "study",
+      "would studied"
+    ],
+    [
+      "does not grow",
+      "will not grow",
+      "would not grow"
+    ],
+    [
+      "pass",
+      "would pass",
+      "will passes"
+    ],
+    [
+      "will wait",
+      "wait",
+      "would waited"
+    ],
+    [
+      "boil",
+      "is boiling",
+      "would boil"
+    ],
+    [
+      "catch",
+      "would catch",
+      "will catches"
+    ],
+    [
+      "will tell",
+      "tell",
+      "would told"
+    ],
+    [
+      "gets",
+      "will get",
+      "would get"
+    ],
+    [
+      "miss",
+      "would miss",
+      "will misses"
+    ],
+    [
+      "will travel",
+      "travel",
+      "would to travel"
+    ],
+    [
+      "leave",
+      "will leave",
+      "would leave"
+    ],
+    [
+      "go",
+      "would go",
+      "will goes"
+    ],
+    [
+      "start",
+      "is starting",
+      "would start"
+    ]
+  ],
+  "English Grammar: Passive & Reported Speech": [
+    [
+      "was spoken",
+      "are spoken",
+      "is speaking"
+    ],
+    [
+      "is built",
+      "were built",
+      "was building"
+    ],
+    [
+      "is announced",
+      "were announced",
+      "will announce"
+    ],
+    [
+      "was cleaned",
+      "are cleaned",
+      "is cleaning"
+    ],
+    [
+      "was stolen",
+      "had been stolen",
+      "has stolen"
+    ],
+    [
+      "is",
+      "were",
+      "has been"
+    ],
+    [
+      "are",
+      "was",
+      "have been"
+    ],
+    [
+      "can",
+      "would",
+      "could to"
+    ],
+    [
+      "are being done",
+      "was being done",
+      "is done"
+    ],
+    [
+      "will open",
+      "will be open",
+      "will opened"
+    ],
+    [
+      "like",
+      "likes",
+      "had liked"
+    ],
+    [
+      "is baked",
+      "were baked",
+      "was baking"
+    ],
+    [
+      "is made",
+      "were made",
+      "are making"
+    ],
+    [
+      "has",
+      "have",
+      "did"
+    ],
+    [
+      "send",
+      "sends",
+      "sending"
+    ]
+  ]
+}

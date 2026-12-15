@@ -1,0 +1,1542 @@
+{
+  "AI and Data: Clear Thinking": [
+    [
+      "A fixed list of hand-written answers",
+      "Random guesses without feedback",
+      "A single hand-coded rule"
+    ],
+    [
+      "A test set used for final evaluation",
+      "A validation set used for tuning",
+      "A set of predictions produced by a model"
+    ],
+    [
+      "Labels attached to examples",
+      "The model's final predictions",
+      "Examples stored for testing"
+    ],
+    [
+      "Training a model on examples",
+      "Fine-tuning its parameters",
+      "Evaluating its accuracy"
+    ],
+    [
+      "A biased output",
+      "Overfitting to training examples",
+      "Data leakage into a test set"
+    ],
+    [
+      "Slower inference",
+      "Smaller data files",
+      "More accurate outputs in every case"
+    ],
+    [
+      "Unlabeled examples",
+      "Reward signals",
+      "A fixed list of hand-written rules"
+    ],
+    [
+      "Predictions from labeled examples",
+      "Actions chosen to maximize a reward",
+      "Rules written by a programmer"
+    ],
+    [
+      "A list of hand-written rules",
+      "A table of stored examples",
+      "A computer chip with no learned connections"
+    ],
+    [
+      "The next sentence as one fixed unit",
+      "The previous words in a text",
+      "A random token unrelated to context"
+    ],
+    [
+      "A grammar rule",
+      "A label attached to an example",
+      "A unit of computer memory"
+    ],
+    [
+      "A variable or feature",
+      "A single cell value",
+      "The table's column headings"
+    ],
+    [
+      "Yes, every time",
+      "Yes, if it appears in many samples",
+      "Yes, if one variable changes first"
+    ],
+    [
+      "Collect as much information as possible",
+      "Delete all data immediately",
+      "Encrypt every field"
+    ],
+    [
+      "Labels existing examples",
+      "Sorts records into fixed groups",
+      "Compresses files to use less space"
+    ]
+  ],
+  "Numbers, Patterns, and Percents": [
+    [
+      "An odd whole number",
+      "A number divisible only by itself and zero",
+      "A whole number with exactly three positive divisors"
+    ],
+    [
+      "No, because it is odd",
+      "No, because it is neither positive nor negative",
+      "No, because only positive numbers can be even"
+    ],
+    [
+      "10",
+      "11",
+      "13"
+    ],
+    [
+      "124",
+      "134",
+      "154"
+    ],
+    [
+      "Area divided by radius",
+      "Circumference divided by radius",
+      "Diameter divided by area"
+    ],
+    [
+      "Per thousand",
+      "Per ten",
+      "Per one"
+    ],
+    [
+      "The most frequent value",
+      "The difference between the highest and lowest values",
+      "The sum divided by the number of values"
+    ],
+    [
+      "Multiply all the values",
+      "Subtract the smallest value from the largest",
+      "Choose the middle value"
+    ],
+    [
+      "The middle value",
+      "The arithmetic average",
+      "The difference between the largest and smallest values"
+    ],
+    [
+      "0.25",
+      "0.5",
+      "0.6"
+    ],
+    [
+      "One fifth",
+      "One half",
+      "Three quarters"
+    ],
+    [
+      "16",
+      "25",
+      "64"
+    ],
+    [
+      "4",
+      "6",
+      "7"
+    ],
+    [
+      "100",
+      "10,000",
+      "1"
+    ],
+    [
+      "24",
+      "100",
+      "3,600"
+    ]
+  ],
+  "Reasoning Gym": [
+    [
+      "24",
+      "30",
+      "64"
+    ],
+    [
+      "11",
+      "13",
+      "15"
+    ],
+    [
+      "7",
+      "9",
+      "10"
+    ],
+    [
+      "6",
+      "24",
+      "48"
+    ],
+    [
+      "All Lazzies are Bloops",
+      "Some Bloops are not Razzies",
+      "No Bloops are Lazzies"
+    ],
+    [
+      "Wednesday",
+      "Friday",
+      "Saturday"
+    ],
+    [
+      "Five",
+      "Seven",
+      "Eight"
+    ],
+    [
+      "10",
+      "1,000",
+      "10,000"
+    ],
+    [
+      "45 degrees",
+      "60 degrees",
+      "180 degrees"
+    ],
+    [
+      "4",
+      "10",
+      "15"
+    ],
+    [
+      "24",
+      "36",
+      "60"
+    ],
+    [
+      "0.45",
+      "0.05",
+      "0.49"
+    ],
+    [
+      "Six",
+      "Ten",
+      "Twelve"
+    ],
+    [
+      "5",
+      "8",
+      "12"
+    ],
+    [
+      "35",
+      "45",
+      "50"
+    ]
+  ],
+  "Puzzles and Word Logic": [
+    [
+      "An anagram",
+      "An acronym",
+      "A homophone"
+    ],
+    [
+      "A palindrome",
+      "A homophone",
+      "A synonym"
+    ],
+    [
+      "A piano",
+      "A calculator",
+      "A computer mouse"
+    ],
+    [
+      "A bath mat",
+      "A shower curtain",
+      "A bar of soap"
+    ],
+    [
+      "A wristwatch",
+      "A sundial",
+      "A calendar"
+    ],
+    [
+      "A globe",
+      "A satellite photograph",
+      "A street sign"
+    ],
+    [
+      "A thimble",
+      "A spool",
+      "A button"
+    ],
+    [
+      "A postmark",
+      "A return address",
+      "A cancellation mark"
+    ],
+    [
+      "A jar",
+      "A can",
+      "A cup"
+    ],
+    [
+      "A hairbrush",
+      "A hair clip",
+      "A mirror"
+    ],
+    [
+      "Your age",
+      "Your hometown",
+      "Your birthday"
+    ],
+    [
+      "A newspaper",
+      "A magazine",
+      "A poster"
+    ],
+    [
+      "Your height",
+      "Your shoe size",
+      "Your birth month"
+    ],
+    [
+      "A sieve",
+      "A colander",
+      "A mesh net"
+    ],
+    [
+      "A teacup",
+      "A kettle",
+      "A thermos"
+    ]
+  ],
+  "The Kitchen Lab": [
+    [
+      "A bacterium",
+      "A mold",
+      "A protozoan"
+    ],
+    [
+      "Baking powder",
+      "Washing soda",
+      "Cream of tartar"
+    ],
+    [
+      "90 degrees Celsius",
+      "95 degrees Celsius",
+      "110 degrees Celsius"
+    ],
+    [
+      "The Maillard reaction",
+      "Oxidation",
+      "Fermentation"
+    ],
+    [
+      "Caramelization",
+      "Oxidation",
+      "Enzymatic browning"
+    ],
+    [
+      "Aeration",
+      "Gelatinization",
+      "Coagulation"
+    ],
+    [
+      "Starch",
+      "Yeast",
+      "Albumin"
+    ],
+    [
+      "Starch granules",
+      "Gas bubbles",
+      "Yeast cells"
+    ],
+    [
+      "Poaching",
+      "Boiling",
+      "Steaming"
+    ],
+    [
+      "Braising",
+      "Roasting",
+      "Steaming"
+    ],
+    [
+      "Oxygen",
+      "Nitrogen",
+      "Helium"
+    ],
+    [
+      "Add acidity",
+      "Sweeten food",
+      "Thicken a sauce"
+    ],
+    [
+      "Malic acid",
+      "Acetic acid",
+      "Lactic acid"
+    ],
+    [
+      "It lowers water's boiling point",
+      "It removes all moisture",
+      "It stops heat from entering"
+    ],
+    [
+      "It melts",
+      "It evaporates",
+      "It condenses"
+    ]
+  ],
+  "Ingredients Around the World": [
+    [
+      "A coffee bean",
+      "A carob pod",
+      "A vanilla bean"
+    ],
+    [
+      "A fern",
+      "A grass",
+      "A conifer"
+    ],
+    [
+      "A rose",
+      "A tulip",
+      "An iris"
+    ],
+    [
+      "Its leaves",
+      "Its roots",
+      "Its seeds"
+    ],
+    [
+      "Its seeds",
+      "Its leaves",
+      "Its roots"
+    ],
+    [
+      "Wheat",
+      "Maize",
+      "Barley"
+    ],
+    [
+      "Bread wheat",
+      "Spelt",
+      "Einkorn"
+    ],
+    [
+      "Chickpea curds",
+      "Wheat gluten",
+      "Cow's-milk curds"
+    ],
+    [
+      "Chickpeas",
+      "Lentils",
+      "Peanuts"
+    ],
+    [
+      "Birch sap",
+      "Agave nectar",
+      "Sugar-cane juice"
+    ],
+    [
+      "The coffee plant",
+      "The cacao tree",
+      "The rooibos shrub"
+    ],
+    [
+      "Its leaves",
+      "Its roots",
+      "Its flowers"
+    ],
+    [
+      "Sunflower seeds",
+      "Avocados",
+      "Sesame seeds"
+    ],
+    [
+      "Lentils",
+      "Kidney beans",
+      "Split peas"
+    ],
+    [
+      "A true cereal grain",
+      "A legume",
+      "A nut"
+    ]
+  ],
+  "Nutrition, Taste, and the Senses": [
+    [
+      "Fatty acids",
+      "Simple sugars",
+      "Nucleotides"
+    ],
+    [
+      "Fats",
+      "Proteins",
+      "Vitamins"
+    ],
+    [
+      "Building antibodies",
+      "Storing genetic information",
+      "Transporting oxygen"
+    ],
+    [
+      "Vitamin A",
+      "Vitamin D",
+      "Vitamin B12"
+    ],
+    [
+      "Potassium",
+      "Iron",
+      "Sodium"
+    ],
+    [
+      "Calcium",
+      "Potassium",
+      "Magnesium"
+    ],
+    [
+      "Sweet",
+      "Bitter",
+      "Sour"
+    ],
+    [
+      "Bitter",
+      "Salty",
+      "Sweet"
+    ],
+    [
+      "Sour",
+      "Bitter",
+      "Umami"
+    ],
+    [
+      "Sour",
+      "Salty",
+      "Sweet"
+    ],
+    [
+      "Sweet",
+      "Bitter",
+      "Umami"
+    ],
+    [
+      "Protein",
+      "Starch",
+      "Fat"
+    ],
+    [
+      "Fruit juice",
+      "Plain milk",
+      "A sports drink"
+    ],
+    [
+      "Nutrients per serving",
+      "Calories per gram",
+      "Price per nutrient"
+    ],
+    [
+      "Olfactory receptors",
+      "Salivary glands",
+      "Touch receptors"
+    ]
+  ],
+  "Stories, Books, and Big Ideas": [
+    [
+      "Christopher Marlowe",
+      "Ben Jonson",
+      "John Webster"
+    ],
+    [
+      "Virgil",
+      "Sophocles",
+      "Hesiod"
+    ],
+    [
+      "Lope de Vega",
+      "Gabriel García Márquez",
+      "Dante Alighieri"
+    ],
+    [
+      "Jane Austen",
+      "Emily Brontë",
+      "Bram Stoker"
+    ],
+    [
+      "George Eliot",
+      "Charlotte Brontë",
+      "Mary Shelley"
+    ],
+    [
+      "Aldous Huxley",
+      "Ray Bradbury",
+      "H. G. Wells"
+    ],
+    [
+      "Jules Verne",
+      "Albert Camus",
+      "Victor Hugo"
+    ],
+    [
+      "12",
+      "16",
+      "18"
+    ],
+    [
+      "Assonance",
+      "Consonance",
+      "Rhyme"
+    ],
+    [
+      "A simile",
+      "Personification",
+      "Hyperbole"
+    ],
+    [
+      "A metaphor",
+      "An analogy",
+      "Personification"
+    ],
+    [
+      "The antagonist",
+      "The narrator",
+      "The author"
+    ],
+    [
+      "A motif",
+      "A theme",
+      "A plot"
+    ],
+    [
+      "The protagonist",
+      "The author",
+      "The reader"
+    ],
+    [
+      "A novel",
+      "A biography",
+      "An encyclopedia"
+    ]
+  ],
+  "Word Roots and Grammar": [
+    [
+      "A verb",
+      "An adjective",
+      "An adverb"
+    ],
+    [
+      "A noun",
+      "An adjective",
+      "An adverb"
+    ],
+    [
+      "An adverb",
+      "A noun",
+      "A pronoun"
+    ],
+    [
+      "An adjective",
+      "A noun",
+      "A conjunction"
+    ],
+    [
+      "An antonym",
+      "A homonym",
+      "A homophone"
+    ],
+    [
+      "A synonym",
+      "A homonym",
+      "A homophone"
+    ],
+    [
+      "After the root",
+      "Within the root",
+      "At the end of a sentence"
+    ],
+    [
+      "Before the root",
+      "Within the root",
+      "At the start of a sentence"
+    ],
+    [
+      "Homonyms",
+      "Homographs",
+      "Synonyms"
+    ],
+    [
+      "Capitalization",
+      "Sentence endings",
+      "Quotation"
+    ],
+    [
+      "A period",
+      "A comma",
+      "An exclamation mark"
+    ],
+    [
+      "Childs",
+      "Childes",
+      "Childrens"
+    ],
+    [
+      "Runned",
+      "Running",
+      "Runs"
+    ],
+    [
+      "A, E, I, O, and Y",
+      "A, I, O, U, and Y",
+      "A, E, I, U, and Y"
+    ],
+    [
+      "A phrase",
+      "A dependent clause",
+      "A sentence fragment"
+    ]
+  ],
+  "Art Materials and Movements": [
+    [
+      "Cyan, magenta, and yellow",
+      "Red, green, and blue",
+      "Red, yellow, and green"
+    ],
+    [
+      "Paper",
+      "A wood panel",
+      "A wall"
+    ],
+    [
+      "Oil paint",
+      "Acrylic paint",
+      "Tempera paint"
+    ],
+    [
+      "Painting",
+      "Printmaking",
+      "Drawing"
+    ],
+    [
+      "Shading",
+      "Foreshortening",
+      "Symmetry"
+    ],
+    [
+      "Pierre-Auguste Renoir",
+      "Edgar Degas",
+      "Vincent van Gogh"
+    ],
+    [
+      "Surrealism",
+      "Impressionism",
+      "Expressionism"
+    ],
+    [
+      "Baroque",
+      "Neoclassicism",
+      "Romanticism"
+    ],
+    [
+      "A mosaic",
+      "Tempera painting",
+      "Encaustic painting"
+    ],
+    [
+      "A mosaic",
+      "An assemblage",
+      "A photographic series"
+    ],
+    [
+      "Sfumato",
+      "Impasto",
+      "Foreshortening"
+    ],
+    [
+      "Plaster",
+      "Wax",
+      "Stone"
+    ],
+    [
+      "An easel",
+      "A canvas",
+      "A brush"
+    ],
+    [
+      "Photography",
+      "Sculpture",
+      "Papermaking"
+    ],
+    [
+      "An archive",
+      "An artist's studio",
+      "A theater"
+    ]
+  ],
+  "Architecture and Design Basics": [
+    [
+      "A lintel",
+      "A truss",
+      "A beam"
+    ],
+    [
+      "A beam",
+      "An arch",
+      "A foundation"
+    ],
+    [
+      "A vault",
+      "An arch",
+      "A spire"
+    ],
+    [
+      "A mood board",
+      "A perspective rendering",
+      "A site photograph"
+    ],
+    [
+      "Encloses rooms",
+      "Reduces outside noise",
+      "Carries electrical wiring"
+    ],
+    [
+      "A cottage",
+      "A pavilion",
+      "A townhouse"
+    ],
+    [
+      "Romanesque architecture",
+      "Classical architecture",
+      "Baroque architecture"
+    ],
+    [
+      "Ionic",
+      "Corinthian",
+      "Composite"
+    ],
+    [
+      "Lime and gypsum",
+      "Clay and sand",
+      "Stone and asphalt"
+    ],
+    [
+      "Prevents water from entering",
+      "Provides insulation",
+      "Divides interior rooms"
+    ],
+    [
+      "A simply supported beam",
+      "A truss",
+      "An arch"
+    ],
+    [
+      "A tunnel",
+      "A road",
+      "A retaining wall"
+    ],
+    [
+      "Sound transmission",
+      "Water absorption",
+      "Structural load"
+    ],
+    [
+      "Active solar design",
+      "A photovoltaic system",
+      "Mechanical heating"
+    ],
+    [
+      "A site plan",
+      "An elevation",
+      "A section drawing"
+    ]
+  ],
+  "Sound Check: Music and Instruments": [
+    [
+      "7",
+      "10",
+      "24"
+    ],
+    [
+      "Brass",
+      "Woodwinds",
+      "Percussion"
+    ],
+    [
+      "Strings",
+      "Woodwinds",
+      "Percussion"
+    ],
+    [
+      "Strings",
+      "Brass",
+      "Percussion"
+    ],
+    [
+      "Strings",
+      "Woodwinds",
+      "Brass"
+    ],
+    [
+      "The composer",
+      "The soloist",
+      "The concertmaster"
+    ],
+    [
+      "The rhythm",
+      "The dynamics",
+      "The pitch"
+    ],
+    [
+      "Harmony",
+      "Rhythm",
+      "The bass line"
+    ],
+    [
+      "Melody",
+      "Rhythm",
+      "Tempo"
+    ],
+    [
+      "Tempo",
+      "Melody",
+      "Harmony"
+    ],
+    [
+      "Four",
+      "Six",
+      "Seven"
+    ],
+    [
+      "Bass clef",
+      "Alto clef",
+      "Tenor clef"
+    ],
+    [
+      "Treble clef",
+      "Alto clef",
+      "Soprano clef"
+    ],
+    [
+      "Gradually getting softer",
+      "Gradually getting faster",
+      "Gradually getting slower"
+    ],
+    [
+      "A soloist",
+      "An audience",
+      "A conductor"
+    ]
+  ],
+  "Filmcraft: From Script to Screen": [
+    [
+      "The producer",
+      "The screenwriter",
+      "The editor"
+    ],
+    [
+      "The camera operator",
+      "The gaffer",
+      "The producer"
+    ],
+    [
+      "A storyboard",
+      "A shot list",
+      "A novel"
+    ],
+    [
+      "A shot list",
+      "A script",
+      "A call sheet"
+    ],
+    [
+      "Color grading",
+      "Casting",
+      "Sound mixing"
+    ],
+    [
+      "Cinematography",
+      "Production design",
+      "Color grading"
+    ],
+    [
+      "Live-action filming",
+      "Slow-motion filming",
+      "Time-lapse photography"
+    ],
+    [
+      "A fantasy film",
+      "A musical",
+      "An animated film"
+    ],
+    [
+      "A style",
+      "A theme",
+      "A plot"
+    ],
+    [
+      "A medium shot",
+      "A wide shot",
+      "An extreme wide shot"
+    ],
+    [
+      "A close-up",
+      "A medium shot",
+      "An over-the-shoulder shot"
+    ],
+    [
+      "A shooting script",
+      "A production schedule",
+      "A scene breakdown"
+    ],
+    [
+      "A dialogue track",
+      "A sound-effects track",
+      "A screenplay"
+    ],
+    [
+      "Dubbing",
+      "A voice-over",
+      "A transcript"
+    ],
+    [
+      "Automated dialogue replacement",
+      "Location sound recording",
+      "Sound mixing"
+    ]
+  ],
+  "Sports Rules: A Quick Playbook": [
+    [
+      "10",
+      "12",
+      "9"
+    ],
+    [
+      "Four",
+      "Six",
+      "Seven"
+    ],
+    [
+      "Five",
+      "Seven",
+      "Eight"
+    ],
+    [
+      "15",
+      "30",
+      "40"
+    ],
+    [
+      "40 kilometers",
+      "41 kilometers",
+      "43 kilometers"
+    ],
+    [
+      "The boundary rope",
+      "The crease",
+      "The ball"
+    ],
+    [
+      "A tennis ball",
+      "A squash ball",
+      "A table-tennis ball"
+    ],
+    [
+      "Lawn tennis",
+      "Racquetball",
+      "Badminton"
+    ],
+    [
+      "Spherical",
+      "Rectangular",
+      "Circular"
+    ],
+    [
+      "The number of holes on a course",
+      "The maximum strokes allowed on a hole",
+      "The number of clubs in a bag"
+    ],
+    [
+      "Seven",
+      "Eight",
+      "Ten"
+    ],
+    [
+      "The center",
+      "The winger",
+      "The defenseman"
+    ],
+    [
+      "60 meters",
+      "200 meters",
+      "400 meters"
+    ],
+    [
+      "A starting block",
+      "A javelin",
+      "Finish-line tape"
+    ],
+    [
+      "Trains the team",
+      "Records the score",
+      "Represents the players"
+    ]
+  ],
+  "Football and the Olympic Stage": [
+    [
+      "Every two years",
+      "Every three years",
+      "Every five years"
+    ],
+    [
+      "Anywhere on the field",
+      "Inside the opponent's penalty area",
+      "Inside the center circle"
+    ],
+    [
+      "Whenever they stand in the opponent's half",
+      "When they receive a ball directly from a throw-in",
+      "Whenever they are closer to goal than the ball"
+    ],
+    [
+      "9.15 meters",
+      "10 meters",
+      "12 meters"
+    ],
+    [
+      "The player is cautioned",
+      "The player is substituted",
+      "A goal is disallowed"
+    ],
+    [
+      "The player is sent off",
+      "A penalty is awarded",
+      "The match is postponed"
+    ],
+    [
+      "80 minutes",
+      "100 minutes",
+      "120 minutes"
+    ],
+    [
+      "Four",
+      "Six",
+      "Seven"
+    ],
+    [
+      "Every year",
+      "Summer and Winter Games in the same year",
+      "Every four years alternating"
+    ],
+    [
+      "Eight",
+      "Nine",
+      "Twelve"
+    ],
+    [
+      "China",
+      "South Korea",
+      "Brazil"
+    ],
+    [
+      "Foil, rapier, and sabre",
+      "Épée, sabre, and longsword",
+      "Foil, épée, and katana"
+    ],
+    [
+      "40 kilometers",
+      "41 kilometers",
+      "43 kilometers"
+    ],
+    [
+      "Two",
+      "Four",
+      "Five"
+    ],
+    [
+      "The Special Olympics",
+      "The Youth Olympic Games",
+      "The Deaflympics"
+    ]
+  ],
+  "Internet Culture and Memes": [
+    [
+      "A hashtag used to label posts",
+      "A viral video that cannot be remixed",
+      "A private message sent to one user"
+    ],
+    [
+      "Graphics Interchange File",
+      "Graphical Interchange Format",
+      "Graphics Internet Format"
+    ],
+    [
+      "Direct mail",
+      "Digital media",
+      "Data message"
+    ],
+    [
+      "Content saved for one person",
+      "Content removed quickly",
+      "Content blocked by a platform"
+    ],
+    [
+      "Formatting text as a link",
+      "Encrypting messages",
+      "Blocking unwanted accounts"
+    ],
+    [
+      "A prerecorded episode",
+      "A downloaded video file",
+      "A text-only discussion"
+    ],
+    [
+      "A playlist of songs",
+      "A live video stream",
+      "An online news article"
+    ],
+    [
+      "Illustrating a technical process",
+      "Advertising a product",
+      "Showing a location on a map"
+    ],
+    [
+      "A title",
+      "A warning",
+      "A full transcript"
+    ],
+    [
+      "Automated message alert",
+      "Access media anytime",
+      "Account moderation assistant"
+    ],
+    [
+      "A single standalone post",
+      "A user profile",
+      "A private message"
+    ],
+    [
+      "A teaser that hints at a story",
+      "A general plot summary",
+      "A list of end credits"
+    ],
+    [
+      "A direct message",
+      "A profile page",
+      "An advertisement"
+    ],
+    [
+      "A marketing slogan",
+      "A personal opinion",
+      "A calendar of events"
+    ],
+    [
+      "It is connected to a network",
+      "It is charging its battery",
+      "It has no installed apps"
+    ]
+  ],
+  "World Flags and Symbols": [
+    [
+      "South Korea",
+      "Bangladesh",
+      "Palau"
+    ],
+    [
+      "Lebanon",
+      "Cyprus",
+      "Austria"
+    ],
+    [
+      "Denmark",
+      "England",
+      "Georgia"
+    ],
+    [
+      "Cyprus",
+      "Mexico",
+      "Belize"
+    ],
+    [
+      "Tunisia",
+      "Pakistan",
+      "Algeria"
+    ],
+    [
+      "China",
+      "Ghana",
+      "Morocco"
+    ],
+    [
+      "Uruguay",
+      "Honduras",
+      "Nicaragua"
+    ],
+    [
+      "Italy",
+      "Côte d'Ivoire",
+      "India"
+    ],
+    [
+      "Finland",
+      "Denmark",
+      "Norway"
+    ],
+    [
+      "Albania",
+      "Kazakhstan",
+      "Sri Lanka"
+    ],
+    [
+      "Sweden",
+      "Denmark",
+      "Norway"
+    ],
+    [
+      "Belgium",
+      "Austria",
+      "The Netherlands"
+    ],
+    [
+      "Mexico",
+      "Portugal",
+      "South Africa"
+    ],
+    [
+      "Denmark",
+      "Switzerland",
+      "Georgia"
+    ],
+    [
+      "Algeria",
+      "Mauritania",
+      "Turkey"
+    ]
+  ],
+  "Materials and How We Use Them": [
+    [
+      "Malleability",
+      "Elasticity",
+      "Brittleness"
+    ],
+    [
+      "Ductility",
+      "Hardness",
+      "Brittleness"
+    ],
+    [
+      "An alloy",
+      "A ceramic",
+      "A composite"
+    ],
+    [
+      "Polymers",
+      "Metals",
+      "Composites"
+    ],
+    [
+      "Gallium",
+      "Cesium",
+      "Aluminum"
+    ],
+    [
+      "An insulator",
+      "A semiconductor",
+      "A dielectric"
+    ],
+    [
+      "Toughness",
+      "Ductility",
+      "Density"
+    ],
+    [
+      "Plastic",
+      "Brittle",
+      "Malleable"
+    ],
+    [
+      "Anodizing",
+      "Electroplating",
+      "Alloying"
+    ],
+    [
+      "A ceramic",
+      "A polymer",
+      "A pure element"
+    ],
+    [
+      "Chromium",
+      "Carbon",
+      "Nickel"
+    ],
+    [
+      "Nickel",
+      "Carbon",
+      "Zinc"
+    ],
+    [
+      "Electrical conductivity",
+      "Heat capacity",
+      "Thermal expansion"
+    ],
+    [
+      "Composting",
+      "Incineration",
+      "Landfilling"
+    ],
+    [
+      "Reusable",
+      "Recyclable",
+      "Water-resistant"
+    ]
+  ],
+  "Weather and Climate Patterns": [
+    [
+      "A barometer",
+      "A hygrometer",
+      "An anemometer"
+    ],
+    [
+      "A thermometer",
+      "An anemometer",
+      "A hygrometer"
+    ],
+    [
+      "A barometer",
+      "A wind vane",
+      "A hygrometer"
+    ],
+    [
+      "A thermometer",
+      "A barometer",
+      "A rain gauge"
+    ],
+    [
+      "Evaporation",
+      "Condensation",
+      "Transpiration"
+    ],
+    [
+      "Cirrus",
+      "Stratus",
+      "Cumulus"
+    ],
+    [
+      "A tropical cyclone",
+      "A dust devil",
+      "A waterspout"
+    ],
+    [
+      "A tornado",
+      "A monsoon",
+      "An extratropical cyclone"
+    ],
+    [
+      "Weather",
+      "A season",
+      "A forecast"
+    ],
+    [
+      "Climate",
+      "A season",
+      "A forecast"
+    ],
+    [
+      "A warm front",
+      "A stationary front",
+      "An occluded front"
+    ],
+    [
+      "Dew on cool surfaces",
+      "Rain falling from a cloud",
+      "Water vapor high in the atmosphere"
+    ],
+    [
+      "Frost",
+      "Fog",
+      "Rain"
+    ],
+    [
+      "The changing distance from the Sun",
+      "The Moon's phases",
+      "Earth's daily rotation"
+    ],
+    [
+      "The eyewall",
+      "A rainband",
+      "A storm surge"
+    ]
+  ],
+  "Bright General Knowledge": [
+    [
+      "10",
+      "13",
+      "14"
+    ],
+    [
+      "365",
+      "364",
+      "360"
+    ],
+    [
+      "Five",
+      "Six",
+      "Ten"
+    ],
+    [
+      "About 50 percent",
+      "About 61 percent",
+      "About 81 percent"
+    ],
+    [
+      "24",
+      "25",
+      "27"
+    ],
+    [
+      "The round dance",
+      "Trophallaxis",
+      "An alarm signal"
+    ],
+    [
+      "Four",
+      "Five",
+      "Seven"
+    ],
+    [
+      "Geographic north",
+      "Magnetic south",
+      "The equator"
+    ],
+    [
+      "Five",
+      "Six",
+      "Eight"
+    ],
+    [
+      "A decade",
+      "A millennium",
+      "A year"
+    ],
+    [
+      "A decade",
+      "A century",
+      "A generation"
+    ],
+    [
+      "A stopwatch",
+      "A calendar",
+      "A metronome"
+    ],
+    [
+      "-10 degrees Celsius",
+      "10 degrees Celsius",
+      "100 degrees Celsius"
+    ],
+    [
+      "A pentagon",
+      "A heptagon",
+      "An octagon"
+    ],
+    [
+      "Alliteration",
+      "A metaphor",
+      "A simile"
+    ]
+  ]
+}

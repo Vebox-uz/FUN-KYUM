@@ -1,0 +1,259 @@
+use axum::{extract::{ConnectInfo, Path, Query, State}, http::{header, HeaderMap, HeaderValue, StatusCode}, response::{IntoResponse, Response}, Json};
+use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use sqlx::{PgPool, Row};
+use std::net::SocketAddr;
+use uuid::Uuid;
+use validator::Validate;
+use crate::{auth::AuthUser, error::{AppError, AppResult}, models::{Difficulty, Points, QuestionDraft, Quiz, QuizDraft, QuizOwner, QuizQuestion, Visibility}, AppState};
+
+#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase")]pub struct ListQuery { search: Option<String>, category: Option<String>, difficulty: Option<String>, sort: Option<String>, cursor: Option<String>, limit: Option<i64> }
+#[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]pub struct QuizList { items: Vec<Quiz>, next_cursor: Option<String> }
+#[derive(Debug, Serialize)]pub struct Categories { items: Vec<String> }
+#[derive(Debug)]struct Cursor { time: DateTime<Utc>, id: Uuid, like_count: i64, play_count: i64 }
+
+pub async fn categories(State(state): State<AppState>) -> AppResult<Json<Categories>> {
+    let items = sqlx::query_scalar::<_, String>("SELECT name FROM categories ORDER BY position,name").fetch_all(&state.pool).await?;
+    Ok(Json(Categories { items }))
+}
+
+pub async fn list(State(state): State<AppState>, Query(query): Query<ListQuery>, headers: HeaderMap) -> AppResult<Response> {
+    let limit = query.limit.unwrap_or(12).clamp(1, 50);
+    let cursor = query.cursor.as_deref().map(decode_cursor).transpose()?;
+    let search = query.search.as_deref().map(str::trim).filter(|value| !value.is_empty());
+    if search.is_some_and(|value| value.chars().count() > 100) {
+        return Err(AppError::Validation("Search text is too long.".into()));
+    }
+    let category = query.category.as_deref().map(str::trim).filter(|value| !value.is_empty());
+    if category.is_some_and(|value| value.chars().count() > 60) {
+        return Err(AppError::Validation("Category filter is too long.".into()));
+    }
+    let difficulty = query.difficulty.as_deref().filter(|value| matches!(*value, "easy" | "medium" | "hard" | "expert"));
+    let order = match query.sort.as_deref().unwrap_or("new") {
+        "popular" | "liked" => "popular",
+        _ => "new",
+    };
+    let user_id = crate::auth::user_id_from_header(&state, &headers).await;
+    let rows = sqlx::query(
+        "SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.created_at AS created_cursor,q.background,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count,($4::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$4)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.visibility='public' AND q.deleted_at IS NULL AND NOT q.is_moderated AND ($1::text IS NULL OR q.search_document @@ websearch_to_tsquery('english',$1) OR q.title ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR c.name=$2) AND ($3::text IS NULL OR q.difficulty=$3) AND ($6::uuid IS NULL OR (($5::text='popular' AND (q.like_count,q.play_count,q.id)<($8::bigint,$9::bigint,$6::uuid)) OR ($5::text='new' AND (q.created_at,q.id)<($7::timestamptz,$6::uuid)))) ORDER BY CASE WHEN $5='popular' THEN q.like_count END DESC NULLS LAST,CASE WHEN $5='popular' THEN q.play_count END DESC NULLS LAST,CASE WHEN $5='new' THEN q.created_at END DESC NULLS LAST,q.id DESC LIMIT $10"
+    )
+        .bind(search)
+        .bind(category)
+        .bind(difficulty)
+        .bind(user_id)
+        .bind(order)
+        .bind(cursor.as_ref().map(|value| value.id))
+        .bind(cursor.as_ref().map(|value| value.time))
+        .bind(cursor.as_ref().map(|value| value.like_count))
+        .bind(cursor.as_ref().map(|value| value.play_count))
+        .bind(limit + 1)
+        .fetch_all(&state.pool)
+        .await?;
+    let mut entries = Vec::with_capacity(rows.len());
+    for row in rows {
+        let page_cursor = Cursor {
+            time: row.try_get("created_cursor")?,
+            id: row.try_get("id")?,
+            like_count: row.try_get("like_count")?,
+            play_count: row.try_get("play_count")?,
+        };
+        entries.push((row_to_quiz(row)?, page_cursor));
+    }
+    let has_more = entries.len() as i64 > limit;
+    if has_more { entries.truncate(limit as usize); }
+    let next_cursor = if has_more { entries.last().map(|(_, cursor)| encode_cursor(cursor)) } else { None };
+    let items = entries.into_iter().map(|(quiz, _)| quiz).collect::<Vec<_>>();
+    let mut out_headers = HeaderMap::new();
+    let cache = if user_id.is_some() { "private, no-store" } else { "public, max-age=30, stale-while-revalidate=60" };
+    out_headers.insert(header::CACHE_CONTROL, HeaderValue::from_static(cache));
+    out_headers.insert(header::VARY, HeaderValue::from_static("Authorization"));
+    let payload = QuizList { items, next_cursor };
+    let body = serde_json::to_vec(&payload).map_err(|_| AppError::Unavailable)?;
+    let etag_value = format!("\"{}\"", hex::encode(Sha256::digest(body)));
+    if let Ok(etag) = HeaderValue::from_str(&etag_value) { out_headers.insert(header::ETAG, etag); }
+    let matches_etag = headers.get(header::IF_NONE_MATCH).and_then(|value| value.to_str().ok()).is_some_and(|value| value.split(',').any(|tag| {
+        let tag = tag.trim();
+        tag == "*" || tag.strip_prefix("W/").unwrap_or(tag) == etag_value.as_str()
+    }));
+    if user_id.is_none() && matches_etag {
+        let mut response = StatusCode::NOT_MODIFIED.into_response();
+        *response.headers_mut() = out_headers;
+        return Ok(response);
+    }
+    Ok((out_headers, Json(payload)).into_response())
+}
+
+pub async fn detail(State(state): State<AppState>, Path(id): Path<Uuid>, headers: HeaderMap) -> AppResult<Json<Quiz>> {
+    let user_id = crate::auth::user_id_from_header(&state, &headers).await;
+    let row = sqlx::query("SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.background,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count, ($2::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$2)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.id=$1 AND q.deleted_at IS NULL AND NOT q.is_moderated AND (q.visibility IN ('public','unlisted') OR q.owner_id=$2)")
+        .bind(id).bind(user_id).fetch_optional(&state.pool).await?.ok_or(AppError::NotFound)?;
+    let mut quiz = row_to_quiz(row)?;
+    let rows = sqlx::query("SELECT id,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url FROM questions WHERE quiz_id=$1 ORDER BY position").bind(id).fetch_all(&state.pool).await?;
+    quiz.questions = rows.into_iter().map(question_row).collect::<Result<Vec<_>, _>>()?;
+    Ok(Json(quiz))
+}
+
+pub async fn create(State(state): State<AppState>, user: AuthUser, Json(draft): Json<QuizDraft>) -> AppResult<(StatusCode, Json<Quiz>)> {
+    validate_draft(&draft)?;
+    let mut tx = state.pool.begin().await?;
+    let category_id = category_id(&mut tx, &draft.category).await?;
+    let id = Uuid::new_v4();
+    sqlx::query("INSERT INTO quizzes(id,owner_id,title,description,category_id,difficulty,visibility,background) VALUES($1,$2,$3,$4,$5,$6,$7,$8)")
+        .bind(id).bind(user.id).bind(draft.title.trim()).bind(draft.description.trim()).bind(category_id).bind(draft.difficulty.as_str()).bind(draft.visibility.as_str()).bind(&draft.background).execute(&mut *tx).await?;
+    insert_questions(&mut tx, id, &draft.questions).await?;
+    tx.commit().await?;
+    let quiz = load_full(&state.pool, id, Some(user.id)).await?;
+    Ok((StatusCode::CREATED, Json(quiz)))
+}
+
+pub async fn update(State(state): State<AppState>, user: AuthUser, Path(id): Path<Uuid>, Json(draft): Json<QuizDraft>) -> AppResult<Json<Quiz>> {
+    validate_draft(&draft)?;
+    let mut tx = state.pool.begin().await?;
+    let category_id = category_id(&mut tx, &draft.category).await?;
+    let result = sqlx::query("UPDATE quizzes SET title=$3,description=$4,category_id=$5,difficulty=$6,visibility=$7,background=$8 WHERE id=$1 AND owner_id=$2 AND deleted_at IS NULL")
+        .bind(id).bind(user.id).bind(draft.title.trim()).bind(draft.description.trim()).bind(category_id).bind(draft.difficulty.as_str()).bind(draft.visibility.as_str()).bind(&draft.background).execute(&mut *tx).await?;
+    if result.rows_affected() == 0 { return Err(AppError::NotFound); }
+    sqlx::query("DELETE FROM questions WHERE quiz_id=$1").bind(id).execute(&mut *tx).await?;
+    insert_questions(&mut tx, id, &draft.questions).await?;
+    tx.commit().await?;
+    Ok(Json(load_full(&state.pool, id, Some(user.id)).await?))
+}
+
+pub async fn delete(State(state): State<AppState>, user: AuthUser, Path(id): Path<Uuid>) -> AppResult<StatusCode> {
+    let result = sqlx::query("UPDATE quizzes SET deleted_at=now() WHERE id=$1 AND owner_id=$2 AND deleted_at IS NULL").bind(id).bind(user.id).execute(&state.pool).await?;
+    if result.rows_affected() == 0 { return Err(AppError::NotFound); }
+    Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn duplicate(State(state): State<AppState>, user: AuthUser, Path(id): Path<Uuid>) -> AppResult<(StatusCode, Json<Quiz>)> {
+    let source = load_full(&state.pool, id, Some(user.id)).await?;
+    let draft = QuizDraft { title: format!("{} (copy)", source.title).chars().take(90).collect(), description: source.description, category: source.category, difficulty: match source.difficulty.as_str() { "medium"=>Difficulty::Medium,"hard"=>Difficulty::Hard,"expert"=>Difficulty::Expert,_=>Difficulty::Easy }, visibility: Visibility::Private, background: source.background, questions: source.questions.into_iter().map(|question| QuestionDraft { id: None, kind: parse_type(&question.kind), prompt: question.prompt, options: question.options, answer: question.answer, accepted_answers: question.accepted_answers, tolerance: question.tolerance, timer_seconds: question.timer_seconds, points: parse_points(&question.points), explanation: question.explanation, image_url: question.image_url }).collect() };
+    validate_draft(&draft)?;
+    let mut tx = state.pool.begin().await?; let category = category_id(&mut tx, &draft.category).await?; let new_id = Uuid::new_v4();
+    sqlx::query("INSERT INTO quizzes(id,owner_id,title,description,category_id,difficulty,visibility,background) VALUES($1,$2,$3,$4,$5,$6,'private',$7)").bind(new_id).bind(user.id).bind(draft.title).bind(draft.description).bind(category).bind(draft.difficulty.as_str()).bind(&draft.background).execute(&mut *tx).await?;
+    insert_questions(&mut tx, new_id, &draft.questions).await?; tx.commit().await?;
+    Ok((StatusCode::CREATED, Json(load_full(&state.pool, new_id, Some(user.id)).await?)))
+}
+
+pub async fn like(State(state): State<AppState>, user: AuthUser, Path(id): Path<Uuid>) -> AppResult<Json<Value>> { change_like(&state.pool,user.id,id,true).await }
+pub async fn unlike(State(state): State<AppState>, user: AuthUser, Path(id): Path<Uuid>) -> AppResult<Json<Value>> { change_like(&state.pool,user.id,id,false).await }
+
+pub async fn record_play(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo<SocketAddr>, headers: HeaderMap, Path(id): Path<Uuid>) -> AppResult<Json<Value>> {
+    let visible: bool = sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM quizzes WHERE id=$1 AND visibility IN ('public','unlisted') AND deleted_at IS NULL AND NOT is_moderated)")
+        .bind(id).fetch_one(&state.pool).await?;
+    if !visible { return Err(AppError::NotFound); }
+    let address = crate::client_ip::request_address(&headers, Some(peer.ip()), state.config.trust_proxy_headers);
+    let client_hash = crate::client_ip::hash_address(address, &state.config.jwt_secret);
+    state.limits.check(&format!("quiz-play:{id}:{client_hash}"), 30, std::time::Duration::from_secs(3600)).await?;
+    let play_count: i64 = sqlx::query_scalar("UPDATE quizzes SET play_count=play_count+1 WHERE id=$1 AND visibility IN ('public','unlisted') AND deleted_at IS NULL AND NOT is_moderated RETURNING play_count")
+        .bind(id).fetch_optional(&state.pool).await?.ok_or(AppError::NotFound)?;
+    Ok(Json(serde_json::json!({"playCount": play_count})))
+}
+
+async fn change_like(pool: &PgPool, user_id: Uuid, quiz_id: Uuid, liked: bool) -> AppResult<Json<Value>> {
+    let mut tx = pool.begin().await?;
+    let visible = sqlx::query("SELECT id FROM quizzes WHERE id=$1 AND visibility='public' AND deleted_at IS NULL").bind(quiz_id).fetch_optional(&mut *tx).await?;
+    if visible.is_none() { return Err(AppError::NotFound); }
+    if liked {
+        let added = sqlx::query("INSERT INTO quiz_likes(user_id,quiz_id) VALUES($1,$2) ON CONFLICT DO NOTHING").bind(user_id).bind(quiz_id).execute(&mut *tx).await?;
+        if added.rows_affected() > 0 { sqlx::query("UPDATE quizzes SET like_count=like_count+1 WHERE id=$1").bind(quiz_id).execute(&mut *tx).await?; }
+    } else {
+        let removed = sqlx::query("DELETE FROM quiz_likes WHERE user_id=$1 AND quiz_id=$2").bind(user_id).bind(quiz_id).execute(&mut *tx).await?;
+        if removed.rows_affected() > 0 { sqlx::query("UPDATE quizzes SET like_count=GREATEST(0,like_count-1) WHERE id=$1").bind(quiz_id).execute(&mut *tx).await?; }
+    }
+    let count: i64 = sqlx::query_scalar("SELECT like_count FROM quizzes WHERE id=$1").bind(quiz_id).fetch_one(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(Json(serde_json::json!({"liked":liked,"likeCount":count})))
+}
+
+pub async fn mine(State(state): State<AppState>, user: AuthUser) -> AppResult<Json<QuizList>> { list_for_user(&state.pool,user.id,false).await }
+pub async fn liked(State(state): State<AppState>, user: AuthUser) -> AppResult<Json<QuizList>> { list_for_user(&state.pool,user.id,true).await }
+async fn list_for_user(pool: &PgPool, user_id: Uuid, only_liked: bool) -> AppResult<Json<QuizList>> {
+    let rows = sqlx::query("SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.background,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count, ($2::boolean AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$1)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE (($2=false AND q.owner_id=$1) OR ($2=true AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$1))) AND q.deleted_at IS NULL ORDER BY q.updated_at DESC LIMIT 100")
+        .bind(user_id).bind(only_liked).fetch_all(pool).await?;
+    let items = rows.into_iter().map(row_to_quiz).collect::<Result<Vec<_>, _>>()?;
+    Ok(Json(QuizList { items, next_cursor: None }))
+}
+
+pub async fn seed_from_json(pool: &PgPool) -> anyhow::Result<()> {
+    let corpus: Vec<SeedQuiz> = serde_json::from_str(include_str!("../../../scripts/seed/quizzes.json"))?;
+    if corpus.len() != 52 { anyhow::bail!("the bundled library must contain exactly 52 quizzes"); }
+    let mut titles = std::collections::HashSet::new();
+    for seed in &corpus {
+        if seed.questions.len() != 15 { anyhow::bail!("quiz {:?} must contain exactly 15 questions", seed.title); }
+        if !titles.insert(seed.title.to_lowercase()) { anyhow::bail!("duplicate quiz title in seed library: {:?}", seed.title); }
+        let difficulty = match seed.difficulty.as_str() { "easy"=>Difficulty::Easy,"medium"=>Difficulty::Medium,"hard"=>Difficulty::Hard,"expert"=>Difficulty::Expert,_=>anyhow::bail!("invalid difficulty for {:?}", seed.title) };
+        let draft = QuizDraft { title: seed.title.clone(), description: seed.description.clone(), category: seed.category.clone(), difficulty, visibility: Visibility::Public, background: seed.background.clone(), questions: seed.questions.clone() };
+        validate_draft(&draft).map_err(|error| anyhow::anyhow!(error.to_string()))?;
+    }
+    let owner_id = sqlx::query_scalar::<_,Uuid>("INSERT INTO users(email,display_name,password_hash,verified) VALUES('team@quizblast.example','QuizBlast Team','!',true) ON CONFLICT(email) DO UPDATE SET display_name=EXCLUDED.display_name RETURNING id").fetch_one(pool).await?;
+    for seed in corpus {
+        let category = category_id_pool(pool,&seed.category).await?;
+        let existing = sqlx::query_scalar::<_,Uuid>("SELECT id FROM quizzes WHERE title=$1 AND owner_id=$2").bind(&seed.title).bind(owner_id).fetch_optional(pool).await?;
+        let id = existing.unwrap_or_else(Uuid::new_v4);
+        if existing_id_exists(pool,id).await? {
+            sqlx::query("UPDATE quizzes SET description=$2,category_id=$3,difficulty=$4,visibility='public',is_official=true,is_demo=false,background=$5 WHERE id=$1").bind(id).bind(&seed.description).bind(category).bind(&seed.difficulty).bind(&seed.background).execute(pool).await?;
+            sqlx::query("DELETE FROM questions WHERE quiz_id=$1").bind(id).execute(pool).await?;
+        } else {
+            sqlx::query("INSERT INTO quizzes(id,owner_id,title,description,category_id,difficulty,visibility,is_official,background) VALUES($1,$2,$3,$4,$5,$6,'public',true,$7)").bind(id).bind(owner_id).bind(&seed.title).bind(&seed.description).bind(category).bind(&seed.difficulty).bind(&seed.background).execute(pool).await?;
+        }
+        insert_questions_pool(pool,id,&seed.questions).await?;
+    }
+    Ok(())
+}
+#[derive(Deserialize)]#[serde(rename_all="camelCase")]struct SeedQuiz { title:String,description:String,category:String,difficulty:String,background:String,questions:Vec<QuestionDraft> }
+
+fn validate_draft(draft: &QuizDraft) -> AppResult<()> {
+    draft.validate().map_err(|_| AppError::Validation("Quiz title, description, or question count is outside allowed limits.".into()))?;
+    if draft.description.chars().count()>280 || draft.questions.len()>50 { return Err(AppError::Validation("Quiz content is outside allowed limits.".into())); }
+    if !is_valid_background(&draft.background) { return Err(AppError::Validation("Choose one of the available room themes.".into())); }
+    for question in &draft.questions {
+        question.validate().map_err(|_| AppError::Validation("A question has invalid text or options.".into()))?;
+        if !(5..=120).contains(&question.timer_seconds) || question.explanation.chars().count()>500 || question.options.len()>4 || question.tolerance<0.0 || !question.tolerance.is_finite() { return Err(AppError::Validation("Question settings are outside allowed limits.".into())); }
+        if matches!(question.kind, crate::models::QuestionType::MultipleChoice | crate::models::QuestionType::MultiSelect | crate::models::QuestionType::Image | crate::models::QuestionType::TrueFalse) && question.options.len()<2 { return Err(AppError::Validation("Choice questions need at least two options.".into())); }
+        if question.kind == crate::models::QuestionType::TrueFalse && question.options.len()!=2 { return Err(AppError::Validation("True or false questions need exactly two choices.".into())); }
+        if question.kind == crate::models::QuestionType::Image && question.image_url.as_deref().is_none_or(|url| !safe_image_url(url)) { return Err(AppError::Validation("Image questions need an image hosted on an approved imgbb domain.".into())); }
+        if question.image_url.as_deref().is_some_and(|url| !safe_image_url(url)) { return Err(AppError::Validation("Question images must use an approved imgbb URL.".into())); }
+        let option_ids: std::collections::HashSet<&str> = question.options.iter().map(|option| option.id.as_str()).collect();
+        if question.options.iter().any(|option| option.id.len()>12 || option.text.trim().is_empty() || option.text.chars().count()>100) { return Err(AppError::Validation("Answer options must be 1–100 characters.".into())); }
+        match question.kind {
+            crate::models::QuestionType::MultipleChoice | crate::models::QuestionType::Image | crate::models::QuestionType::TrueFalse => if question.answer.as_str().is_none_or(|answer| !option_ids.contains(answer)) { return Err(AppError::Validation("Choose one correct answer from the listed options.".into())); },
+            crate::models::QuestionType::MultiSelect => if question.answer.as_array().is_none_or(|answers| answers.is_empty() || answers.iter().any(|answer| answer.as_str().is_none_or(|id| !option_ids.contains(id)))) { return Err(AppError::Validation("Choose one or more correct options.".into())); },
+            crate::models::QuestionType::TypeAnswer => if question.accepted_answers.is_empty() || question.accepted_answers.iter().any(|answer| answer.trim().is_empty() || answer.chars().count()>120) { return Err(AppError::Validation("Type-answer questions need one or more accepted answers.".into())); },
+            crate::models::QuestionType::NumberGuess => if question.answer.as_f64().is_none_or(|number| !number.is_finite()) { return Err(AppError::Validation("Number questions need a valid numeric answer.".into())); }
+        }
+    }
+    Ok(())
+}
+fn safe_image_url(url: &str) -> bool { url.starts_with("https://i.ibb.co/") || url.starts_with("https://ibb.co/") }
+fn is_valid_background(value: &str) -> bool { matches!(value, "orbit"|"garden"|"wave"|"arcade"|"candy"|"jungle"|"sunset"|"science"|"city"|"sports"|"doodle"|"citrus"|"rainbow"|"crystal"|"desert"|"lava"|"clouds"|"music"|"ocean"|"blueprint") }
+async fn category_id(tx: &mut sqlx::Transaction<'_,sqlx::Postgres>, name: &str) -> AppResult<Uuid> { sqlx::query_scalar("SELECT id FROM categories WHERE lower(name)=lower($1)").bind(name).fetch_optional(&mut **tx).await?.ok_or_else(|| AppError::Validation("Choose a supported category.".into())) }
+async fn category_id_pool(pool:&PgPool,name:&str)->anyhow::Result<Uuid>{ Ok(sqlx::query_scalar("SELECT id FROM categories WHERE lower(name)=lower($1)").bind(name).fetch_one(pool).await?) }
+async fn insert_questions(tx:&mut sqlx::Transaction<'_,sqlx::Postgres>,quiz_id:Uuid,questions:&[QuestionDraft])->AppResult<()> { for (position,question) in questions.iter().enumerate(){sqlx::query("INSERT INTO questions(quiz_id,position,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)").bind(quiz_id).bind(position as i16).bind(question.kind.as_str()).bind(question.prompt.trim()).bind(serde_json::to_value(&question.options).unwrap_or(Value::Array(vec![]))).bind(&question.answer).bind(serde_json::to_value(&question.accepted_answers).unwrap_or(Value::Array(vec![]))).bind(question.tolerance).bind(question.timer_seconds).bind(question.points.as_str()).bind(question.explanation.trim()).bind(&question.image_url).execute(&mut **tx).await?;} Ok(()) }
+async fn insert_questions_pool(pool:&PgPool,quiz_id:Uuid,questions:&[QuestionDraft])->anyhow::Result<()> {let mut tx=pool.begin().await?; insert_questions(&mut tx,quiz_id,questions).await.map_err(|error|anyhow::anyhow!(error.to_string()))?;tx.commit().await?;Ok(())}
+pub async fn load_for_game(pool: &PgPool, id: Uuid) -> AppResult<Quiz> {
+    let quiz = load_full(pool, id, None).await?;
+    if quiz.visibility == "private" { return Err(AppError::NotFound); }
+    Ok(quiz)
+}
+async fn load_full(pool:&PgPool,id:Uuid,user_id:Option<Uuid>)->AppResult<Quiz>{ let row=sqlx::query("SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.background,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count,($2::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$2)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.id=$1 AND q.deleted_at IS NULL AND (q.visibility IN ('public','unlisted') OR q.owner_id=$2)").bind(id).bind(user_id).fetch_optional(pool).await?.ok_or(AppError::NotFound)?;let mut quiz=row_to_quiz(row)?;let rows=sqlx::query("SELECT id,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url FROM questions WHERE quiz_id=$1 ORDER BY position").bind(id).fetch_all(pool).await?;quiz.questions=rows.into_iter().map(question_row).collect::<Result<Vec<_>,_>>()?;Ok(quiz)}
+fn row_to_quiz(row:sqlx::postgres::PgRow)->Result<Quiz,sqlx::Error>{Ok(Quiz{id:row.try_get("id")?,title:row.try_get("title")?,description:row.try_get("description")?,category:row.try_get("category")?,difficulty:row.try_get("difficulty")?,visibility:row.try_get("visibility")?,questions:Vec::new(),question_count:row.try_get("question_count")?,like_count:row.try_get("like_count")?,play_count:row.try_get("play_count")?,liked:row.try_get("liked")?,owner:QuizOwner{id:row.try_get("owner_id")?,name:row.try_get("owner_name")?,verified:row.try_get("owner_verified")?,demo:row.try_get("is_demo")?},updated_at:row.try_get("updated_at")?,background:row.try_get("background")?})}
+fn question_row(row:sqlx::postgres::PgRow)->Result<QuizQuestion,sqlx::Error>{Ok(QuizQuestion{id:row.try_get("id")?,kind:row.try_get("type")?,prompt:row.try_get("prompt")?,options:serde_json::from_value(row.try_get("options")?).unwrap_or_default(),answer:row.try_get("answer")?,accepted_answers:serde_json::from_value(row.try_get("accepted_answers")?).unwrap_or_default(),tolerance:row.try_get("tolerance")?,timer_seconds:row.try_get("timer_seconds")?,points:row.try_get("points")?,explanation:row.try_get("explanation")?,image_url:row.try_get("image_url")?})}
+fn encode_cursor(cursor: &Cursor) -> String { URL_SAFE_NO_PAD.encode(format!("{}|{}|{}|{}", cursor.time.timestamp_micros(), cursor.id, cursor.like_count, cursor.play_count)) }
+fn decode_cursor(value: &str) -> AppResult<Cursor> {
+    let raw = URL_SAFE_NO_PAD.decode(value).map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    let text = String::from_utf8(raw).map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    let parts: Vec<&str> = text.split('|').collect();
+    if parts.len() != 4 { return Err(AppError::Validation("Invalid pagination cursor.".into())); }
+    let micros = parts[0].parse::<i64>().map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    let id = Uuid::parse_str(parts[1]).map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    let like_count = parts[2].parse::<i64>().map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    let play_count = parts[3].parse::<i64>().map_err(|_| AppError::Validation("Invalid pagination cursor.".into()))?;
+    Ok(Cursor { time: DateTime::from_timestamp_micros(micros).ok_or_else(|| AppError::Validation("Invalid pagination cursor.".into()))?, id, like_count, play_count })
+}
+fn parse_type(kind:&str)->crate::models::QuestionType{match kind{"multi_select"=>crate::models::QuestionType::MultiSelect,"true_false"=>crate::models::QuestionType::TrueFalse,"type_answer"=>crate::models::QuestionType::TypeAnswer,"number_guess"=>crate::models::QuestionType::NumberGuess,"image"=>crate::models::QuestionType::Image,_=>crate::models::QuestionType::MultipleChoice}}
+fn parse_points(points:&str)->Points{match points{"double"=>Points::Double,"none"=>Points::None,_=>Points::Standard}}
+async fn existing_id_exists(pool:&PgPool,id:Uuid)->anyhow::Result<bool>{Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM quizzes WHERE id=$1)").bind(id).fetch_one(pool).await?)}
