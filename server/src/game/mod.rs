@@ -9,7 +9,7 @@ use socketioxide::SocketIo;
 use sqlx::PgPool;
 use std::{collections::{HashMap, HashSet}, sync::Arc, time::Duration};
 use subtle::ConstantTimeEq;
-use tokio::sync::{Mutex, RwLock};
+use tokio::sync::Mutex;
 use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 use crate::{error::{AppError, AppResult}, models::{Quiz, QuizQuestion}, routes::quizzes};
@@ -364,7 +364,7 @@ impl RoomManager {
         let manager=self.clone();let room_id=room.id;
         tokio::spawn(async move {tokio::time::sleep(Duration::from_secs(3)).await;manager.show_question(room_id).await;});
     }
-    async fn show_question(&self,id:Uuid){let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone())else{return};let mut room=handle.lock().await;if room.phase!=Phase::Countdown{return;}if room.question_index>=room.quiz.questions.len(){self.show_podium(&mut room);return;}let question=&room.quiz.questions[room.question_index];room.phase=Phase::Question;room.ends_at_ms=Some(now_ms()+i64::from(question.timer_seconds)*1000);for player in room.players.values_mut(){player.answered=false;player.answer=None;player.answer_at_ms=None;}self.emit_question(&room);self.broadcast_lobby(&room);let seconds=u64::from(question.timer_seconds as u16);let manager=self.clone();tokio::spawn(async move{tokio::time::sleep(Duration::from_secs(seconds)).await;manager.lock_if_open(id).await;});}
+    async fn show_question(&self,id:Uuid){let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone())else{return};let mut room=handle.lock().await;if room.phase!=Phase::Countdown{return;}if room.question_index>=room.quiz.questions.len(){self.show_podium(&mut room);return;}let timer_seconds=room.quiz.questions[room.question_index].timer_seconds;room.phase=Phase::Question;room.ends_at_ms=Some(now_ms()+i64::from(timer_seconds)*1000);for player in room.players.values_mut(){player.answered=false;player.answer=None;player.answer_at_ms=None;}self.emit_question(&room);self.broadcast_lobby(&room);let seconds=u64::from(timer_seconds as u16);let manager=self.clone();tokio::spawn(async move{tokio::time::sleep(Duration::from_secs(seconds)).await;manager.lock_if_open(id).await;});}
     async fn lock_if_open(&self,id:Uuid){if let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone()){let mut room=handle.lock().await;if room.phase==Phase::Question{self.lock_question(&mut room);}}}
     fn emit_question(&self,room:&RoomState){if let Some(question)=room.quiz.questions.get(room.question_index){let payload=player_question_payload(question,room.question_index,room.quiz.questions.len(),room.ends_at_ms.unwrap_or_else(now_ms),false);self.emit_room(room.id,"question:show",&payload);}}
     fn emit_host_results(&self,room:&RoomState,sid:&str){let Some(question)=room.quiz.questions.get(room.question_index)else{return};let mut distribution=vec![0_i64;question.options.len()];for player in room.players.values(){if let Some(answer)=player.answer.as_ref(){increment_distribution(&mut distribution,&question.options,answer);}}self.emit_to(sid,"question:results",&json!({"distribution":distribution,"answeredCount":room.players.values().filter(|player|player.answered).count(),"leaderboard":leaderboard(room),"explanation":question.explanation,"correctAnswer":question.answer,"correctOptionId":question.answer,"serverNow":now_ms()}));}

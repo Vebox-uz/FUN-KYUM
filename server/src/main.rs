@@ -32,7 +32,8 @@ pub struct AppState {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let _ = dotenvy::from_path("server/.env").or_else(|_| dotenvy::dotenv());
+    let _ = dotenvy::from_path("server/.env")
+        .or_else(|_| dotenvy::dotenv().map(|_| ()));
     tracing_subscriber::registry().with(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,tower_http=info,sqlx=warn".into())).with(tracing_subscriber::fmt::layer().json()).init();
     if std::env::args().any(|arg| arg == "--seed") {
         let config = Config::from_env()?;

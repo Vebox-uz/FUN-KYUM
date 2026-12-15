@@ -1,5 +1,4 @@
 use sqlx::PgPool;
-use crate::models::QuizDraft;
 use super::routes::quizzes;
 
 pub async fn run(pool: &PgPool) -> anyhow::Result<()> {
