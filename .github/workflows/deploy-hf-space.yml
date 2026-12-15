@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           log_file="$RUNNER_TEMP/cargo-test.log"
-          if cargo test --manifest-path server/Cargo.toml >"$log_file" 2>&1; then
+          if CARGO_TERM_COLOR=never cargo test --quiet --manifest-path server/Cargo.toml >"$log_file" 2>&1; then
             cat "$log_file"
           else
             status=$?
