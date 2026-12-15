@@ -48,7 +48,24 @@ jobs:
         run: python3 scripts/test_seed_library.py
 
       - name: Run Rust tests
-        run: cargo test --manifest-path server/Cargo.toml
+        shell: bash
+        run: |
+          log_file="$RUNNER_TEMP/cargo-test.log"
+          if cargo test --manifest-path server/Cargo.toml >"$log_file" 2>&1; then
+            cat "$log_file"
+          else
+            status=$?
+            cat "$log_file"
+            python3 - "$log_file" <<'PY'
+          import pathlib
+          import sys
+
+          output = pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          output = output[-5000:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error title=Rust test output::{output}")
+          PY
+            exit "$status"
+          fi
 
       - name: Build Hugging Face Docker image
         run: docker build --pull --tag quizblast-api .
