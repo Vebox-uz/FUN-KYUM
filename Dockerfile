@@ -1,5 +1,5 @@
 # Build the Rust API as a small, self-contained production binary.
-FROM rust:1.83.0-bookworm AS builder
+FROM rust:1.94.0-bookworm AS builder
 WORKDIR /workspace
 
 COPY server/Cargo.toml server/Cargo.toml
