@@ -4,20 +4,26 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - .dockerignore
       - .github/workflows/deploy-hf-space.yml
       - Dockerfile
       - README.md
+      - rust-toolchain.toml
       - server/**
-      - scripts/seed/quizzes.json
+      - scripts/build_seed_library.py
+      - scripts/seed/**
       - scripts/test_seed_library.py
   push:
     branches: [main]
     paths:
+      - .dockerignore
       - .github/workflows/deploy-hf-space.yml
       - Dockerfile
       - README.md
+      - rust-toolchain.toml
       - server/**
-      - scripts/seed/quizzes.json
+      - scripts/build_seed_library.py
+      - scripts/seed/**
       - scripts/test_seed_library.py
   workflow_dispatch:
 
