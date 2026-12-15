@@ -52,6 +52,7 @@ async fn main() -> anyhow::Result<()> {
     let origins = if config.allowed_origins.is_empty() { vec![] } else { config.allowed_origins.iter().map(|value| value.parse().expect("validated origin")).collect() };
     let cors = CorsLayer::new().allow_origin(AllowOrigin::list(origins)).allow_credentials(true).allow_methods(AllowMethods::any()).allow_headers(AllowHeaders::any()).expose_headers([axum::http::header::ETAG]);
     let app = Router::new()
+        .route("/", get(health))
         .route("/health", get(health))
         .route("/api/docs", get(routes::docs))
         .nest("/api/v1", routes::router())

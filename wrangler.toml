@@ -1,0 +1,5 @@
+# Cloudflare Pages serves the Vite-built client from client/dist.
+# Set VITE_API_URL in the Pages build environment; Vite embeds it at build time.
+name = "quizblast-client"
+compatibility_date = "2026-12-15"
+pages_build_output_dir = "./client/dist"

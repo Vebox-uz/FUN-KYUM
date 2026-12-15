@@ -1,0 +1,120 @@
+name: Deploy QuizBlast API to Hugging Face Space
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-hf-space.yml
+      - Dockerfile
+      - README.md
+      - server/**
+      - scripts/seed/quizzes.json
+      - scripts/test_seed_library.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/deploy-hf-space.yml
+      - Dockerfile
+      - README.md
+      - server/**
+      - scripts/seed/quizzes.json
+      - scripts/test_seed_library.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hf-space-kyum
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Test API and seed corpus
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.83.0
+        uses: dtolnay/rust-toolchain@1.83.0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check seed corpus consistency
+        run: python3 scripts/test_seed_library.py
+
+      - name: Run Rust tests
+        run: cargo test --manifest-path server/Cargo.toml
+
+      - name: Build Hugging Face Docker image
+        run: docker build --pull --tag quizblast-api .
+
+  deploy:
+    name: Upload API to Johny7d/kyum
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Hugging Face Hub client
+        run: python -m pip install --disable-pip-version-check --upgrade huggingface_hub
+
+      - name: Prepare the server-only Space bundle
+        env:
+          SPACE_STAGE: ${{ runner.temp }}/quizblast-space
+        run: |
+          rm -rf "$SPACE_STAGE"
+          mkdir -p "$SPACE_STAGE/scripts/seed"
+          cp Dockerfile .dockerignore "$SPACE_STAGE/"
+          cat > "$SPACE_STAGE/README.md" <<'SPACE_README'
+          ---
+          title: QuizBlast API
+          emoji: 🎓
+          colorFrom: blue
+          colorTo: yellow
+          sdk: docker
+          app_port: 7860
+          pinned: false
+          ---
+          SPACE_README
+          cat README.md >> "$SPACE_STAGE/README.md"
+          cp -a server "$SPACE_STAGE/server"
+          cp scripts/seed/quizzes.json "$SPACE_STAGE/scripts/seed/quizzes.json"
+
+      - name: Deploy to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: Johny7d/kyum
+          SPACE_STAGE: ${{ runner.temp }}/quizblast-space
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::Add a write-enabled HF_TOKEN secret to the GitHub repository settings."
+            exit 1
+          fi
+
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          token = os.environ["HF_TOKEN"]
+          api = HfApi(token=token)
+          api.upload_folder(
+              repo_id=os.environ["HF_SPACE_ID"],
+              repo_type="space",
+              folder_path=os.environ["SPACE_STAGE"],
+              commit_message=f"Deploy QuizBlast API ({os.environ['GITHUB_SHA'][:7]})",
+              delete_patterns=["app.py", "requirements.txt", "packages.txt"],
+          )
+          PY
