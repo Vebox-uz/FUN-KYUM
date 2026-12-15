@@ -18,7 +18,7 @@ The room registry, presence, and active game state are in memory. Run one API in
 ## Requirements
 
 - Node.js **20.19+** (the checked-in `.nvmrc` selects 22.22.0) and npm.
-- Rust **1.83.0** with Cargo (pinned by `rust-toolchain.toml`).
+- Rust **1.94.0** with Cargo (pinned by `rust-toolchain.toml`).
 - PostgreSQL, or a Neon PostgreSQL connection string. The initial migration enables `pgcrypto`, `citext`, and `pg_trgm`.
 - Python 3 for regenerating the seed library (optional for normal app startup).
 
