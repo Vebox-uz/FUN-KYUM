@@ -10,7 +10,8 @@ from typing import Any
 from starlette.testclient import TestClient
 from websockets.legacy.server import serve as serve_websocket
 
-from app import _request_headers, _trusted_client_ip, create_app
+from app import _request_headers, _trusted_client_ip, _zero_gpu_startup_probe, create_app
+from spaces.zero import zerogpu_mode_enabled
 
 
 class _EchoHttpHandler(BaseHTTPRequestHandler):
@@ -163,6 +164,35 @@ class SpaceAppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["path"], "/socket.io/?EIO=4&transport=polling")
         self.assertEqual(response.json()["client_ip"], "1.1.1.1")
+
+    def test_hidden_gradio_event_registers_the_zero_gpu_probe(self) -> None:
+        config_response = self.client.get("/config")
+        self.assertEqual(config_response.status_code, 200)
+        config = config_response.json()
+
+        probe_components = [
+            component
+            for component in config["components"]
+            if component["type"] == "button"
+            and component["props"].get("value") == "ZeroGPU startup probe"
+        ]
+        self.assertEqual(len(probe_components), 1)
+        probe = probe_components[0]
+        self.assertFalse(probe["props"]["visible"])
+        self.assertTrue(probe["skip_api"])
+
+        probe_events = [
+            dependency
+            for dependency in config["dependencies"]
+            if [probe["id"], "click"] in dependency["targets"]
+        ]
+        self.assertEqual(len(probe_events), 1)
+        self.assertEqual(probe_events[0]["inputs"], [])
+        self.assertEqual(probe_events[0]["outputs"], [])
+        self.assertTrue(
+            not zerogpu_mode_enabled() or hasattr(_zero_gpu_startup_probe, "zerogpu"),
+            "On ZeroGPU, the registered Gradio event must retain its @spaces.GPU marker.",
+        )
 
     def test_socket_io_websocket_is_bidirectionally_proxied(self) -> None:
         assert self.websocket_server.port is not None

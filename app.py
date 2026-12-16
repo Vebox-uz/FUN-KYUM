@@ -10,6 +10,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
 
+# Import spaces before Gradio: on ZeroGPU it patches mounted Gradio apps to
+# register the startup report with the ZeroGPU runtime.
+import spaces
 import gradio as gr
 import httpx
 import uvicorn
@@ -40,6 +43,16 @@ HOP_BY_HOP_HEADERS = {
     b"transfer-encoding",
     b"upgrade",
 }
+
+
+@spaces.GPU(duration=1)
+def _zero_gpu_startup_probe() -> None:
+    """Register one unused GPU event so the Space can start on ZeroGPU.
+
+    QuizBlast's backend itself is CPU-bound Rust. The hidden event is never
+    invoked, so normal API and game traffic does not consume GPU quota.
+    """
+    return None
 
 
 def _trusted_client_ip(peer_host: str | None, forwarded_for: str | None) -> str | None:
@@ -359,6 +372,13 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
             "The REST API is available at `/api/v1`; Socket.IO uses `/socket.io`."
         )
         gr.Markdown("The API process starts with this Space and is proxied locally by the Gradio app.")
+        zero_gpu_probe = gr.Button("ZeroGPU startup probe", visible=False)
+        zero_gpu_probe.click(
+            fn=_zero_gpu_startup_probe,
+            inputs=[],
+            outputs=[],
+            api_name=False,
+        )
 
     return gr.mount_gradio_app(application, demo, path="/")
 
