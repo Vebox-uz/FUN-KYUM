@@ -67,6 +67,8 @@ cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings
 
 The top-level `Makefile` also provides `make dev`, `make build`, `make test`, `make check`, and `make fmt`.
 
+The Hugging Face ZeroGPU deployment uses a small Python/Gradio bridge in [`app.py`](app.py) in front of the existing Rust API. The Rust application, database schema, REST routes, and multiplayer game logic remain Rust; Python only manages the child process and proxies HTTP, Socket.IO polling, and WebSocket traffic.
+
 ## Environment configuration
 
 The complete example is [`server/.env.example`](server/.env.example).
@@ -76,13 +78,13 @@ The complete example is [`server/.env.example`](server/.env.example).
 | `DATABASE_URL` | Yes | PostgreSQL connection URL; include the provider's required TLS options. |
 | `JWT_SECRET` | Yes | At least 32 bytes. Signs access tokens and keys privacy-preserving HMAC identifiers for IP and host-session rate limits. Rotating it invalidates access tokens and changes those pseudonymous identifiers. |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated, exact browser origins such as `https://quiz.example.com`; do not use `*` with credentialed cookies. Include the local Vite origin during local development. |
-| `TRUST_PROXY_HEADERS` | No (default `false`) | When `false`, rate limits and room bans use the socket peer address. Set to `true` **only** if direct API access is blocked and a trusted Cloudflare proxy overwrites `CF-Connecting-IP`; arbitrary clients must not be able to reach the API directly. The server does not trust `X-Forwarded-For`. |
+| `TRUST_PROXY_HEADERS` | No (default `false`) | When `false`, rate limits and room bans use the socket peer address. The Gradio Space wrapper sets this to `true` only for the loopback-only Rust child process, and sanitizes the Hugging Face ingress's `X-Forwarded-For` into `CF-Connecting-IP`; direct user-supplied client-IP headers are discarded. Do not enable it in a deployment where clients can reach the Rust listener directly. |
 | `IMGBB_API_KEY` | No | Enables server-proxied image uploads. Keep the key in server-side secrets only. |
 | `BIND_ADDR` | No | Listener address; defaults to `0.0.0.0:7860`. |
 | `RUST_LOG` | No | `tracing` filter, for example `info,tower_http=info,sqlx=warn`. |
 | `NODE_ENV` | No | Runtime environment marker. |
 
-`TRUST_PROXY_HEADERS` is an explicit trust boundary, not a convenience switch. If enabled behind a proxy, enforce that only the trusted proxy can connect to the API and verify that it overwrites the client-IP header. Otherwise a caller can spoof that header to evade IP throttles or room bans.
+`TRUST_PROXY_HEADERS` is an explicit trust boundary, not a convenience switch. Outside the Gradio Space bridge, enable it only when the Rust listener cannot be reached directly and the trusted proxy overwrites the client-IP header. The Space bridge binds Rust to loopback and replaces untrusted client-IP headers before forwarding requests.
 
 ## Seed library
 
@@ -99,20 +101,20 @@ The generator requires exactly three distinct incorrect distractors per question
 ## Production build and deployment notes
 
 - Build the static client with `npm run build`; publish `client/dist` from a static host such as Cloudflare Pages.
-- For a separately hosted API, set `VITE_API_URL` to its HTTPS origin **at client build time** and configure that exact client origin in the server's `ALLOWED_ORIGINS`. The API must support WebSocket upgrades for `/socket.io` as well as HTTPS requests under `/api/v1`.
-- If using a same-origin reverse proxy instead, route `/api/v1` and `/socket.io` to the Rust service and leave `VITE_API_URL` unset.
+- The Hugging Face deployment exposes the Rust API through a Gradio Space bridge. Set `VITE_API_URL` to the Space origin (for example, `https://johny7d-kyum.hf.space`) **at client build time** and configure that exact client origin in the Space's `ALLOWED_ORIGINS`. The bridge supports HTTPS requests under `/api/v1` and both Socket.IO polling and WebSocket upgrades under `/socket.io`.
+- For any other same-origin reverse proxy, route `/api/v1` and `/socket.io` to the Rust service and leave `VITE_API_URL` unset.
 - Use HTTPS in production. Refresh cookies are `HttpOnly`, `Secure`, and `SameSite=None`; browsers may block cross-site cookies, so sibling custom subdomains under one registrable domain are preferred for the client and API.
 - Restrict the API to a single replica while rooms and rate-limit state are process-local. Persistent accounts, quizzes, likes, and game summaries live in PostgreSQL; active rooms do not.
-- Configure the deployment platform to expose the server's configured bind port (7860 by default), keep secrets outside the repository, and allow WebSocket connections.
+- For a non-Space deployment, expose the configured Rust bind port, keep secrets outside the repository, and allow WebSocket connections. The Hugging Face bridge listens on port `7860`; its Rust child is private on loopback port `7861`.
 
-### Hugging Face API Space and Cloudflare Pages client
+### Hugging Face ZeroGPU Space and Cloudflare Pages client
 
-The root `Dockerfile` deploys only the Rust API to Space `Johny7d/kyum`, listening on port `7860`. The GitHub workflow `.github/workflows/deploy-hf-space.yml` verifies the corpus, runs Rust tests, builds the Docker image, then uploads a server-only bundle whenever relevant changes reach `main` (or when run manually). It adds Hugging Face Docker metadata to the Space README, switching the existing Gradio Space to Docker on its next upload.
+Space `Johny7d/kyum` must use the **Gradio SDK** while its hardware remains **ZeroGPU** (`zero-a10g`). The workflow `.github/workflows/deploy-hf-space.yml` tests the HTTP/WebSocket proxy, runs the Rust tests, builds a portable Rust binary, then uploads that binary with the Python Gradio bridge. Its Space metadata declares `sdk: gradio`; it does not deploy a Docker Space or replace ZeroGPU with CPU hardware. The Python bridge does not reimplement game logic: PostgreSQL, account/quiz routes, and the authoritative Rust Socket.IO game server remain unchanged.
 
 1. Add a GitHub Actions repository secret named `HF_TOKEN`. It must have **write** access to `Johny7d/kyum`; do not put the token in source files or logs.
-2. Keep runtime configuration in the Hugging Face Space settings: `DATABASE_URL`, `JWT_SECRET` (at least 32 bytes), and `ALLOWED_ORIGINS` containing the exact Cloudflare Pages origin. `IMGBB_API_KEY` is optional; `BIND_ADDR` defaults to `0.0.0.0:7860`.
-3. For Cloudflare Pages, use the repository root as the project root, build command `npm ci && npm run build`, and output directory `client/dist` (also described by the root `wrangler.toml`). Set `VITE_API_URL` as a **Pages build-time** environment variable to `https://johny7d-kyum.hf.space`; add the Pages site origin to the Space's `ALLOWED_ORIGINS`.
-4. Merge/push server changes to `main` to deploy automatically, or run **Deploy QuizBlast API to Hugging Face Space** manually from the `main` branch in the GitHub Actions tab. Deploy the client separately to Cloudflare Pages.
+2. Keep runtime configuration in the Hugging Face Space settings: `DATABASE_URL`, `JWT_SECRET` (at least 32 bytes), and `ALLOWED_ORIGINS` containing the exact browser-client origin. `IMGBB_API_KEY` is optional. The Python process listens on the Space port, while the Rust child listens only on loopback. The bridge sanitizes client-IP headers from the Hugging Face ingress before enabling Rust's proxy-header trust.
+3. For Cloudflare Pages, use the repository root as the project root, build command `npm ci && npm run build`, and output directory `client/dist` (also described by the root `wrangler.toml`). Set `VITE_API_URL` as a **Pages build-time** environment variable to `https://johny7d-kyum.hf.space`; add the Pages site origin to the Space's `ALLOWED_ORIGINS`. If you configured a custom deploy command in Cloudflare, use `npm run deploy:pages` (equivalent to `npx wrangler pages deploy client/dist --project-name quizblast-client`); do **not** use `npx wrangler deploy`, which is for Workers and looks for a Worker script/assets entry point. With standard Pages Git integration, leave the custom deploy command unset and let Pages publish the configured output directory.
+4. Merge/push changes to `main` to deploy automatically, or run **Deploy QuizBlast Gradio Space** manually from the `main` branch in the GitHub Actions tab. Deploy the browser client separately to Cloudflare Pages. Keep the Space's assigned hardware set to ZeroGPU in its Hugging Face settings; `suggested_hardware` in Space metadata is descriptive and does not assign hardware.
 
 ## API and architecture notes
 

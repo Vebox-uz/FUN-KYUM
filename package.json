@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "npm --workspace client run dev -- --host 0.0.0.0",
     "build": "npm --workspace client run build",
+    "deploy:pages": "npx wrangler pages deploy client/dist --project-name quizblast-client",
     "typecheck": "npm --workspace client run typecheck",
     "test": "python3 scripts/test_seed_library.py && npm --workspace client run test",
     "lint": "npm --workspace client run lint"
