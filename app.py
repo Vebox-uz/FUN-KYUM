@@ -46,13 +46,13 @@ HOP_BY_HOP_HEADERS = {
 
 
 @spaces.GPU(duration=1)
-def _zero_gpu_startup_probe() -> None:
+def _zero_gpu_startup_probe() -> str:
     """Register one unused GPU event so the Space can start on ZeroGPU.
 
     QuizBlast's backend itself is CPU-bound Rust. The hidden event is never
-    invoked, so normal API and game traffic does not consume GPU quota.
+    invoked by normal API or game traffic and performs no GPU work.
     """
-    return None
+    return "ok"
 
 
 def _trusted_client_ip(peer_host: str | None, forwarded_for: str | None) -> str | None:
@@ -373,11 +373,12 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
         )
         gr.Markdown("The API process starts with this Space and is proxied locally by the Gradio app.")
         zero_gpu_probe = gr.Button("ZeroGPU startup probe", visible=False)
+        zero_gpu_probe_result = gr.Textbox(visible=False)
         zero_gpu_probe.click(
             fn=_zero_gpu_startup_probe,
             inputs=[],
-            outputs=[],
-            api_name=False,
+            outputs=zero_gpu_probe_result,
+            api_name="zero_gpu_probe",
         )
 
     return gr.mount_gradio_app(application, demo, path="/")

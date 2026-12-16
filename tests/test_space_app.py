@@ -179,7 +179,15 @@ class SpaceAppTests(unittest.TestCase):
         self.assertEqual(len(probe_components), 1)
         probe = probe_components[0]
         self.assertFalse(probe["props"]["visible"])
-        self.assertTrue(probe["skip_api"])
+
+        probe_outputs = [
+            component
+            for component in config["components"]
+            if component["type"] == "textbox" and component["id"] != probe["id"]
+        ]
+        self.assertEqual(len(probe_outputs), 1)
+        probe_output = probe_outputs[0]
+        self.assertFalse(probe_output["props"]["visible"])
 
         probe_events = [
             dependency
@@ -188,7 +196,9 @@ class SpaceAppTests(unittest.TestCase):
         ]
         self.assertEqual(len(probe_events), 1)
         self.assertEqual(probe_events[0]["inputs"], [])
-        self.assertEqual(probe_events[0]["outputs"], [])
+        self.assertEqual(probe_events[0]["outputs"], [probe_output["id"]])
+        self.assertEqual(probe_events[0]["api_name"], "zero_gpu_probe")
+        self.assertEqual(probe_events[0]["api_visibility"], "public")
         self.assertTrue(
             not zerogpu_mode_enabled() or hasattr(_zero_gpu_startup_probe, "zerogpu"),
             "On ZeroGPU, the registered Gradio event must retain its @spaces.GPU marker.",
