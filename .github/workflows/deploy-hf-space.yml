@@ -91,7 +91,7 @@ jobs:
       - name: Build a portable Rust API binary
         env:
           CC_x86_64_unknown_linux_musl: musl-gcc
-          RUSTFLAGS: -C target-feature=+crt-static
+          RUSTFLAGS: -C target-feature=+crt-static -C link-arg=-static
         run: cargo build --release --target x86_64-unknown-linux-musl --manifest-path server/Cargo.toml
 
       - name: Verify the Rust binary is statically linked
