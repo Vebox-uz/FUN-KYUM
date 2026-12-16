@@ -5,13 +5,21 @@ import json
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import patch
 from typing import Any
 
+from fastapi import FastAPI
+from spaces.zero import ZeroGPUMiddleware, zerogpu_mode_enabled
 from starlette.testclient import TestClient
 from websockets.legacy.server import serve as serve_websocket
 
-from app import _request_headers, _trusted_client_ip, _zero_gpu_startup_probe, create_app
-from spaces.zero import zerogpu_mode_enabled
+from app import (
+    _report_zerogpu_startup,
+    _request_headers,
+    _trusted_client_ip,
+    _zero_gpu_startup_probe,
+    create_app,
+)
 
 
 class _EchoHttpHandler(BaseHTTPRequestHandler):
@@ -203,6 +211,31 @@ class SpaceAppTests(unittest.TestCase):
             not zerogpu_mode_enabled() or hasattr(_zero_gpu_startup_probe, "zerogpu"),
             "On ZeroGPU, the registered Gradio event must retain its @spaces.GPU marker.",
         )
+
+    def test_explicit_startup_report_runs_once_and_disables_middleware_duplicate(self) -> None:
+        application = FastAPI()
+        application.add_middleware(ZeroGPUMiddleware, skip_zerogpu_startup=False)
+
+        with (
+            patch("spaces.zero.zerogpu_mode_enabled", return_value=True),
+            patch("spaces.zero.startup") as startup,
+        ):
+            self.assertTrue(_report_zerogpu_startup(application))
+
+        startup.assert_called_once_with()
+        middleware = next(
+            item for item in application.user_middleware if item.cls is ZeroGPUMiddleware
+        )
+        self.assertTrue(middleware.kwargs["skip_zerogpu_startup"])
+
+    def test_explicit_startup_report_is_a_noop_off_zerogpu(self) -> None:
+        with (
+            patch("spaces.zero.zerogpu_mode_enabled", return_value=False),
+            patch("spaces.zero.startup") as startup,
+        ):
+            self.assertFalse(_report_zerogpu_startup(FastAPI()))
+
+        startup.assert_not_called()
 
     def test_socket_io_websocket_is_bidirectionally_proxied(self) -> None:
         assert self.websocket_server.port is not None
