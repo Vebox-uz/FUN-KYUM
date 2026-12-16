@@ -91,13 +91,15 @@ jobs:
       - name: Build a portable Rust API binary
         env:
           CC_x86_64_unknown_linux_musl: musl-gcc
+          RUSTFLAGS: -C target-feature=+crt-static
         run: cargo build --release --target x86_64-unknown-linux-musl --manifest-path server/Cargo.toml
 
       - name: Verify the Rust binary is statically linked
         run: |
           binary=server/target/x86_64-unknown-linux-musl/release/quizblast-server
-          if readelf -l "$binary" | grep -q 'INTERP'; then
-            echo "::error::The Gradio Space API binary unexpectedly requires a dynamic loader."
+          if readelf -l "$binary" | grep -Eq '^[[:space:]]*INTERP[[:space:]]' \
+            || readelf -d "$binary" | grep -q 'NEEDED'; then
+            echo "::error::The Gradio Space API binary unexpectedly requires dynamic linking."
             exit 1
           fi
 
