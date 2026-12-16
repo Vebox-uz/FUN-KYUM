@@ -32,7 +32,8 @@ pub struct AppState {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let _ = dotenvy::from_path("server/.env").or_else(|_| dotenvy::dotenv());
+    let _ = dotenvy::from_path("server/.env")
+        .or_else(|_| dotenvy::dotenv().map(|_| ()));
     tracing_subscriber::registry().with(tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| "info,tower_http=info,sqlx=warn".into())).with(tracing_subscriber::fmt::layer().json()).init();
     if std::env::args().any(|arg| arg == "--seed") {
         let config = Config::from_env()?;
@@ -52,6 +53,7 @@ async fn main() -> anyhow::Result<()> {
     let origins = if config.allowed_origins.is_empty() { vec![] } else { config.allowed_origins.iter().map(|value| value.parse().expect("validated origin")).collect() };
     let cors = CorsLayer::new().allow_origin(AllowOrigin::list(origins)).allow_credentials(true).allow_methods(AllowMethods::any()).allow_headers(AllowHeaders::any()).expose_headers([axum::http::header::ETAG]);
     let app = Router::new()
+        .route("/", get(health))
         .route("/health", get(health))
         .route("/api/docs", get(routes::docs))
         .nest("/api/v1", routes::router())

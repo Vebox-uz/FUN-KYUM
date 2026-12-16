@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+**/node_modules
+client/dist
+client/.vite
+coverage
+*.log
+.env
+.env.*
+!server/.env.example
+target
+**/target

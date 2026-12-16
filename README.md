@@ -18,7 +18,7 @@ The room registry, presence, and active game state are in memory. Run one API in
 ## Requirements
 
 - Node.js **20.19+** (the checked-in `.nvmrc` selects 22.22.0) and npm.
-- Rust **1.83.0** with Cargo (pinned by `rust-toolchain.toml`).
+- Rust **1.94.0** with Cargo (pinned by `rust-toolchain.toml`).
 - PostgreSQL, or a Neon PostgreSQL connection string. The initial migration enables `pgcrypto`, `citext`, and `pg_trgm`.
 - Python 3 for regenerating the seed library (optional for normal app startup).
 
@@ -104,6 +104,15 @@ The generator requires exactly three distinct incorrect distractors per question
 - Use HTTPS in production. Refresh cookies are `HttpOnly`, `Secure`, and `SameSite=None`; browsers may block cross-site cookies, so sibling custom subdomains under one registrable domain are preferred for the client and API.
 - Restrict the API to a single replica while rooms and rate-limit state are process-local. Persistent accounts, quizzes, likes, and game summaries live in PostgreSQL; active rooms do not.
 - Configure the deployment platform to expose the server's configured bind port (7860 by default), keep secrets outside the repository, and allow WebSocket connections.
+
+### Hugging Face API Space and Cloudflare Pages client
+
+The root `Dockerfile` deploys only the Rust API to Space `Johny7d/kyum`, listening on port `7860`. The GitHub workflow `.github/workflows/deploy-hf-space.yml` verifies the corpus, runs Rust tests, builds the Docker image, then uploads a server-only bundle whenever relevant changes reach `main` (or when run manually). It adds Hugging Face Docker metadata to the Space README, switching the existing Gradio Space to Docker on its next upload.
+
+1. Add a GitHub Actions repository secret named `HF_TOKEN`. It must have **write** access to `Johny7d/kyum`; do not put the token in source files or logs.
+2. Keep runtime configuration in the Hugging Face Space settings: `DATABASE_URL`, `JWT_SECRET` (at least 32 bytes), and `ALLOWED_ORIGINS` containing the exact Cloudflare Pages origin. `IMGBB_API_KEY` is optional; `BIND_ADDR` defaults to `0.0.0.0:7860`.
+3. For Cloudflare Pages, use the repository root as the project root, build command `npm ci && npm run build`, and output directory `client/dist` (also described by the root `wrangler.toml`). Set `VITE_API_URL` as a **Pages build-time** environment variable to `https://johny7d-kyum.hf.space`; add the Pages site origin to the Space's `ALLOWED_ORIGINS`.
+4. Merge/push server changes to `main` to deploy automatically, or run **Deploy QuizBlast API to Hugging Face Space** manually from the `main` branch in the GitHub Actions tab. Deploy the client separately to Cloudflare Pages.
 
 ## API and architecture notes
 
