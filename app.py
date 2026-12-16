@@ -384,10 +384,27 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
     return gr.mount_gradio_app(application, demo, path="/")
 
 
+def _report_zerogpu_startup(application: FastAPI) -> bool:
+    """Report mounted GPU events explicitly before the custom Uvicorn server starts."""
+    zero = spaces.zero
+    if not zero.zerogpu_mode_enabled():
+        return False
+
+    zero.startup()
+    # The Spaces package also adds startup-report middleware to mount_gradio_app.
+    # We have just sent the report before Uvicorn starts, so avoid sending it twice.
+    for middleware in application.user_middleware:
+        if middleware.cls is zero.ZeroGPUMiddleware:
+            middleware.kwargs["skip_zerogpu_startup"] = True
+    LOG.info("ZeroGPU startup report sent")
+    return True
+
+
 app = create_app()
 
 
 if __name__ == "__main__":
+    _report_zerogpu_startup(app)
     port = int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", "7860")))
     # Keep Uvicorn's socket peer intact so the proxy layer can distinguish the
     # trusted private HF ingress from a direct client spoofing X-Forwarded-For.
