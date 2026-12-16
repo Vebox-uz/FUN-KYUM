@@ -91,17 +91,34 @@ jobs:
       - name: Build a portable Rust API binary
         env:
           CC_x86_64_unknown_linux_musl: musl-gcc
-          RUSTFLAGS: -C target-feature=+crt-static -C link-arg=-static
+          RUSTFLAGS: -C target-feature=+crt-static -C relocation-model=static -C link-arg=-static -C link-arg=-no-pie
         run: cargo build --release --target x86_64-unknown-linux-musl --manifest-path server/Cargo.toml
 
-      - name: Verify the Rust binary is statically linked
+      - name: Verify the Rust binary is a non-PIE static executable
         run: |
           binary=server/target/x86_64-unknown-linux-musl/release/quizblast-server
-          if readelf -l "$binary" | grep -Eq '^[[:space:]]*INTERP[[:space:]]' \
+          if ! readelf -h "$binary" | grep -Eq '^[[:space:]]*Type:[[:space:]]+EXEC([[:space:]]|$)' \
+            || readelf -l "$binary" | grep -Eq '^[[:space:]]*INTERP[[:space:]]' \
             || readelf -d "$binary" | grep -q 'NEEDED'; then
-            echo "::error::The Gradio Space API binary unexpectedly requires dynamic linking."
+            echo "::error::The Gradio Space API binary must be a non-PIE, fully static executable."
             exit 1
           fi
+
+      - name: Smoke-test static Rust binary startup
+        shell: bash
+        run: |
+          binary=server/target/x86_64-unknown-linux-musl/release/quizblast-server
+          log_file="$RUNNER_TEMP/quizblast-binary-smoke.log"
+          set +e
+          env -u DATABASE_URL -u JWT_SECRET "$binary" >"$log_file" 2>&1
+          status=$?
+          set -e
+          if [ "$status" -ne 1 ] || ! grep -q 'missing required environment variable DATABASE_URL' "$log_file"; then
+            cat "$log_file"
+            echo "::error::The static Rust API binary failed its clean startup smoke test (exit $status)."
+            exit 1
+          fi
+          cat "$log_file"
 
       - name: Upload Rust API binary
         uses: actions/upload-artifact@v4
