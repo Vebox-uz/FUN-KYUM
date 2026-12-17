@@ -34,4 +34,10 @@ describe('dark theme surface & contrast overrides', () => {
       expect(css, `missing dark override: ${selector}`).toContain(selector);
     }
   });
+
+  it('keeps cover and progressive images strictly contained inside their frames', () => {
+    expect(css).toMatch(/\.classroom-quiz-art\s*\{[^}]*position:\s*relative;[^}]*overflow:\s*hidden;/);
+    expect(css).toMatch(/\.prog-image-full\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/);
+    expect(css).toMatch(/\.modal-backdrop\s*\{[^}]*z-index:\s*250;/);
+  });
 });
