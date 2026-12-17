@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from './Icon';
-import { ACCEPTED_IMAGE_ATTR, isImageLoaded, markImageLoaded } from '../lib/images';
+import { ACCEPTED_IMAGE_ATTR, isImageLoaded, isValidPublicImageUrl, markImageLoaded } from '../lib/images';
 
 export function Avatar({
   name,
@@ -121,6 +121,7 @@ export function ImageDropZone({
   metaText,
   error,
   onSelectFile,
+  onSetUrl,
   onRemove,
   emptyAlt = 'Selected image preview'
 }: {
@@ -135,12 +136,37 @@ export function ImageDropZone({
   metaText?: string | null;
   error?: string | null;
   onSelectFile: (file: File) => void;
+  onSetUrl?: (url: string) => void;
   onRemove?: () => void;
   emptyAlt?: string;
 }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [urlOpen, setUrlOpen] = useState(false);
+  const [urlDraft, setUrlDraft] = useState('');
+  const [urlError, setUrlError] = useState('');
+
+  useEffect(() => {
+    setUrlError('');
+    if (!urlOpen) setUrlDraft(value && !value.startsWith('blob:') ? value : '');
+  }, [value, urlOpen]);
+
+  function applyUrl() {
+    if (!onSetUrl) return;
+    const trimmed = urlDraft.trim();
+    if (!trimmed) {
+      setUrlError('Paste a direct public https:// image URL.');
+      return;
+    }
+    if (!isValidPublicImageUrl(trimmed)) {
+      setUrlError('Use a valid public https:// image URL (no http:// or localhost).');
+      return;
+    }
+    setUrlError('');
+    setUrlOpen(false);
+    onSetUrl(trimmed);
+  }
 
   function handleFiles(files: FileList | null) {
     const file = files?.[0];
@@ -221,6 +247,29 @@ export function ImageDropZone({
             <span>{hint}</span>
           </span>
         </label>
+      )}
+      {onSetUrl && !busy && (
+        <div className="image-url-bar">
+          {urlOpen ? (
+            <div className="image-url-row">
+              <input
+                type="url"
+                value={urlDraft}
+                aria-label={`${label} URL`}
+                placeholder="https://upload.wikimedia.org/… or Unsplash / Pexels URL"
+                onChange={(event) => { setUrlDraft(event.target.value); setUrlError(''); }}
+                onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyUrl(); } }}
+              />
+              <button type="button" className="button button-secondary small" onClick={applyUrl}>Use URL</button>
+              <button type="button" className="button button-quiet small" onClick={() => { setUrlOpen(false); setUrlError(''); }}>Cancel</button>
+            </div>
+          ) : (
+            <button type="button" className="image-url-toggle" onClick={() => setUrlOpen(true)}>
+              <Icon name="link" size={13} /> {value ? 'Change image URL' : 'Or paste an open-source HTTPS image URL'}
+            </button>
+          )}
+          {urlError && <p className="image-drop-error" role="alert">{urlError}</p>}
+        </div>
       )}
       {error && <p className="image-drop-error" role="alert">{error}</p>}
     </div>

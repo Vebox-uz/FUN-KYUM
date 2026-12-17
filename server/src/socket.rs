@@ -124,7 +124,12 @@ pub fn register(io: SocketIo, state: AppState) {
         let app = state.clone();
         socket.on("player:leave", move |socket: SocketRef, ack: AckSender| {
             let state = app.clone();
-            async move { state.rooms.leave_player(&socket.id.to_string()).await; send_ack(ack, Ok(json!({"left":true}))); }
+            async move {
+                if let Some(room_id) = state.rooms.leave_player(&socket.id.to_string()).await {
+                    let _ = socket.leave(room_id.to_string());
+                }
+                send_ack(ack, Ok(json!({"left":true})));
+            }
         });
 
         let app = state.clone();

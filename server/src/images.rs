@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::Row;
 use std::{io::Cursor, time::Duration};
-use crate::{auth::AuthUser, error::{AppError, AppResult}, models::is_safe_image_url, AppState};
+use crate::{auth::AuthUser, error::{AppError, AppResult}, models::is_imgbb_url, AppState};
 
 const MAX_UPLOAD_BYTES: usize = 10 * 1024 * 1024;
 const MAX_OUTPUT_BYTES: usize = 2 * 1024 * 1024;
@@ -206,7 +206,7 @@ pub async fn upload(State(state): State<AppState>, user: AuthUser, mut multipart
     })?;
 
     let url = parsed.data.url.trim().to_owned();
-    if !is_safe_image_url(&url) {
+    if !is_imgbb_url(&url) {
         tracing::warn!("imgbb returned a URL outside approved domains");
         return Err(AppError::ServiceUnavailable("Image storage returned an unsupported URL.".into()));
     }
@@ -375,7 +375,7 @@ fn optimize_image_bytes(input: &[u8], kind: ImageKind) -> Result<OptimizedImage,
 
 fn variant_url(value: Option<&serde_json::Value>) -> Option<String> {
     let raw = value?.get("url")?.as_str()?.trim();
-    is_safe_image_url(raw).then(|| raw.to_owned())
+    is_imgbb_url(raw).then(|| raw.to_owned())
 }
 
 fn parse_dimension(value: Option<&serde_json::Value>, fallback: u32) -> u32 {

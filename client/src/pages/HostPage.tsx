@@ -41,6 +41,7 @@ export default function HostPage() {
 
   const socketRef = useRef<Socket | null>(null);
   const creatingRef = useRef(false);
+  const commandBusyRef = useRef(false);
   const initialRoomIdRef = useRef(roomId);
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -68,15 +69,26 @@ export default function HostPage() {
 
   useEffect(() => {
     const startAsNew = initialRoomIdRef.current === 'new';
+    const existing = readLiveSession();
+    const matchesExistingHost = Boolean(
+      existing && existing.role === 'host' && (existing.pin === initialRoomIdRef.current || existing.roomId === initialRoomIdRef.current)
+    );
     if (startAsNew) {
-      const existing = readLiveSession();
       if (existing?.role === 'host') clearLiveSession();
       useGame.getState().reset();
+    } else if (!matchesExistingHost && useGame.getState().pin !== initialRoomIdRef.current) {
+      useGame.getState().reset();
     }
-    const live = createLiveSocket({ resume: !startAsNew });
+    const live = createLiveSocket({
+      resume: !startAsNew && matchesExistingHost,
+      role: 'host',
+      pin: startAsNew ? undefined : initialRoomIdRef.current
+    });
     socketRef.current = live.socket;
 
     const onLobby = (data: { answeredCount?: number; liveCount?: number; locked?: boolean; players?: PlayerSummary[] }) => {
+      const phase = useGame.getState().phase;
+      if (phase === 'closed' || phase === 'podium') return;
       setAnswerCount(data.answeredCount ?? 0);
       setLocked(data.locked ?? false);
       if (data.players) useGame.getState().set({ players: data.players });
@@ -106,8 +118,26 @@ export default function HostPage() {
       live.socket.off('question:locked', onDistribution);
       live.disconnect();
       socketRef.current = null;
+      const finalPhase = useGame.getState().phase;
+      if (finalPhase === 'podium' || finalPhase === 'closed') {
+        useGame.getState().reset();
+      }
     };
   }, []);
+
+  useEffect(() => {
+    if (roomId !== 'new') return;
+    const existing = readLiveSession();
+    const state = useGame.getState();
+    if (existing?.role === 'host') clearLiveSession();
+    if (state.pin || state.phase !== 'idle') {
+      useGame.getState().reset();
+      setLocked(false);
+      setAnswerCount(0);
+      setDistribution([]);
+      setConfirmEnd(false);
+    }
+  }, [roomId]);
 
   const createRoom = useCallback(async () => {
     const socket = socketRef.current;
@@ -143,23 +173,64 @@ export default function HostPage() {
     }
   }, []);
 
-  const command = async (event: string, payload: Record<string, unknown> = {}) => {
-    const socket = socketRef.current; if (!socket) return;
-    try { const currentSession = readLiveSession(); await emitAck(socket, event, { ...payload, hostToken: currentSession?.hostToken }); useGame.getState().set({ error: null }); }
-    catch (error) { useGame.getState().set({ error: error instanceof Error ? error.message : 'The action could not be completed.' }); }
+  const command = async (event: string, payload: Record<string, unknown> = {}, guardBusy = false) => {
+    const socket = socketRef.current;
+    if (!socket || (guardBusy && commandBusyRef.current)) return;
+    if (guardBusy) commandBusyRef.current = true;
+    try {
+      const currentSession = readLiveSession();
+      await emitAck(socket, event, { ...payload, hostToken: currentSession?.hostToken });
+      useGame.getState().set({ error: null });
+    } catch (error) {
+      useGame.getState().set({ error: error instanceof Error ? error.message : 'The action could not be completed.' });
+    } finally {
+      if (guardBusy) commandBusyRef.current = false;
+    }
   };
-  const start = () => { setAnswerCount(0); setDistribution([]); void command('host:start', {}); };
-  const next = () => { setAnswerCount(0); setDistribution([]); void command('host:next', {}); };
-  const skip = () => { setAnswerCount(0); setDistribution([]); void command('host:skip', {}); };
+  const start = () => { setAnswerCount(0); setDistribution([]); void command('host:start', {}, true); };
+  const next = () => { setAnswerCount(0); setDistribution([]); void command('host:next', {}, true); };
+  const skip = () => { setAnswerCount(0); setDistribution([]); void command('host:skip', {}, true); };
   const toggleLock = () => { const nextLock = !locked; setLocked(nextLock); void command('host:lock', { locked: nextLock }); };
   const kick = (playerId: string) => { if (window.confirm('Remove this player from the room?')) void command('host:kick', { playerId, ban: true }); };
-  const end = () => { void command('host:end', {}); setConfirmEnd(false); };
+  const end = async () => {
+    setConfirmEnd(false);
+    const currentSession = readLiveSession();
+    const socket = socketRef.current;
+    const currentPhase = useGame.getState().phase;
+    const hadStarted = currentPhase !== 'lobby' && currentPhase !== 'idle' && currentPhase !== 'closed';
+    clearLiveSession();
+    if (socket?.connected && currentSession?.hostToken) {
+      try {
+        await Promise.race([
+          emitAck(socket, 'host:end', { hostToken: currentSession.hostToken }),
+          new Promise((resolve) => window.setTimeout(resolve, 4000))
+        ]);
+      } catch {
+        /* Room is already cleared locally so the host cannot be pulled back in. */
+      }
+    }
+    const latestPhase = useGame.getState().phase;
+    if (latestPhase !== 'podium' && latestPhase !== 'closed') {
+      useGame.getState().set({
+        phase: hadStarted ? 'podium' : 'closed',
+        error: hadStarted ? null : 'You ended this game.'
+      });
+    } else if (!hadStarted && latestPhase === 'closed' && !useGame.getState().error) {
+      useGame.getState().set({ error: 'You ended this game.' });
+    }
+  };
   const copyLink = async () => { if (!pin) return; const url = `${window.location.origin}/join/${pin}`; try { await navigator.clipboard.writeText(url); } catch { /* QR remains available */ } };
   const shareLink = async () => { if (!pin) return; const url = `${window.location.origin}/join/${pin}`; if (navigator.share) await navigator.share({ title: 'Join my QuizBlast', text: `Use game PIN ${pin} to join`, url }); else await copyLink(); };
   const fullscreen = async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch { /* Fullscreen can be blocked by browser policy. */ } };
 
   useEffect(() => {
-    const key = (event: KeyboardEvent) => { if (event.code === 'Space' && game.phase === 'results') { event.preventDefault(); next(); } if (event.key.toLowerCase() === 'f') void fullscreen(); };
+    const key = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (event.code === 'Space' && game.phase === 'results') { event.preventDefault(); next(); }
+      if (event.key.toLowerCase() === 'f') void fullscreen();
+    };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [game.phase]);
 
@@ -230,26 +301,51 @@ export default function HostPage() {
     );
   }
 
-  if (!pin && !connected) return <div className="host-waking"><BrandMark size={39}/><span className="eyebrow">HOST CONSOLE</span><h1>Waking up<br/>your room…</h1><p>{connectError ? `${connectError} Retrying automatically…` : 'Connecting to the game server. It may take a moment after a quiet spell.'}</p><div className="loading-mark"/></div>;
+  if (game.phase !== 'podium' && game.phase !== 'closed' && !pin && !connected) return <div className="host-waking"><BrandMark size={39}/><span className="eyebrow">HOST CONSOLE</span><h1>Waking up<br/>your room…</h1><p>{connectError ? `${connectError} Retrying automatically…` : 'Connecting to the game server. It may take a moment after a quiet spell.'}</p><div className="loading-mark"/></div>;
 
+  const isEnded = game.phase === 'podium' || game.phase === 'closed';
+  const missingHostRoom = game.phase === 'closed' || (!pin && connected && game.phase === 'idle');
   const joinUrl = pin ? `${window.location.origin}/join/${pin}` : '';
   const players = game.players;
   const answered = answerCount;
   const activeQuestionTotal = game.questionCount || quiz?.questions.length || 0;
+  const hasOptions = Boolean(game.question?.options && game.question.options.length > 0);
+  const formattedCorrectAnswer = Array.isArray(game.correctAnswer)
+    ? game.correctAnswer.join(', ')
+    : game.correctAnswer !== null && game.correctAnswer !== undefined
+      ? String(game.correctAnswer)
+      : '';
   return <div className={`host-console ${game.phase === 'question' ? 'host-live' : ''}`}>
     <CelebrationBurst trigger={podiumBurst} variant="podium" label="Champions!" />
-    <header className="host-topbar"><Link to="/" className="game-brand"><BrandMark size={28}/><span>quizblast</span></Link><div className="host-room-meta"><span className={`host-status ${connected ? 'is-online' : ''}`}><i/>{connected ? 'LIVE ROOM' : 'RECONNECTING'}</span><span>{game.title || quiz?.title || 'QuizBlast game'}</span></div><div className="host-actions-top"><button className="icon-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Icon name="spark"/></button><button className="icon-button" onClick={copyLink} aria-label="Copy room link"><Icon name="copy"/></button><button className="host-end-button" onClick={() => setConfirmEnd(true)}>End game <Icon name="close" size={16}/></button></div></header>
-    {game.phase === 'lobby' || game.phase === 'idle' ? <div className="host-lobby-layout"><section className="host-lobby-main"><div className="host-lobby-title"><div><span className="eyebrow">THE ROOM IS OPEN</span><h1>Bring everyone<br/><em>into the game.</em></h1></div><span className="live-count"><Icon name="users" size={18}/><CountUp value={players.length}/><small>players</small></span></div><div className="pin-stage"><div><span className="pin-label">GAME PIN</span><strong className="giant-pin">{pin ?? '······'}</strong><p>Head to <strong>{window.location.host}/join</strong> or scan the code.</p></div><div className="qr-shell">{joinUrl && <QRCodeSVG value={joinUrl} size={154} level="M" bgColor="#fffdf7" fgColor="#1f2926" title={`Join QuizBlast room ${pin}`}/>}<span className="qr-corner qr-corner-a"/><span className="qr-corner qr-corner-b"/></div></div><div className="host-share-row"><button onClick={() => void copyLink()}><Icon name="copy" size={17}/> Copy join link</button><button onClick={() => void shareLink()}><Icon name="share" size={17}/> Share room</button><span>Room closes if nobody joins within 60 seconds.</span></div><div className="host-player-heading"><div><span className="eyebrow">THE LINEUP</span><h2>Players <span>{players.length}</span></h2></div><button className="lock-toggle" onClick={toggleLock} aria-pressed={locked}><Icon name={locked ? 'lock' : 'users'} size={17}/>{locked ? 'Room locked' : 'Lock room'}</button></div><div className="player-chip-grid">{players.length ? players.map((player, index) => <div className={`player-chip ${!player.connected ? 'player-offline' : ''}`} key={player.id}><span className={`player-chip-avatar avatar-color-${index % 6}`}>{player.nickname.slice(0, 1).toUpperCase()}</span><strong>{player.nickname}</strong><span className="player-connection-dot" title={player.connected ? 'Connected' : 'Disconnected'}/><button className="kick-player" onClick={() => kick(player.id)} aria-label={`Remove ${player.nickname}`}><Icon name="close" size={14}/></button></div>) : <div className="empty-lobby"><div className="empty-lobby-doodle">↙</div><strong>Waiting for the first player…</strong><span>Share the PIN. They’ll appear here when they join.</span></div>}</div></section><aside className="host-lobby-aside"><div className="ready-check"><div className="ready-check-icon"><Icon name="spark"/></div><span className="eyebrow">READY WHEN YOU ARE</span><h2>{locked ? 'Room is locked.' : `${players.length ? 'The room is filling up.' : 'Your room is open.'}`}</h2><p>Once everyone is in, start the round. Players can still join until the first question begins.</p><Button disabled={!connected || !players.length || locked} onClick={start}><Icon name="play"/> Start game</Button><small>Space to advance after results · F for fullscreen</small></div><div className="host-quiz-summary">{hostCover && <ProgressiveImage className="host-quiz-cover" src={hostCover} alt="" fit="cover"/>}<div><span className="eyebrow">UP NEXT</span><strong>{quiz?.title ?? game.title ?? 'Quiz round'}</strong><span>{activeQuestionTotal || '—'} questions · {quiz?.difficulty ?? 'Live'}</span></div></div><div className="host-room-note"><Icon name="lock" size={16}/> Host controls are protected by a separate room secret.</div></aside></div> : <div className="host-stage"><div className="host-stage-head"><div><span className="eyebrow">{game.phase === 'podium' ? 'FINAL SCORES' : `QUESTION ${game.questionIndex + 1} / ${game.questionCount}`}</span><h1>{game.phase === 'podium' ? 'And the room says…' : game.question?.prompt}</h1></div>{game.phase === 'question' && <Countdown endsAt={game.endsAt} serverOffset={game.serverOffset}/>}</div>{game.phase === 'question' && <div className="host-live-count"><div><strong>{answered}</strong><span> of {players.length} have answered</span></div><div className="answer-progress"><span style={{ width: `${players.length ? answered / players.length * 100 : 0}%` }}/></div><span>{players.length - answered} still thinking</span></div>}{game.phase !== 'podium' && game.question?.imageUrl && <ProgressiveImage className="host-question-image" src={game.question.imageUrl} thumbSrc={game.question.imageThumbUrl} alt="Question image" priority/>}
-      {(game.phase === 'question' || game.phase === 'locked' || game.phase === 'results') && game.question?.options && <div className="host-answer-results">{game.question.options.map((option, index) => {
+    <header className="host-topbar"><Link to="/" className="game-brand"><BrandMark size={28}/><span>quizblast</span></Link><div className="host-room-meta"><span className={`host-status ${connected && !isEnded ? 'is-online' : ''}`}><i/>{isEnded ? 'ENDED' : connected ? 'LIVE ROOM' : 'RECONNECTING'}</span><span>{game.title || quiz?.title || 'QuizBlast game'}</span></div><div className="host-actions-top"><button className="icon-button" onClick={() => void fullscreen()} aria-label="Toggle fullscreen"><Icon name="spark"/></button>{!isEnded && pin && <button className="icon-button" onClick={copyLink} aria-label="Copy room link"><Icon name="copy"/></button>}{!isEnded && !missingHostRoom && <button className="host-end-button" onClick={() => setConfirmEnd(true)}>End game <Icon name="close" size={16}/></button>}</div></header>
+    {missingHostRoom ? (
+      <div className="host-state-card">
+        <span className="eyebrow">ROOM CLOSED</span>
+        <h1>This game has ended.</h1>
+        <p>{game.error || 'This room is no longer active or your host session has expired.'}</p>
+        <div className="host-state-actions">
+          <Link to="/discover" onClick={() => { clearLiveSession(); useGame.getState().reset(); }}><Button>Pick another quiz <Icon name="arrow"/></Button></Link>
+          <Link to="/" onClick={() => { clearLiveSession(); useGame.getState().reset(); }}><Button variant="secondary">Back home</Button></Link>
+        </div>
+      </div>
+    ) : game.phase === 'lobby' || game.phase === 'idle' ? <div className="host-lobby-layout"><section className="host-lobby-main"><div className="host-lobby-title"><div><span className="eyebrow">THE ROOM IS OPEN</span><h1>Bring everyone<br/><em>into the game.</em></h1></div><span className="live-count"><Icon name="users" size={18}/><CountUp value={players.length}/><small>players</small></span></div><div className="pin-stage"><div><span className="pin-label">GAME PIN</span><strong className="giant-pin">{pin ?? '······'}</strong><p>Head to <strong>{window.location.host}/join</strong> or scan the code.</p></div><div className="qr-shell">{joinUrl && <QRCodeSVG value={joinUrl} size={154} level="M" bgColor="#fffdf7" fgColor="#1f2926" title={`Join QuizBlast room ${pin}`}/>}<span className="qr-corner qr-corner-a"/><span className="qr-corner qr-corner-b"/></div></div><div className="host-share-row"><button onClick={() => void copyLink()}><Icon name="copy" size={17}/> Copy join link</button><button onClick={() => void shareLink()}><Icon name="share" size={17}/> Share room</button><span>Room closes if nobody joins within 60 seconds.</span></div><div className="host-player-heading"><div><span className="eyebrow">THE LINEUP</span><h2>Players <span>{players.length}</span></h2></div><button className="lock-toggle" onClick={toggleLock} aria-pressed={locked}><Icon name={locked ? 'lock' : 'users'} size={17}/>{locked ? 'Room locked' : 'Lock room'}</button></div><div className="player-chip-grid">{players.length ? players.map((player, index) => <div className={`player-chip ${!player.connected ? 'player-offline' : ''}`} key={player.id}><span className={`player-chip-avatar avatar-color-${index % 6}`}>{player.nickname.slice(0, 1).toUpperCase()}</span><strong>{player.nickname}</strong><span className="player-connection-dot" title={player.connected ? 'Connected' : 'Disconnected'}/><button className="kick-player" onClick={() => kick(player.id)} aria-label={`Remove ${player.nickname}`}><Icon name="close" size={14}/></button></div>) : <div className="empty-lobby"><div className="empty-lobby-doodle">↙</div><strong>Waiting for the first player…</strong><span>Share the PIN. They’ll appear here when they join.</span></div>}</div></section><aside className="host-lobby-aside"><div className="ready-check"><div className="ready-check-icon"><Icon name="spark"/></div><span className="eyebrow">READY WHEN YOU ARE</span><h2>{locked ? 'Room is locked.' : `${players.length ? 'The room is filling up.' : 'Your room is open.'}`}</h2><p>{locked ? 'New players cannot join while locked. Start whenever you are ready.' : 'Once everyone is in, start the round. Players can still join until the first question begins.'}</p><Button disabled={!connected || !players.length} onClick={start}><Icon name="play"/> Start game</Button><small>Space to advance after results · F for fullscreen</small></div><div className="host-quiz-summary">{hostCover && <ProgressiveImage className="host-quiz-cover" src={hostCover} alt="" fit="cover"/>}<div><span className="eyebrow">UP NEXT</span><strong>{quiz?.title ?? game.title ?? 'Quiz round'}</strong><span>{activeQuestionTotal || '—'} questions · {quiz?.difficulty ?? 'Live'}</span></div></div><div className="host-room-note"><Icon name="lock" size={16}/> Host controls are protected by a separate room secret.</div></aside></div> : game.phase === 'countdown' ? (
+      <div className="host-state-card host-countdown-stage">
+        <span className="eyebrow">GET READY</span>
+        <h1>{activeQuestionTotal ? `Question ${game.questionIndex + 1} of ${activeQuestionTotal}` : 'Starting now…'}</h1>
+        <p>Eyes on the screen — the question is about to appear.</p>
+        <Countdown endsAt={game.endsAt} serverOffset={game.serverOffset}/>
+      </div>
+    ) : <div className="host-stage"><div className="host-stage-head"><div><span className="eyebrow">{game.phase === 'podium' ? 'FINAL SCORES' : `QUESTION ${game.questionIndex + 1} / ${activeQuestionTotal}`}</span><h1>{game.phase === 'podium' ? 'And the room says…' : game.question?.prompt}</h1></div>{game.phase === 'question' && <Countdown endsAt={game.endsAt} serverOffset={game.serverOffset}/>}</div>{game.phase === 'question' && <div className="host-live-count"><div><strong>{answered}</strong><span> of {players.length} have answered</span></div><div className="answer-progress"><span style={{ width: `${players.length ? answered / players.length * 100 : 0}%` }}/></div><span>{Math.max(0, players.length - answered)} still thinking</span></div>}{game.phase !== 'podium' && game.question?.imageUrl && <ProgressiveImage className="host-question-image" src={game.question.imageUrl} thumbSrc={game.question.imageThumbUrl} alt="Question image" priority/>}
+      {(game.phase === 'question' || game.phase === 'locked' || game.phase === 'results') && hasOptions && <div className="host-answer-results">{game.question!.options!.map((option, index) => {
         const isCorrect = game.phase !== 'question' && (option.id === game.correctAnswer || (Array.isArray(game.correctAnswer) && game.correctAnswer.includes(option.id)));
         return <div className={`host-answer-option option-color-${index} ${isCorrect ? 'answer-correct' : ''}`} key={option.id}><OptionBadge index={index} shape={option.shape}/><span>{option.text}</span><strong>{distribution[index] ?? 0}</strong>{isCorrect && <Icon name="check" size={20}/>}</div>;
       })}</div>}
-      {game.phase === 'question' && !game.question?.options && <div className="host-live-count"><div><strong>{answered}</strong><span> of {players.length} have answered</span></div></div>}
-      {game.phase === 'results' && <><div className="host-explanation"><Icon name="spark"/><p>{game.explanation ?? 'Nice work, room. The next question is ready.'}</p></div><div className="host-top-five"><span className="eyebrow">LEADERBOARD</span>{game.leaderboard.slice(0, 5).map((player, index) => <div key={player.id}><span className={`leader-medal medal-${index + 1}`}>{index + 1}</span><strong>{player.nickname}</strong><span>{player.score.toLocaleString()} pts</span></div>)}</div></>}
-      {game.phase === 'podium' && <div className="podium-list">{game.leaderboard.slice(0, 3).map((player, index) => <div className={`podium-place podium-${index + 1}`} key={player.id}><span className="podium-number">{index + 1}</span><strong>{player.nickname}</strong><span>{player.score.toLocaleString()} pts</span></div>)}</div>}
-      <div className="host-stage-footer"><span><Icon name="users" size={16}/> {players.length} in room</span>{game.phase === 'question' && <Button variant="secondary" onClick={skip}>Skip question <Icon name="arrow"/></Button>}{game.phase === 'results' && <Button onClick={next}>Next question <Icon name="arrow"/></Button>}{game.phase === 'podium' && <Link to="/discover"><Button>Pick another quiz <Icon name="arrow"/></Button></Link>}</div>
+      {game.phase === 'results' && !hasOptions && formattedCorrectAnswer && <div className="host-correct-banner"><Icon name="check" size={18}/><span>Correct answer: <strong>{formattedCorrectAnswer}</strong></span></div>}
+      {game.phase === 'results' && <><div className="host-explanation"><Icon name="spark"/><p>{game.explanation || 'Nice work, room. The next question is ready.'}</p></div><div className="host-top-five"><span className="eyebrow">LEADERBOARD</span>{game.leaderboard.slice(0, 5).map((player, index) => <div key={player.id}><span className={`leader-medal medal-${index + 1}`}>{index + 1}</span><strong>{player.nickname}</strong><span>{player.score.toLocaleString()} pts</span></div>)}</div></>}
+      {game.phase === 'podium' && (game.leaderboard.length ? <div className="podium-list">{game.leaderboard.slice(0, 3).map((player, index) => <div className={`podium-place podium-${index + 1}`} key={player.id}><span className="podium-number">{index + 1}</span><strong>{player.nickname}</strong><span>{player.score.toLocaleString()} pts</span></div>)}</div> : <p className="field-hint">No player scores were recorded for this round.</p>)}
+      <div className="host-stage-footer"><span><Icon name="users" size={16}/> {players.length} in room</span>{game.phase === 'question' && <Button variant="secondary" onClick={skip}>Skip question <Icon name="arrow"/></Button>}{game.phase === 'results' && <Button onClick={next}>Next question <Icon name="arrow"/></Button>}{game.phase === 'podium' && <Link to="/discover" onClick={() => { clearLiveSession(); useGame.getState().reset(); }}><Button>Pick another quiz <Icon name="arrow"/></Button></Link>}</div>
     </div>}
-    {game.error && <div className="host-error" role="status">{game.error}</div>}
-    {confirmEnd && <div className="modal-backdrop" role="presentation" onClick={() => setConfirmEnd(false)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="end-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">WRAP THIS UP?</span><h2 id="end-title">End the game for everyone?</h2><p>Players will see the final result and won’t be able to rejoin.</p><div><Button variant="secondary" onClick={() => setConfirmEnd(false)}>Keep playing</Button><Button variant="danger" onClick={end}>End game</Button></div></section></div>}
+    {game.error && !missingHostRoom && <div className="host-error" role="status">{game.error}</div>}
+    {confirmEnd && <div className="modal-backdrop" role="presentation" onClick={() => setConfirmEnd(false)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="end-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">WRAP THIS UP?</span><h2 id="end-title">End the game for everyone?</h2><p>Players will see the final result and won’t be able to rejoin.</p><div><Button variant="secondary" onClick={() => setConfirmEnd(false)}>Keep playing</Button><Button variant="danger" onClick={() => void end()}>End game</Button></div></section></div>}
   </div>;
 }
