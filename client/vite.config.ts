@@ -2,11 +2,19 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const DEFAULT_CLOUDFLARE_API_URL = 'https://johny7d-kyum.hf.space';
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const apiTarget = env.VITE_DEV_API_TARGET || 'http://127.0.0.1:7860';
+  const isCloudflareBuild = env.WORKERS_CI === '1' || env.CF_PAGES === '1';
+  const hasExplicitApiUrl = Object.prototype.hasOwnProperty.call(env, 'VITE_API_URL');
+  const defaultApiUrl = mode === 'production' && isCloudflareBuild && !hasExplicitApiUrl
+    ? DEFAULT_CLOUDFLARE_API_URL
+    : undefined;
 
   return {
+    ...(defaultApiUrl ? { define: { 'import.meta.env.VITE_API_URL': JSON.stringify(defaultApiUrl) } } : {}),
     plugins: [
       react(),
       VitePWA({
