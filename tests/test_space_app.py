@@ -212,6 +212,19 @@ class SpaceAppTests(unittest.TestCase):
             "On ZeroGPU, the registered Gradio event must retain its @spaces.GPU marker.",
         )
 
+    def test_mount_disables_gradio_ssr_even_when_env_enables_it(self) -> None:
+        with (
+            patch.dict("os.environ", {"GRADIO_SSR_MODE": "true"}, clear=False),
+            patch("gradio.routes.get_node_path", return_value="/usr/local/bin/node"),
+            patch("gradio.routes.start_node_server") as start_node_server,
+        ):
+            mounted = create_app(start_backend=False, backend_url=self.http_url)
+
+        start_node_server.assert_not_called()
+        with TestClient(mounted) as client:
+            self.assertEqual(client.get("/").status_code, 200)
+            self.assertEqual(client.get("/config").status_code, 200)
+
     def test_explicit_startup_report_runs_once_and_disables_middleware_duplicate(self) -> None:
         application = FastAPI()
         application.add_middleware(ZeroGPUMiddleware, skip_zerogpu_startup=False)
