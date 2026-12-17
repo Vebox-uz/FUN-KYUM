@@ -16,7 +16,7 @@ const MAX_SOURCE_DIMENSION: u32 = 6144;
 const MAX_SOURCE_PIXELS: u64 = 25_000_000;
 const MAX_DECODE_ALLOC_BYTES: u64 = 128 * 1024 * 1024;
 const MAX_LOSSLESS_WEBP_PIXELS: u64 = 1_048_576;
-const HOURLY_UPLOAD_LIMIT: usize = 60;
+const HOURLY_UPLOAD_LIMIT: u32 = 60;
 const DAILY_UPLOAD_LIMIT: i64 = 200;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
