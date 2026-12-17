@@ -1,11 +1,26 @@
-# Cloudflare Workers Static Assets configuration for Root directory = `client`.
+# Cloudflare Workers configuration for Root directory = `client`.
 # Build command: npm run build
 # Deploy command: npx wrangler deploy
-# In Cloudflare CI builds, VITE_API_URL defaults to https://johny7d-kyum.hf.space
-# unless overridden in the project's build environment variables.
+# Static assets serve directly from ./dist; API and Socket.IO traffic proxies
+# same-origin through ./worker.mjs to API_ORIGIN so HttpOnly refresh cookies
+# remain first-party and avoid Hugging Face Spaces' cross-origin CORS
+# Access-Control-Allow-Credentials restriction.
 name = "quizblast-client"
+main = "./worker.mjs"
 compatibility_date = "2026-12-10"
+
+[vars]
+API_ORIGIN = "https://johny7d-kyum.hf.space"
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = [
+  "/api/v1",
+  "/api/v1/*",
+  "/api/docs",
+  "/health",
+  "/socket.io",
+  "/socket.io/*",
+]

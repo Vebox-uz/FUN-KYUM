@@ -1,8 +1,21 @@
-# Cloudflare Workers Static Assets configuration when deploying from the repository root.
+# Cloudflare Workers configuration when deploying from the repository root.
 # If the Cloudflare Root directory is set to `client`, `client/wrangler.toml` is used instead.
 name = "quizblast-client"
+main = "./client/worker.mjs"
 compatibility_date = "2026-12-10"
+
+[vars]
+API_ORIGIN = "https://johny7d-kyum.hf.space"
 
 [assets]
 directory = "./client/dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = [
+  "/api/v1",
+  "/api/v1/*",
+  "/api/docs",
+  "/health",
+  "/socket.io",
+  "/socket.io/*",
+]

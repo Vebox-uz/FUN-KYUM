@@ -7,9 +7,11 @@ const DEFAULT_CLOUDFLARE_API_URL = 'https://johny7d-kyum.hf.space';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const apiTarget = env.VITE_DEV_API_TARGET || 'http://127.0.0.1:7860';
-  const isCloudflareBuild = env.WORKERS_CI === '1' || env.CF_PAGES === '1';
+  const isCloudflarePagesBuild = env.CF_PAGES === '1' && env.WORKERS_CI !== '1';
   const hasExplicitApiUrl = Object.prototype.hasOwnProperty.call(env, 'VITE_API_URL');
-  const defaultApiUrl = mode === 'production' && isCloudflareBuild && !hasExplicitApiUrl
+  // Cloudflare Workers builds stay same-origin so client/worker.mjs proxies
+  // /api/v1 and /socket.io to the HF Space without cross-origin CORS cookies.
+  const defaultApiUrl = mode === 'production' && isCloudflarePagesBuild && !hasExplicitApiUrl
     ? DEFAULT_CLOUDFLARE_API_URL
     : undefined;
 
