@@ -1,0 +1,11 @@
+# Cloudflare Workers Static Assets configuration for Root directory = `client`.
+# Build command: npm run build
+# Deploy command: npx wrangler deploy
+# In Cloudflare CI builds, VITE_API_URL defaults to https://johny7d-kyum.hf.space
+# unless overridden in the project's build environment variables.
+name = "quizblast-client"
+compatibility_date = "2026-12-10"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

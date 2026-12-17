@@ -2,6 +2,7 @@
 node_modules/
 client/dist/
 client/.vite/
+.wrangler/
 coverage/
 *.tsbuildinfo
 

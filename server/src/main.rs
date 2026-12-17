@@ -10,7 +10,12 @@ mod routes;
 mod seed;
 mod socket;
 
-use axum::{middleware::from_fn, routing::get, Router};
+use axum::{
+    http::{header, HeaderValue, Method},
+    middleware::from_fn,
+    routing::get,
+    Router,
+};
 use config::Config;
 use game::RoomManager;
 use middleware::{OriginPolicy, RateLimiter};
@@ -50,8 +55,7 @@ async fn main() -> anyhow::Result<()> {
     let rooms = RoomManager::new(io.clone(), pool.clone());
     let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default() };
     socket::register(io, state.clone());
-    let origins = if config.allowed_origins.is_empty() { vec![] } else { config.allowed_origins.iter().map(|value| value.parse().expect("validated origin")).collect() };
-    let cors = CorsLayer::new().allow_origin(AllowOrigin::list(origins)).allow_credentials(true).allow_methods(AllowMethods::any()).allow_headers(AllowHeaders::any()).expose_headers([axum::http::header::ETAG]);
+    let cors = build_cors_layer(&config.allowed_origins);
     let app = Router::new()
         .route("/", get(health))
         .route("/health", get(health))
@@ -73,6 +77,36 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+fn build_cors_layer(allowed_origins: &[String]) -> CorsLayer {
+    let origins: Vec<HeaderValue> = allowed_origins
+        .iter()
+        .map(|value| value.parse().expect("validated origin"))
+        .collect();
+    CorsLayer::new()
+        .allow_origin(AllowOrigin::list(origins))
+        .allow_credentials(true)
+        .allow_methods(AllowMethods::list([
+            Method::GET,
+            Method::HEAD,
+            Method::POST,
+            Method::PUT,
+            Method::PATCH,
+            Method::DELETE,
+            Method::OPTIONS,
+        ]))
+        .allow_headers(AllowHeaders::list([
+            header::ACCEPT,
+            header::ACCEPT_LANGUAGE,
+            header::AUTHORIZATION,
+            header::CACHE_CONTROL,
+            header::CONTENT_LANGUAGE,
+            header::CONTENT_TYPE,
+            header::IF_NONE_MATCH,
+            header::PRAGMA,
+        ]))
+        .expose_headers([header::ETAG])
+}
+
 async fn health() -> axum::response::Json<serde_json::Value> {
     axum::response::Json(serde_json::json!({ "status": "ok", "service": "quizblast-api", "time": chrono::Utc::now() }))
 }
@@ -81,4 +115,21 @@ async fn shutdown_signal() {
     #[cfg(unix)] let terminate = async { let _ = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()).expect("signal handler").recv().await; };
     #[cfg(not(unix))] let terminate = std::future::pending::<()>();
     tokio::select! { _ = ctrl_c => {}, _ = terminate => {} }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cors_layer_allows_credentials_without_wildcards() {
+        let _ = Router::<()>::new()
+            .route("/health", get(health))
+            .layer(build_cors_layer(&[]))
+            .into_make_service();
+        let _ = Router::<()>::new()
+            .route("/health", get(health))
+            .layer(build_cors_layer(&["https://quizblast.example".to_owned()]))
+            .into_make_service();
+    }
 }
