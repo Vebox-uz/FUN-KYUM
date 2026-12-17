@@ -3,6 +3,55 @@ import { api } from './api';
 import type { ImageUploadKind, UploadedImage } from '../types';
 
 export const ACCEPTED_IMAGE_ATTR = 'image/jpeg,image/png,image/webp,image/avif';
+const MAX_IMAGE_URL_LEN = 2048;
+
+const IPV4_RE = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+
+function isPrivateOrReservedIpv4(host: string): boolean {
+  const match = IPV4_RE.exec(host);
+  if (!match) return false;
+  const parts = match.slice(1).map(Number);
+  if (parts.some((n) => n > 255)) return true;
+  const [a, b] = parts;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 198 && (b === 18 || b === 19)) ||
+    a >= 224
+  );
+}
+
+export function isValidPublicImageUrl(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > MAX_IMAGE_URL_LEN) return false;
+  if (/[\u0000-\u001f\u007f\s"'<>`\\]/.test(trimmed)) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  if (parsed.username || parsed.password) return false;
+  if (parsed.port && parsed.port !== '443') return false;
+  if (parsed.pathname.length <= 1 && !parsed.search) return false;
+  const host = parsed.hostname.toLowerCase();
+  if (!host || host === 'localhost') return false;
+  if (host.startsWith('[') && host.endsWith(']')) {
+    const inner = host.slice(1, -1);
+    if (inner === '::' || inner === '::1' || /^(?:fc|fd|fe[89ab]|ff)/i.test(inner)) return false;
+    return inner.includes(':');
+  }
+  if (isPrivateOrReservedIpv4(host)) return false;
+  if (!host.includes('.') || host.startsWith('.') || host.endsWith('.') || host.includes('..')) return false;
+  if (/\.(?:localhost|local|internal|localdomain|home\.arpa)$/.test(host)) return false;
+  return true;
+}
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 const ALLOWED_EXT = /\.(?:jpe?g|png|webp|avif)$/i;
 const MAX_RAW_BYTES = 20 * 1024 * 1024;

@@ -160,15 +160,87 @@ pub fn clean_opt_url(value: &Option<String>) -> Option<String> {
     value.as_deref().map(str::trim).filter(|raw| !raw.is_empty()).map(str::to_owned)
 }
 
+fn is_public_ipv4(ip: std::net::Ipv4Addr) -> bool {
+    let octets = ip.octets();
+    let is_cgnat = octets[0] == 100 && (octets[1] & 0xc0) == 64;
+    let is_benchmark = octets[0] == 198 && (octets[1] == 18 || octets[1] == 19);
+    let is_reserved = octets[0] >= 240;
+    let is_this_net = octets[0] == 0;
+    !(ip.is_private()
+        || ip.is_loopback()
+        || ip.is_link_local()
+        || ip.is_broadcast()
+        || ip.is_documentation()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || is_cgnat
+        || is_benchmark
+        || is_reserved
+        || is_this_net)
+}
+
+fn is_public_ipv6(ip: std::net::Ipv6Addr) -> bool {
+    if let Some(mapped) = ip.to_ipv4_mapped() {
+        return is_public_ipv4(mapped);
+    }
+    let segments = ip.segments();
+    let is_unique_local = (segments[0] & 0xfe00) == 0xfc00;
+    let is_unicast_link_local = (segments[0] & 0xffc0) == 0xfe80;
+    let is_site_local = (segments[0] & 0xffc0) == 0xfec0;
+    let is_documentation = segments[0] == 0x2001 && segments[1] == 0x0db8;
+    let is_discard = segments[0] == 0x0100 && segments[1] == 0 && segments[2] == 0 && segments[3] == 0;
+    !(ip.is_loopback()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || is_unique_local
+        || is_unicast_link_local
+        || is_site_local
+        || is_documentation
+        || is_discard)
+}
+
 pub fn is_safe_image_url(raw: &str) -> bool {
-    if raw.len() > 512 || raw.chars().any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>')) {
+    if raw.len() > 2048
+        || raw.is_empty()
+        || raw
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>' | '`' | '\\'))
+    {
         return false;
     }
     let Ok(parsed) = url::Url::parse(raw) else { return false; };
-    parsed.scheme() == "https"
-        && matches!(parsed.host_str(), Some("i.ibb.co" | "ibb.co"))
-        && parsed.username().is_empty()
-        && parsed.password().is_none()
-        && parsed.port().is_none()
-        && parsed.path().len() > 1
+    if parsed.scheme() != "https"
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+        || parsed.port().is_some()
+        || (parsed.path().len() <= 1 && parsed.query().is_none())
+    {
+        return false;
+    }
+    match parsed.host() {
+        Some(url::Host::Domain(domain)) => {
+            let lower = domain.to_ascii_lowercase();
+            lower.contains('.')
+                && !lower.starts_with('.')
+                && !lower.ends_with('.')
+                && !lower.contains("..")
+                && lower != "localhost"
+                && !lower.ends_with(".localhost")
+                && !lower.ends_with(".local")
+                && !lower.ends_with(".internal")
+                && !lower.ends_with(".localdomain")
+                && !lower.ends_with(".home.arpa")
+        }
+        Some(url::Host::Ipv4(ip)) => is_public_ipv4(ip),
+        Some(url::Host::Ipv6(ip)) => is_public_ipv6(ip),
+        None => false,
+    }
+}
+
+pub fn is_imgbb_url(raw: &str) -> bool {
+    if raw.len() > 512 || !is_safe_image_url(raw) {
+        return false;
+    }
+    let Ok(parsed) = url::Url::parse(raw) else { return false; };
+    matches!(parsed.host_str(), Some("i.ibb.co" | "ibb.co")) && parsed.path().len() > 1
 }

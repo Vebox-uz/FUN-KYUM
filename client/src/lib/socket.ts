@@ -1,12 +1,32 @@
 import { io, type Socket } from 'socket.io-client';
-import { useGame } from '../state/game';
+import { useGame, type GamePhase } from '../state/game';
 import type { PlayerSummary, QuizQuestion } from '../types';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '');
 const SESSION_KEY = 'quizblast:live-session:v1';
 
 export type LiveSession = { role: 'host' | 'player'; pin: string; roomId: string; token: string; hostToken?: string; nickname?: string };
+export type LiveSocketOptions = {
+  resume?: boolean;
+  role?: 'host' | 'player';
+  pin?: string;
+  allowReconnectResume?: boolean;
+};
 type Ack<T = Record<string, unknown>> = { ok: true; data?: T } | { ok: false; error: { code: string; message: string } };
+
+const VALID_PHASES = new Set<GamePhase>(['idle', 'lobby', 'countdown', 'question', 'locked', 'results', 'podium', 'closed']);
+const FATAL_RESUME_CODES = new Set(['not_found', 'room_not_found', 'unauthorized', 'forbidden']);
+
+function toGamePhase(state?: string): GamePhase | null {
+  if (!state) return null;
+  return VALID_PHASES.has(state as GamePhase) ? (state as GamePhase) : null;
+}
+
+function matchesTarget(session: LiveSession, options: LiveSocketOptions): boolean {
+  if (options.role && session.role !== options.role) return false;
+  if (options.pin && options.pin !== 'new' && session.pin !== options.pin && session.roomId !== options.pin) return false;
+  return true;
+}
 
 export function saveLiveSession(session: LiveSession) {
   try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch { /* Private browsing may disable storage; in-memory play still works. */ }
@@ -49,27 +69,78 @@ function connectSocket(): Socket {
   });
 }
 
-export function attachGameEvents(socket: Socket, options: { resume?: boolean } = {}): () => void {
-  const onLobby = (data: { pin?: string; roomId?: string; title?: string; coverImageUrl?: string | null; coverThumbUrl?: string | null; players?: PlayerSummary[]; liveCount?: number }) => {
+export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}): () => void {
+  let disposed = false;
+  let seenConnect = false;
+  let resumeInFlight = false;
+
+  const onLobby = (data: {
+    pin?: string;
+    roomId?: string;
+    title?: string;
+    questionCount?: number;
+    coverImageUrl?: string | null;
+    coverThumbUrl?: string | null;
+    players?: PlayerSummary[];
+    liveCount?: number;
+    state?: string;
+  }) => {
     const current = useGame.getState();
+    // Never revert an active round, podium, or closed screen back to the lobby when
+    // the server broadcasts player roster / answer-count updates.
+    if (current.phase === 'closed' || current.phase === 'podium') return;
+    if (data.state === 'closed') {
+      clearLiveSession();
+      useGame.getState().set({ phase: 'closed', error: current.error ?? 'This game has ended.' });
+      return;
+    }
+    const nextPhase: GamePhase = current.phase === 'idle' && (!data.state || data.state === 'lobby')
+      ? 'lobby'
+      : current.phase;
     useGame.getState().set({
-      phase: 'lobby',
+      phase: nextPhase,
       pin: data.pin ?? current.pin,
       roomId: data.roomId ?? current.roomId,
       title: data.title ?? current.title,
+      questionCount: typeof data.questionCount === 'number' ? data.questionCount : current.questionCount,
       coverImageUrl: data.coverImageUrl !== undefined ? data.coverImageUrl : current.coverImageUrl,
       coverThumbUrl: data.coverThumbUrl !== undefined ? data.coverThumbUrl : current.coverThumbUrl,
       players: data.players ?? current.players
     });
   };
-  const onCountdown = (data: { endsAt: number; serverNow: number }) => useGame.getState().set({ phase: 'countdown', endsAt: data.endsAt, serverOffset: data.serverNow - Date.now() });
-  const onQuestion = (data: { question: QuizQuestion; questionIndex: number; questionCount: number; endsAt: number; serverNow: number; answered?: boolean }) => useGame.getState().set({
-    phase: 'question', question: data.question, questionIndex: data.questionIndex, questionCount: data.questionCount,
-    endsAt: data.endsAt, serverOffset: data.serverNow - Date.now(), answered: data.answered ?? false, myAnswer: null, explanation: null, wasCorrect: false, correctAnswer: null
-  });
-  const onLocked = (data: { explanation?: string }) => useGame.getState().set({ phase: 'locked', explanation: data.explanation ?? null });
+  const onCountdown = (data: { endsAt: number; serverNow: number; questionIndex?: number; questionCount?: number }) => {
+    const current = useGame.getState();
+    if (current.phase === 'closed') return;
+    useGame.getState().set({
+      phase: 'countdown',
+      endsAt: data.endsAt,
+      serverOffset: data.serverNow - Date.now(),
+      ...(typeof data.questionIndex === 'number' ? { questionIndex: data.questionIndex } : {}),
+      ...(typeof data.questionCount === 'number' ? { questionCount: data.questionCount } : {}),
+      answered: false,
+      myAnswer: null,
+      explanation: null,
+      wasCorrect: false,
+      correctAnswer: null,
+      error: null
+    });
+  };
+  const onQuestion = (data: { question: QuizQuestion; questionIndex: number; questionCount: number; endsAt: number; serverNow: number; answered?: boolean }) => {
+    const current = useGame.getState();
+    if (current.phase === 'closed') return;
+    useGame.getState().set({
+      phase: 'question', question: data.question, questionIndex: data.questionIndex, questionCount: data.questionCount,
+      endsAt: data.endsAt, serverOffset: data.serverNow - Date.now(), answered: data.answered ?? false, myAnswer: null, explanation: null, wasCorrect: false, correctAnswer: null, error: null
+    });
+  };
+  const onLocked = (data: { explanation?: string }) => {
+    const current = useGame.getState();
+    if (current.phase === 'closed' || current.phase === 'podium') return;
+    useGame.getState().set({ phase: 'locked', explanation: data.explanation ?? null });
+  };
   const onResults = (data: { explanation?: string; leaderboard?: PlayerSummary[]; score?: number; rank?: number; streak?: number; wasCorrect?: boolean; correctAnswer?: string | string[] | number }) => {
     const current = useGame.getState();
+    if (current.phase === 'closed' || current.phase === 'podium') return;
     useGame.getState().set({ phase: 'results', explanation: data.explanation ?? null, leaderboard: data.leaderboard ?? current.leaderboard, score: data.score ?? current.score, rank: data.rank ?? current.rank, streak: data.streak ?? current.streak, wasCorrect: data.wasCorrect ?? false, correctAnswer: data.correctAnswer ?? current.correctAnswer });
   };
   const onLeaderboard = (data: { leaderboard: PlayerSummary[] }) => {
@@ -78,13 +149,28 @@ export function attachGameEvents(socket: Socket, options: { resume?: boolean } =
     useGame.getState().set({ leaderboard: data.leaderboard, ...(mine ? { score: mine.score, rank: mine.rank } : {}) });
   };
   const onPodium = (data: { leaderboard: PlayerSummary[] }) => {
+    clearLiveSession();
     const current = useGame.getState();
     const mine = data.leaderboard.find((player) => player.id === current.playerId);
-    useGame.getState().set({ phase: 'podium', leaderboard: data.leaderboard, ...(mine ? { score: mine.score, rank: mine.rank } : {}) });
+    useGame.getState().set({ phase: 'podium', leaderboard: data.leaderboard, error: null, ...(mine ? { score: mine.score, rank: mine.rank } : {}) });
   };
-  const onClosed = (data: { reason?: string }) => { clearLiveSession(); useGame.getState().set({ phase: 'closed', error: data.reason ?? 'This game has ended.' }); };
+  const onResumed = (data: { endsAt?: number | null; serverNow?: number }) => {
+    const current = useGame.getState();
+    if (current.phase === 'closed' || current.phase === 'podium') return;
+    if (typeof data.endsAt === 'number') {
+      useGame.getState().set({ endsAt: data.endsAt, serverOffset: (data.serverNow ?? Date.now()) - Date.now() });
+    }
+  };
+  const onClosed = (data: { reason?: string }) => {
+    clearLiveSession();
+    useGame.getState().set({ phase: 'closed', error: data.reason ?? 'This game has ended.' });
+  };
   const onError = (data: { message?: string }) => useGame.getState().set({ error: data.message ?? 'Something went wrong.' });
-  const onReplaced = () => { clearLiveSession(); useGame.getState().set({ error: 'This session was resumed in another tab.' }); };
+  const onReplaced = () => {
+    clearLiveSession();
+    useGame.getState().set({ phase: 'closed', error: 'This session was resumed in another tab.' });
+  };
+
   socket.on('lobby:update', onLobby);
   socket.on('game:countdown', onCountdown);
   socket.on('question:show', onQuestion);
@@ -92,35 +178,93 @@ export function attachGameEvents(socket: Socket, options: { resume?: boolean } =
   socket.on('question:results', onResults);
   socket.on('leaderboard:update', onLeaderboard);
   socket.on('game:podium', onPodium);
+  socket.on('game:resumed', onResumed);
   socket.on('room:closed', onClosed);
   socket.on('error:event', onError);
   socket.on('session:replaced', onReplaced);
 
-  const shouldResume = options.resume !== false;
-  const session = shouldResume ? readLiveSession() : null;
-  let onResumeConnect: (() => void) | null = null;
-  if (session) {
-    onResumeConnect = () => {
-      void emitAck<{ playerId?: string; title?: string; pin?: string; score?: number; rank?: number; streak?: number; coverImageUrl?: string | null; coverThumbUrl?: string | null }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role }).then((restored) => {
-        const current = useGame.getState();
-        useGame.getState().set({ phase: current.phase === 'idle' ? 'lobby' : current.phase, roomId: session.roomId, pin: restored.pin ?? session.pin, playerId: restored.playerId ?? current.playerId, nickname: session.nickname ?? current.nickname, title: restored.title ?? current.title, coverImageUrl: restored.coverImageUrl !== undefined ? restored.coverImageUrl : current.coverImageUrl, coverThumbUrl: restored.coverThumbUrl !== undefined ? restored.coverThumbUrl : current.coverThumbUrl, score: restored.score ?? current.score, rank: restored.rank ?? current.rank, streak: restored.streak ?? current.streak, error: null });
-      }).catch((error: Error) => {
+  const attemptResume = (isReconnect: boolean) => {
+    if (disposed || resumeInFlight) return;
+    if (!isReconnect && options.resume === false) return;
+    if (isReconnect && options.allowReconnectResume === false) return;
+    const current = useGame.getState();
+    if (current.phase === 'closed' || current.phase === 'podium') return;
+    const session = readLiveSession();
+    if (!session || !matchesTarget(session, options)) return;
+
+    resumeInFlight = true;
+    void emitAck<{
+      playerId?: string;
+      title?: string;
+      pin?: string;
+      state?: string;
+      questionCount?: number;
+      score?: number;
+      rank?: number;
+      streak?: number;
+      coverImageUrl?: string | null;
+      coverThumbUrl?: string | null;
+    }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role })
+      .then((restored) => {
+        resumeInFlight = false;
+        if (disposed) return;
+        const latestSession = readLiveSession();
+        const latest = useGame.getState();
+        // Ignore stale resume responses if the user already ended or left the room.
+        if (!latestSession || latestSession.roomId !== session.roomId || latestSession.token !== session.token) return;
+        if (latest.phase === 'closed') return;
+        const serverPhase = toGamePhase(restored.state);
+        const nextPhase: GamePhase = serverPhase
+          ? (serverPhase === 'podium' || serverPhase === 'closed' ? serverPhase : (latest.phase === 'idle' || latest.phase === 'lobby' ? serverPhase : latest.phase))
+          : (latest.phase === 'idle' ? 'lobby' : latest.phase);
+        if (nextPhase === 'podium' || nextPhase === 'closed') clearLiveSession();
+        useGame.getState().set({
+          phase: nextPhase,
+          roomId: session.roomId,
+          pin: restored.pin ?? session.pin,
+          playerId: restored.playerId ?? latest.playerId,
+          nickname: session.nickname ?? latest.nickname,
+          title: restored.title ?? latest.title,
+          questionCount: typeof restored.questionCount === 'number' ? restored.questionCount : latest.questionCount,
+          coverImageUrl: restored.coverImageUrl !== undefined ? restored.coverImageUrl : latest.coverImageUrl,
+          coverThumbUrl: restored.coverThumbUrl !== undefined ? restored.coverThumbUrl : latest.coverThumbUrl,
+          score: restored.score ?? latest.score,
+          rank: restored.rank ?? latest.rank,
+          streak: restored.streak ?? latest.streak,
+          error: null
+        });
+      })
+      .catch((error: Error) => {
+        resumeInFlight = false;
+        if (disposed) return;
         const code = error instanceof SocketAckError ? error.code : '';
-        if (code === 'not_found' || code === 'room_not_found' || code === 'unauthorized' || code === 'forbidden') clearLiveSession();
-        useGame.getState().set({ error: error.message });
+        if (FATAL_RESUME_CODES.has(code)) {
+          clearLiveSession();
+          useGame.getState().set({ phase: 'closed', error: error.message });
+        } else {
+          useGame.getState().set({ error: error.message });
+        }
       });
-    };
-    socket.once('connect', onResumeConnect);
-  }
+  };
+
+  const onConnect = () => {
+    const isReconnect = seenConnect;
+    seenConnect = true;
+    attemptResume(isReconnect);
+  };
+  socket.on('connect', onConnect);
+
   return () => {
-    if (onResumeConnect) socket.off('connect', onResumeConnect);
+    disposed = true;
+    socket.off('connect', onConnect);
     socket.off('lobby:update', onLobby); socket.off('game:countdown', onCountdown); socket.off('question:show', onQuestion);
     socket.off('question:locked', onLocked); socket.off('question:results', onResults); socket.off('leaderboard:update', onLeaderboard);
-    socket.off('game:podium', onPodium); socket.off('room:closed', onClosed); socket.off('error:event', onError); socket.off('session:replaced', onReplaced);
+    socket.off('game:podium', onPodium); socket.off('game:resumed', onResumed); socket.off('room:closed', onClosed);
+    socket.off('error:event', onError); socket.off('session:replaced', onReplaced);
   };
 }
 
-export function createLiveSocket(options: { resume?: boolean } = {}) {
+export function createLiveSocket(options: LiveSocketOptions = {}) {
   const socket = connectSocket();
   const cleanupEvents = attachGameEvents(socket, options);
   socket.connect();

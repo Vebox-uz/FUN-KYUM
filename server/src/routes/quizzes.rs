@@ -335,8 +335,8 @@ fn validate_draft(draft: &QuizDraft) -> AppResult<()> {
     draft.validate().map_err(|_| AppError::Validation("Quiz title, description, or question count is outside allowed limits.".into()))?;
     if draft.description.chars().count()>280 || draft.questions.len()>50 { return Err(AppError::Validation("Quiz content is outside allowed limits.".into())); }
     if !is_valid_background(&draft.background) { return Err(AppError::Validation("Choose one of the available room themes.".into())); }
-    if clean_opt_url(&draft.cover_image_url).as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Quiz cover images must use an approved imgbb URL.".into())); }
-    if clean_opt_url(&draft.cover_thumb_url).as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Quiz cover thumbnails must use an approved imgbb URL.".into())); }
+    if clean_opt_url(&draft.cover_image_url).as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Quiz cover images must use a valid public HTTPS image URL.".into())); }
+    if clean_opt_url(&draft.cover_thumb_url).as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Quiz cover thumbnails must use a valid public HTTPS image URL.".into())); }
     for question in &draft.questions {
         question.validate().map_err(|_| AppError::Validation("A question has invalid text or options.".into()))?;
         if !(5..=120).contains(&question.timer_seconds) || question.explanation.chars().count()>500 || question.options.len()>4 || question.tolerance<0.0 || !question.tolerance.is_finite() { return Err(AppError::Validation("Question settings are outside allowed limits.".into())); }
@@ -344,9 +344,9 @@ fn validate_draft(draft: &QuizDraft) -> AppResult<()> {
         if question.kind == crate::models::QuestionType::TrueFalse && question.options.len()!=2 { return Err(AppError::Validation("True or false questions need exactly two choices.".into())); }
         let image_url = clean_opt_url(&question.image_url);
         let image_thumb_url = clean_opt_url(&question.image_thumb_url);
-        if question.kind == crate::models::QuestionType::Image && image_url.as_deref().is_none_or(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Image questions need an image hosted on an approved imgbb domain.".into())); }
-        if image_url.as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Question images must use an approved imgbb URL.".into())); }
-        if image_thumb_url.as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Question image thumbnails must use an approved imgbb URL.".into())); }
+        if question.kind == crate::models::QuestionType::Image && image_url.as_deref().is_none_or(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Image questions need an uploaded image or a valid public HTTPS image URL.".into())); }
+        if image_url.as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Question images must use a valid public HTTPS image URL.".into())); }
+        if image_thumb_url.as_deref().is_some_and(|url| !is_safe_image_url(url)) { return Err(AppError::Validation("Question image thumbnails must use a valid public HTTPS image URL.".into())); }
         let option_ids: std::collections::HashSet<&str> = question.options.iter().map(|option| option.id.as_str()).collect();
         if question.options.iter().any(|option| option.id.len()>12 || option.text.trim().is_empty() || option.text.chars().count()>100) { return Err(AppError::Validation("Answer options must be 1–100 characters.".into())); }
         match question.kind {
@@ -413,14 +413,32 @@ mod tests {
     }
 
     #[test]
-    fn validates_safe_imgbb_urls() {
+    fn validates_safe_image_urls() {
         assert!(is_safe_image_url("https://i.ibb.co/abc123/quizblast-cover.jpg"));
         assert!(is_safe_image_url("https://ibb.co/xyz/photo.webp"));
+        assert!(is_safe_image_url("https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg"));
+        assert!(is_safe_image_url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80"));
+        assert!(is_safe_image_url("https://images.pexels.com/photos/414612/pexels-photo-414612.jpeg"));
         assert!(!is_safe_image_url("http://i.ibb.co/abc/insecure.jpg"));
-        assert!(!is_safe_image_url("https://evil.example/i.ibb.co/a.jpg"));
+        assert!(!is_safe_image_url("https://localhost/a.jpg"));
+        assert!(!is_safe_image_url("https://my-host.local/a.jpg"));
+        assert!(!is_safe_image_url("https://intranet/a.jpg"));
+        assert!(!is_safe_image_url("https://127.0.0.1/a.jpg"));
+        assert!(!is_safe_image_url("https://10.0.0.5/a.jpg"));
+        assert!(!is_safe_image_url("https://192.168.1.10/a.jpg"));
+        assert!(!is_safe_image_url("https://169.254.169.254/latest/meta-data"));
+        assert!(!is_safe_image_url("https://100.64.0.1/a.jpg"));
+        assert!(!is_safe_image_url("https://[::1]/a.jpg"));
+        assert!(!is_safe_image_url("https://[fe80::1]/a.jpg"));
+        assert!(!is_safe_image_url("https://[fc00::1]/a.jpg"));
         assert!(!is_safe_image_url("https://user@i.ibb.co/a.jpg"));
         assert!(!is_safe_image_url("https://i.ibb.co:8443/a.jpg"));
         assert!(!is_safe_image_url("https://i.ibb.co/a\"b.jpg"));
+        assert!(!is_safe_image_url("https://i.ibb.co/a b.jpg"));
+        assert!(!is_safe_image_url("https://example.com/"));
         assert!(!is_safe_image_url("javascript:alert(1)"));
+        assert!(!is_safe_image_url("data:image/png;base64,AAAA"));
+        assert!(crate::models::is_imgbb_url("https://i.ibb.co/abc123/a.jpg"));
+        assert!(!crate::models::is_imgbb_url("https://upload.wikimedia.org/wikipedia/commons/a.jpg"));
     }
 }

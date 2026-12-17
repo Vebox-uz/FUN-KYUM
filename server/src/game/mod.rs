@@ -58,6 +58,7 @@ struct RoomState {
     locked: bool,
     history_saved: bool,
     question_index: usize,
+    round_token: u64,
     players: HashMap<String, Player>,
     blocked_names: HashSet<String>,
     blocked_ip_hashes: HashSet<String>,
@@ -81,7 +82,7 @@ pub struct CreateRoomResult { pub room_id: String, pub pin: String, pub host_tok
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
 pub struct JoinRoomResult { pub room_id: String, pub player_id: String, pub rejoin_token: String, pub title: String, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
-pub struct ResumeResult { pub player_id: Option<String>, pub pin: String, pub title: String, pub score: i64, pub rank: usize, pub streak: u32, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
+pub struct ResumeResult { pub player_id: Option<String>, pub pin: String, pub title: String, pub state: String, pub question_count: usize, pub score: i64, pub rank: usize, pub streak: u32, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 #[derive(Debug, Serialize, Clone)]#[serde(rename_all="camelCase")]
 pub struct PlayerSummary { pub id: String, pub nickname: String, pub connected: bool, pub score: i64, pub answered: bool, pub rank: usize }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
@@ -115,7 +116,7 @@ impl RoomManager {
         let state = RoomState {
             id, pin: pin.clone(), quiz: quiz.clone(), phase: Phase::Lobby, created_at: Utc::now(), started_at: None, podium_at: None,
             host_sid: sid.to_owned(), host_key_hash: host_key_hash.to_owned(), host_token_hash: token_hash(&host_token), host_rejoin_hash: token_hash(&rejoin_token),
-            host_disconnected_at: None, paused_at: None, resume_phase: None, ends_at_ms: None, locked: false, history_saved: false, question_index: 0,
+            host_disconnected_at: None, paused_at: None, resume_phase: None, ends_at_ms: None, locked: false, history_saved: false, question_index: 0, round_token: 0,
             players: HashMap::new(), blocked_names: HashSet::new(), blocked_ip_hashes: HashSet::new()
         };
         self.inner.rooms.insert(id, Arc::new(Mutex::new(state)));
@@ -167,8 +168,14 @@ impl RoomManager {
         let (player_id, score, streak) = match role {
             SessionRole::Host => {
                 if provided.ct_eq(&room.host_rejoin_hash).unwrap_u8() != 1 { return Err(AppError::Unauthorized); }
-                if !room.host_sid.is_empty() && room.host_sid != sid { self.emit_to(&room.host_sid, "session:replaced", &json!({})); self.inner.host_sockets.remove(&room.host_sid); }
-                self.inner.host_sockets.insert(sid.to_owned(), id);
+                if !room.host_sid.is_empty() && room.host_sid != sid {
+                    self.emit_to(&room.host_sid, "session:replaced", &json!({}));
+                    self.inner.host_sockets.remove(&room.host_sid);
+                    self.inner.socket_sessions.remove(&room.host_sid);
+                }
+                if room.phase != Phase::Podium {
+                    self.inner.host_sockets.insert(sid.to_owned(), id);
+                }
                 room.host_sid = sid.to_owned(); room.host_disconnected_at = None;
                 if room.phase == Phase::Paused {
                     if let Some(paused_at) = room.paused_at.take() {
@@ -176,13 +183,17 @@ impl RoomManager {
                         if let Some(end) = room.ends_at_ms.as_mut() { *end += offset; }
                     }
                     room.phase = room.resume_phase.take().unwrap_or(Phase::Lobby);
-                    self.emit_room(id, "game:resumed", &json!({"serverNow":now_ms()}));
+                    self.schedule_active_phase_timer(&mut room);
+                    self.emit_room(id, "game:resumed", &json!({"serverNow":now_ms(),"endsAt":room.ends_at_ms}));
                 }
                 (None, 0, 0)
             }
             SessionRole::Player => {
                 let player = room.players.values_mut().find(|player| provided.ct_eq(&player.rejoin_hash).unwrap_u8() == 1).ok_or(AppError::Unauthorized)?;
-                if player.sid != sid { self.emit_to(&player.sid, "session:replaced", &json!({})); }
+                if player.sid != sid {
+                    self.emit_to(&player.sid, "session:replaced", &json!({}));
+                    self.inner.socket_sessions.remove(&player.sid);
+                }
                 player.sid = sid.to_owned(); player.connected = true;
                 (Some(player.id.clone()), player.score, player.streak)
             }
@@ -190,10 +201,26 @@ impl RoomManager {
         let player_key = player_id.clone().unwrap_or_else(|| "host".into());
         self.inner.socket_sessions.insert(sid.to_owned(), (id, player_key, role));
         let rank = player_id.as_deref().and_then(|player_id| leaderboard(&room).iter().position(|entry| entry.id == player_id).map(|index| index + 1)).unwrap_or(0);
-        let result = ResumeResult { player_id: player_id.clone(), pin: room.pin.clone(), title: room.quiz.title.clone(), score, rank, streak, cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() };
         let phase = room.phase;
+        let result = ResumeResult {
+            player_id: player_id.clone(),
+            pin: room.pin.clone(),
+            title: room.quiz.title.clone(),
+            state: phase.as_str().to_owned(),
+            question_count: room.quiz.questions.len(),
+            score,
+            rank,
+            streak,
+            cover_image_url: room.quiz.cover_image_url.clone(),
+            cover_thumb_url: room.quiz.cover_thumb_url.clone(),
+        };
+        if role == SessionRole::Player && phase != Phase::Podium {
+            self.broadcast_lobby(&room);
+        }
         self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
-        if matches!(phase, Phase::Question | Phase::Locked | Phase::Results) {
+        if phase == Phase::Countdown {
+            self.emit_to(sid, "game:countdown", &json!({"endsAt":room.ends_at_ms.unwrap_or_else(now_ms),"serverNow":now_ms(),"questionIndex":room.question_index,"questionCount":room.quiz.questions.len()}));
+        } else if matches!(phase, Phase::Question | Phase::Locked | Phase::Results) {
             let answered = player_id.as_deref().and_then(|key| room.players.get(key)).is_some_and(|player| player.answered);
             if let Some(question) = room.quiz.questions.get(room.question_index) {
                 self.emit_to(sid, "question:show", &player_question_payload(question, room.question_index, room.quiz.questions.len(), room.ends_at_ms.unwrap_or_else(now_ms), answered));
@@ -204,6 +231,8 @@ impl RoomManager {
                     if let Some(player) = player_id.as_deref().and_then(|key| room.players.get(key)) { self.emit_personal_result(&room, player); }
                 } else { self.emit_host_results(&room, sid); }
             }
+        } else if phase == Phase::Podium {
+            self.emit_to(sid, "game:podium", &json!({"leaderboard":leaderboard(&room),"serverNow":now_ms()}));
         }
         Ok(result)
     }
@@ -212,49 +241,68 @@ impl RoomManager {
         let (room_id, identity, role) = self.inner.socket_sessions.get(sid).map(|entry| entry.value().clone()).ok_or(AppError::Unauthorized)?;
         if role != SessionRole::Host || identity != "host" { return Err(AppError::Forbidden); }
         let handle = self.inner.rooms.get(&room_id).map(|entry| entry.value().clone()).ok_or(AppError::NotFound)?;
-        let mut room = handle.lock().await;
-        if room.host_sid != sid || token_hash(host_token).ct_eq(&room.host_token_hash).unwrap_u8() != 1 { return Err(AppError::Forbidden); }
-        match command {
-            HostCommand::Start => {
-                if room.phase != Phase::Lobby || room.players.is_empty() { return Err(AppError::Conflict("The game needs at least one player and an open lobby.".into())); }
-                if room.started_at.is_none() {
-                    if let Err(error) = sqlx::query("UPDATE quizzes SET play_count=play_count+1 WHERE id=$1")
-                        .bind(room.quiz.id).execute(&self.inner.pool).await {
-                        tracing::warn!(quiz_id=%room.quiz.id, %error, "could not record started live quiz");
+        let should_remove = {
+            let mut room = handle.lock().await;
+            if room.host_sid != sid || token_hash(host_token).ct_eq(&room.host_token_hash).unwrap_u8() != 1 { return Err(AppError::Forbidden); }
+            let mut remove = false;
+            match command {
+                HostCommand::Start => {
+                    if room.phase != Phase::Lobby || room.players.is_empty() { return Err(AppError::Conflict("The game needs at least one player and an open lobby.".into())); }
+                    if room.started_at.is_none() {
+                        if let Err(error) = sqlx::query("UPDATE quizzes SET play_count=play_count+1 WHERE id=$1")
+                            .bind(room.quiz.id).execute(&self.inner.pool).await {
+                            tracing::warn!(quiz_id=%room.quiz.id, %error, "could not record started live quiz");
+                        }
                     }
+                    room.started_at = Some(Utc::now()); room.question_index = 0; self.countdown(&mut room);
                 }
-                room.started_at = Some(Utc::now()); room.question_index = 0; self.countdown(&mut room);
+                HostCommand::Next => {
+                    if room.phase != Phase::Results { return Err(AppError::Conflict("The next question is not ready yet.".into())); }
+                    room.question_index += 1;
+                    if room.question_index >= room.quiz.questions.len() { self.show_podium(&mut room); } else { self.countdown(&mut room); }
+                }
+                HostCommand::Skip => {
+                    if room.phase != Phase::Question { return Err(AppError::Conflict("There is no open question to skip.".into())); }
+                    self.lock_question(&mut room);
+                }
+                HostCommand::Pause => {
+                    if !matches!(room.phase, Phase::Question | Phase::Countdown) { return Err(AppError::Conflict("This game cannot be paused right now.".into())); }
+                    room.round_token = room.round_token.wrapping_add(1);
+                    room.resume_phase = Some(room.phase); room.phase = Phase::Paused; room.paused_at = Some(Utc::now());
+                    self.emit_room(room.id, "game:paused", &json!({"serverNow":now_ms()}));
+                }
+                HostCommand::Resume => {
+                    if room.phase != Phase::Paused { return Err(AppError::Conflict("The game is not paused.".into())); }
+                    let elapsed = room.paused_at.take().map(|at| (Utc::now()-at).num_milliseconds()).unwrap_or(0);
+                    if let Some(end) = room.ends_at_ms.as_mut() { *end += elapsed; }
+                    room.phase = room.resume_phase.take().unwrap_or(Phase::Question);
+                    self.schedule_active_phase_timer(&mut room);
+                    self.emit_room(room.id, "game:resumed", &json!({"serverNow":now_ms(),"endsAt":room.ends_at_ms}));
+                }
+                HostCommand::Lock(lock) => { room.locked = lock; self.broadcast_lobby(&room); }
+                HostCommand::Kick { player_id, ban } => {
+                    let player = room.players.remove(&player_id).ok_or(AppError::NotFound)?;
+                    if ban { room.blocked_names.insert(player.nickname.to_lowercase()); room.blocked_ip_hashes.insert(player.ip_hash.clone()); }
+                    self.emit_to(&player.sid, "room:closed", &json!({"reason":"The host removed you from this room."}));
+                    self.inner.socket_sessions.remove(&player.sid);
+                    self.broadcast_lobby(&room);
+                    if room.phase == Phase::Question { self.maybe_lock_when_all_answered(&mut room); }
+                }
+                HostCommand::End => {
+                    room.round_token = room.round_token.wrapping_add(1);
+                    if room.started_at.is_some() {
+                        self.show_podium(&mut room);
+                    } else {
+                        room.phase = Phase::Closed;
+                        self.emit_room(room.id, "room:closed", &json!({"reason":"The host ended this game."}));
+                    }
+                    remove = true;
+                }
             }
-            HostCommand::Next => {
-                if room.phase != Phase::Results { return Err(AppError::Conflict("The next question is not ready yet.".into())); }
-                room.question_index += 1;
-                if room.question_index >= room.quiz.questions.len() { self.show_podium(&mut room); } else { self.countdown(&mut room); }
-            }
-            HostCommand::Skip => {
-                if room.phase != Phase::Question { return Err(AppError::Conflict("There is no open question to skip.".into())); }
-                self.lock_question(&mut room);
-            }
-            HostCommand::Pause => {
-                if !matches!(room.phase, Phase::Question | Phase::Countdown) { return Err(AppError::Conflict("This game cannot be paused right now.".into())); }
-                room.resume_phase = Some(room.phase); room.phase = Phase::Paused; room.paused_at = Some(Utc::now());
-                self.emit_room(room.id, "game:paused", &json!({"serverNow":now_ms()}));
-            }
-            HostCommand::Resume => {
-                if room.phase != Phase::Paused { return Err(AppError::Conflict("The game is not paused.".into())); }
-                let elapsed = room.paused_at.take().map(|at| (Utc::now()-at).num_milliseconds()).unwrap_or(0);
-                if let Some(end) = room.ends_at_ms.as_mut() { *end += elapsed; }
-                room.phase = room.resume_phase.take().unwrap_or(Phase::Question);
-                self.emit_room(room.id, "game:resumed", &json!({"serverNow":now_ms(),"endsAt":room.ends_at_ms}));
-            }
-            HostCommand::Lock(lock) => { room.locked = lock; self.broadcast_lobby(&room); }
-            HostCommand::Kick { player_id, ban } => {
-                let player = room.players.remove(&player_id).ok_or(AppError::NotFound)?;
-                if ban { room.blocked_names.insert(player.nickname.to_lowercase()); room.blocked_ip_hashes.insert(player.ip_hash.clone()); }
-                self.emit_to(&player.sid, "room:closed", &json!({"reason":"The host removed you from this room."}));
-                self.inner.socket_sessions.remove(&player.sid);
-                self.broadcast_lobby(&room);
-            }
-            HostCommand::End => self.show_podium(&mut room),
+            remove
+        };
+        if should_remove {
+            self.remove_room(room_id);
         }
         Ok(())
     }
@@ -273,33 +321,51 @@ impl RoomManager {
         if player.answered { return Err(AppError::Conflict("Your answer has already been received.".into())); }
         player.answered = true; player.answer = Some(answer); player.answer_at_ms = Some(now);
         self.broadcast_lobby(&room);
-        let active = room.players.values().filter(|player| player.connected).count();
-        let done = room.players.values().filter(|player| player.connected && player.answered).count();
-        if active > 0 && done >= active { self.lock_question(&mut room); }
+        self.maybe_lock_when_all_answered(&mut room);
         Ok(())
     }
 
-    pub async fn leave_player(&self, sid: &str) {
-        if let Some((room_id, player_id, role)) = self.inner.socket_sessions.remove(sid).map(|(_, value)| value) {
-            if role != SessionRole::Player { return; }
-            if let Some(handle) = self.inner.rooms.get(&room_id).map(|entry| entry.value().clone()) {
-                let mut room = handle.lock().await;
-                if let Some(player) = room.players.get_mut(&player_id) { player.connected = false; }
+    pub async fn leave_player(&self, sid: &str) -> Option<Uuid> {
+        let (room_id, player_id, role) = self.inner.socket_sessions.remove(sid).map(|(_, value)| value)?;
+        if role != SessionRole::Player { return None; }
+        if let Some(handle) = self.inner.rooms.get(&room_id).map(|entry| entry.value().clone()) {
+            let mut room = handle.lock().await;
+            if room.phase == Phase::Lobby {
+                room.players.remove(&player_id);
+            } else if let Some(player) = room.players.get_mut(&player_id) {
+                player.connected = false;
+            }
+            if !matches!(room.phase, Phase::Closed | Phase::Podium) {
                 self.broadcast_lobby(&room);
+                if room.phase == Phase::Question {
+                    self.maybe_lock_when_all_answered(&mut room);
+                }
             }
         }
+        Some(room_id)
     }
 
     pub async fn disconnect(&self, sid: &str) {
-        let Some((room_id, identity, role)) = self.inner.socket_sessions.get(sid).map(|entry| entry.value().clone()) else { return; };
+        let Some((room_id, identity, role)) = self.inner.socket_sessions.remove(sid).map(|(_, value)| value) else { return; };
         if let Some(handle) = self.inner.rooms.get(&room_id).map(|entry| entry.value().clone()) {
             let mut room = handle.lock().await;
             match role {
-                SessionRole::Host if room.host_sid == sid => { room.host_disconnected_at = Some(Utc::now()); self.inner.host_sockets.remove(sid); }
-                SessionRole::Player => { if let Some(player) = room.players.get_mut(&identity) { if player.sid == sid { player.connected = false; } } }
+                SessionRole::Host if room.host_sid == sid => {
+                    self.inner.host_sockets.remove(sid);
+                    if !matches!(room.phase, Phase::Closed | Phase::Podium) {
+                        room.host_disconnected_at = Some(Utc::now());
+                    }
+                }
+                SessionRole::Player => {
+                    if let Some(player) = room.players.get_mut(&identity) {
+                        if player.sid == sid { player.connected = false; }
+                    }
+                }
                 _ => {}
             }
-            self.broadcast_lobby(&room);
+            if !matches!(room.phase, Phase::Closed | Phase::Podium) {
+                self.broadcast_lobby(&room);
+            }
         }
     }
 
@@ -333,17 +399,19 @@ impl RoomManager {
                 let mut room = handle.lock().await;
                 let age = now - room.created_at;
                 let players_joined = !room.players.is_empty();
-                let auto_reason = if !players_joined && age.to_std().unwrap_or_default() >= LOBBY_TTL { Some("Room closed: no players joined within 60 seconds.".to_owned()) }
-                    else if room.started_at.is_none() && age.to_std().unwrap_or_default() >= START_TTL { Some("Room closed: the game was not started within five minutes.".to_owned()) }
-                    else if room.host_disconnected_at.is_some_and(|at| now-at >= chrono::Duration::from_std(HOST_CLOSE_TTL).unwrap_or_default()) { Some("Room closed: the host did not reconnect.".to_owned()) }
+                let auto_reason = if room.phase == Phase::Lobby && !players_joined && age.to_std().unwrap_or_default() >= LOBBY_TTL { Some("Room closed: no players joined within 60 seconds.".to_owned()) }
+                    else if room.phase == Phase::Lobby && room.started_at.is_none() && age.to_std().unwrap_or_default() >= START_TTL { Some("Room closed: the game was not started within five minutes.".to_owned()) }
+                    else if room.phase != Phase::Podium && room.host_disconnected_at.is_some_and(|at| now-at >= chrono::Duration::from_std(HOST_CLOSE_TTL).unwrap_or_default()) { Some("Room closed: the host did not reconnect.".to_owned()) }
                     else { None };
                 if let Some(reason) = auto_reason {
+                    room.round_token = room.round_token.wrapping_add(1);
                     room.phase = Phase::Closed;
                     self.emit_room(id, "room:closed", &json!({"reason":reason}));
                     drop(room); self.remove_room(id); continue;
                 }
                 if let Some(disconnected_at) = room.host_disconnected_at {
                     if now - disconnected_at >= chrono::Duration::from_std(HOST_GRACE).unwrap_or_default() && !matches!(room.phase, Phase::Paused | Phase::Closed | Phase::Podium) {
+                        room.round_token = room.round_token.wrapping_add(1);
                         room.resume_phase = Some(room.phase); room.phase = Phase::Paused; room.paused_at = Some(now);
                         self.emit_room(id, "game:paused", &json!({"reason":"Host disconnected","serverNow":now_ms()}));
                     }
@@ -364,21 +432,51 @@ impl RoomManager {
         self.inner.socket_sessions.retain(|_, (room_id, _, _)| *room_id != id);
     }
     fn broadcast_lobby(&self, room: &RoomState) { self.emit_room(room.id,"lobby:update",&self.lobby_payload(room)); }
-    fn lobby_payload(&self, room:&RoomState)->Value { let players=leaderboard(room);json!({"pin":room.pin,"roomId":room.id.to_string(),"title":room.quiz.title,"coverImageUrl":room.quiz.cover_image_url,"coverThumbUrl":room.quiz.cover_thumb_url,"players":players,"liveCount":room.players.values().filter(|player|player.connected).count(),"answeredCount":room.players.values().filter(|player|player.connected&&player.answered).count(),"locked":room.locked,"state":room.phase.as_str()}) }
+    fn lobby_payload(&self, room:&RoomState)->Value { let players=leaderboard(room);json!({"pin":room.pin,"roomId":room.id.to_string(),"title":room.quiz.title,"questionCount":room.quiz.questions.len(),"coverImageUrl":room.quiz.cover_image_url,"coverThumbUrl":room.quiz.cover_thumb_url,"players":players,"liveCount":room.players.values().filter(|player|player.connected).count(),"answeredCount":room.players.values().filter(|player|player.connected&&player.answered).count(),"locked":room.locked,"state":room.phase.as_str()}) }
     fn emit_room<T:Serialize>(&self,id:Uuid,event:&str,payload:&T){let target=id.to_string();if let Err(error)=self.inner.io.to(target).emit(event,payload){tracing::debug!(%error,event,"room broadcast failed");}}
     fn emit_to<T:Serialize>(&self,sid:&str,event:&str,payload:&T){if let Err(error)=self.inner.io.to(sid.to_owned()).emit(event,payload){tracing::debug!(%error,event,"socket emit failed");}}
 
+    fn maybe_lock_when_all_answered(&self, room: &mut RoomState) {
+        let active = room.players.values().filter(|player| player.connected).count();
+        let done = room.players.values().filter(|player| player.connected && player.answered).count();
+        if active > 0 && done >= active {
+            self.lock_question(room);
+        }
+    }
+
+    fn schedule_active_phase_timer(&self, room: &mut RoomState) {
+        room.round_token = room.round_token.wrapping_add(1);
+        let token = room.round_token;
+        let room_id = room.id;
+        let remaining_ms = room.ends_at_ms.map(|end| (end - now_ms()).max(50)).unwrap_or(1_000) as u64;
+        let manager = self.clone();
+        match room.phase {
+            Phase::Countdown => {
+                tokio::spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(remaining_ms)).await;
+                    manager.show_question(room_id, token).await;
+                });
+            }
+            Phase::Question => {
+                tokio::spawn(async move {
+                    tokio::time::sleep(Duration::from_millis(remaining_ms)).await;
+                    manager.lock_if_open(room_id, token).await;
+                });
+            }
+            _ => {}
+        }
+    }
+
     fn countdown(&self, room:&mut RoomState) {
         room.phase=Phase::Countdown;room.ends_at_ms=Some(now_ms()+3_000);
-        self.emit_room(room.id,"game:countdown",&json!({"endsAt":room.ends_at_ms,"serverNow":now_ms()}));
-        let manager=self.clone();let room_id=room.id;
-        tokio::spawn(async move {tokio::time::sleep(Duration::from_secs(3)).await;manager.show_question(room_id).await;});
+        self.emit_room(room.id,"game:countdown",&json!({"endsAt":room.ends_at_ms,"serverNow":now_ms(),"questionIndex":room.question_index,"questionCount":room.quiz.questions.len()}));
+        self.schedule_active_phase_timer(room);
     }
-    async fn show_question(&self,id:Uuid){let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone())else{return};let mut room=handle.lock().await;if room.phase!=Phase::Countdown{return;}if room.question_index>=room.quiz.questions.len(){self.show_podium(&mut room);return;}let timer_seconds=room.quiz.questions[room.question_index].timer_seconds;room.phase=Phase::Question;room.ends_at_ms=Some(now_ms()+i64::from(timer_seconds)*1000);for player in room.players.values_mut(){player.answered=false;player.answer=None;player.answer_at_ms=None;}self.emit_question(&room);self.broadcast_lobby(&room);let seconds=u64::from(timer_seconds as u16);let manager=self.clone();tokio::spawn(async move{tokio::time::sleep(Duration::from_secs(seconds)).await;manager.lock_if_open(id).await;});}
-    async fn lock_if_open(&self,id:Uuid){if let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone()){let mut room=handle.lock().await;if room.phase==Phase::Question{self.lock_question(&mut room);}}}
+    async fn show_question(&self,id:Uuid,expected_token:u64){let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone())else{return};let mut room=handle.lock().await;if room.phase!=Phase::Countdown||room.round_token!=expected_token{return;}if room.question_index>=room.quiz.questions.len(){self.show_podium(&mut room);return;}let timer_seconds=room.quiz.questions[room.question_index].timer_seconds;room.phase=Phase::Question;room.ends_at_ms=Some(now_ms()+i64::from(timer_seconds)*1000);for player in room.players.values_mut(){player.answered=false;player.answer=None;player.answer_at_ms=None;}self.emit_question(&room);self.broadcast_lobby(&room);self.schedule_active_phase_timer(&mut room);}
+    async fn lock_if_open(&self,id:Uuid,expected_token:u64){if let Some(handle)=self.inner.rooms.get(&id).map(|entry|entry.value().clone()){let mut room=handle.lock().await;if room.phase==Phase::Question&&room.round_token==expected_token{self.lock_question(&mut room);}}}
     fn emit_question(&self,room:&RoomState){if let Some(question)=room.quiz.questions.get(room.question_index){let payload=player_question_payload(question,room.question_index,room.quiz.questions.len(),room.ends_at_ms.unwrap_or_else(now_ms),false);self.emit_room(room.id,"question:show",&payload);}}
     fn emit_host_results(&self,room:&RoomState,sid:&str){let Some(question)=room.quiz.questions.get(room.question_index)else{return};let mut distribution=vec![0_i64;question.options.len()];for player in room.players.values(){if let Some(answer)=player.answer.as_ref(){increment_distribution(&mut distribution,&question.options,answer);}}self.emit_to(sid,"question:results",&json!({"distribution":distribution,"answeredCount":room.players.values().filter(|player|player.answered).count(),"leaderboard":leaderboard(room),"explanation":question.explanation,"correctAnswer":question.answer,"correctOptionId":question.answer,"serverNow":now_ms()}));}
-    fn lock_question(&self,room:&mut RoomState){if room.phase!=Phase::Question{return;}room.phase=Phase::Locked;let locked_at=now_ms();self.emit_room(room.id,"question:locked",&json!({"serverNow":locked_at,"explanation":room.quiz.questions.get(room.question_index).map(|q|q.explanation.clone()).unwrap_or_default()}));let Some(question)=room.quiz.questions.get(room.question_index).cloned()else{return};let end=room.ends_at_ms.unwrap_or(locked_at);let mut distribution=vec![0_i64;question.options.len()];for player in room.players.values_mut(){if let Some(answer)=player.answer.as_ref(){increment_distribution(&mut distribution,&question.options,answer);}let is_correct=player.answer.as_ref().is_some_and(|answer|is_answer_correct(&question,answer));if is_correct{player.streak=player.streak.saturating_add(1);let base=match question.points.as_str(){"double"=>2000_i64,"none"=>0,_=>1000};let answered_at=player.answer_at_ms.unwrap_or(locked_at);let fraction=((end-answered_at).max(0)as f64/(i64::from(question.timer_seconds)*1000)as f64).clamp(0.0,1.0);let speed=(base as f64*(0.5+fraction*0.5)).round()as i64;let streak_bonus=if base>0{(player.streak.saturating_sub(1).min(5)as i64)*50}else{0};player.score=player.score.saturating_add(speed+streak_bonus);}else{player.streak=0;}}
+    fn lock_question(&self,room:&mut RoomState){if room.phase!=Phase::Question{return;}room.round_token=room.round_token.wrapping_add(1);room.phase=Phase::Locked;let locked_at=now_ms();self.emit_room(room.id,"question:locked",&json!({"serverNow":locked_at,"explanation":room.quiz.questions.get(room.question_index).map(|q|q.explanation.clone()).unwrap_or_default()}));let Some(question)=room.quiz.questions.get(room.question_index).cloned()else{return};let end=room.ends_at_ms.unwrap_or(locked_at);let mut distribution=vec![0_i64;question.options.len()];for player in room.players.values_mut(){if let Some(answer)=player.answer.as_ref(){increment_distribution(&mut distribution,&question.options,answer);}let is_correct=player.answer.as_ref().is_some_and(|answer|is_answer_correct(&question,answer));if is_correct{player.streak=player.streak.saturating_add(1);let base=match question.points.as_str(){"double"=>2000_i64,"none"=>0,_=>1000};let answered_at=player.answer_at_ms.unwrap_or(locked_at);let fraction=((end-answered_at).max(0)as f64/(i64::from(question.timer_seconds)*1000)as f64).clamp(0.0,1.0);let speed=(base as f64*(0.5+fraction*0.5)).round()as i64;let streak_bonus=if base>0{(player.streak.saturating_sub(1).min(5)as i64)*50}else{0};player.score=player.score.saturating_add(speed+streak_bonus);}else{player.streak=0;}}
         room.phase=Phase::Results;let board=leaderboard(room);let answer=question.answer.clone();let shared=json!({"distribution":distribution,"answeredCount":room.players.values().filter(|player|player.answered).count(),"leaderboard":board,"explanation":question.explanation,"correctAnswer":answer,"correctOptionId":answer,"serverNow":now_ms()});self.emit_to(&room.host_sid,"question:results",&shared);for player in room.players.values(){self.emit_personal_result(room,player);}self.emit_room(room.id,"leaderboard:update",&json!({"leaderboard":leaderboard(room)}));}
     fn emit_personal_result(&self,room:&RoomState,player:&Player){let board=leaderboard(room);let rank=board.iter().position(|entry|entry.id==player.id).map(|index|index+1).unwrap_or(0);let question=room.quiz.questions.get(room.question_index);let was_correct=question.zip(player.answer.as_ref()).is_some_and(|(question,answer)|is_answer_correct(question,answer));self.emit_to(&player.sid,"question:results",&json!({"score":player.score,"rank":rank,"streak":player.streak,"wasCorrect":was_correct,"explanation":question.map(|q|q.explanation.as_str()).unwrap_or(""),"correctAnswer":question.map(|q|q.answer.clone()),"leaderboard":board,"serverNow":now_ms()}));}
     fn show_podium(&self, room: &mut RoomState) {
@@ -386,8 +484,11 @@ impl RoomManager {
             room.history_saved = true;
             self.save_game_history(room);
         }
+        room.round_token = room.round_token.wrapping_add(1);
         room.phase = Phase::Podium;
         room.podium_at = Some(Utc::now());
+        self.inner.host_sockets.retain(|_, room_id| *room_id != room.id);
+        self.inner.host_key_rooms.retain(|_, room_id| *room_id != room.id);
         self.emit_room(room.id, "game:podium", &json!({"leaderboard":leaderboard(room),"serverNow":now_ms()}));
     }
 

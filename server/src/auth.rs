@@ -160,7 +160,7 @@ pub async fn patch_me(State(state): State<AppState>, user: AuthUser, Json(input)
             } else if is_safe_image_url(trimmed) {
                 Some(trimmed.to_owned())
             } else {
-                return Err(AppError::Validation("Avatar must use an approved imgbb URL.".into()));
+                return Err(AppError::Validation("Avatar must use a valid public HTTPS image URL.".into()));
             }
         }
     };

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '../lib/api';
-import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, pickPreviewVariant, revokePreviewUrl, uploadImage } from '../lib/images';
+import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, isValidPublicImageUrl, pickPreviewVariant, revokePreviewUrl, uploadImage } from '../lib/images';
+import { parseImportedQuizJson, sanitizeDraftForApi, type ImportResult } from '../lib/quizImport';
 import { categories } from '../data/seed';
 import { backgrounds } from '../data/backgrounds';
 import { usePreferences } from '../state/preferences';
@@ -11,7 +12,10 @@ import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { ImageDropZone, ProgressiveImage } from '../components/Media';
 import { getBackgroundMeta, getCategoryColor, ThemeMotifSvg, ThemeSwatch } from '../components/ThemePreview';
 import { Button, OptionBadge, PageTitle } from '../components/UI';
+import type { AiGuideTab } from '../components/AiQuizGuideModal';
 import type { Difficulty, QuestionOption, QuestionType, Quiz, QuizDraft, QuizQuestion } from '../types';
+
+const AiQuizGuideModal = lazy(() => import('../components/AiQuizGuideModal'));
 
 function TypeMini({ type }: { type: QuestionType }) {
   switch (type) {
@@ -162,6 +166,10 @@ export default function EditorPage() {
   const [coverMeta, setCoverMeta] = useState('');
   const [coverError, setCoverError] = useState('');
   const [coverDragging, setCoverDragging] = useState(false);
+  const [coverUrlOpen, setCoverUrlOpen] = useState(false);
+  const [coverUrlDraft, setCoverUrlDraft] = useState('');
+  const [aiGuideTab, setAiGuideTab] = useState<AiGuideTab | null>(null);
+  const [importNotice, setImportNotice] = useState<{ text: string; warnings: string[] } | null>(null);
   const coverInputRef = useRef<HTMLInputElement | null>(null);
   const [questionUpload, setQuestionUpload] = useState<{
     id: string;
@@ -263,6 +271,19 @@ export default function EditorPage() {
     setDraft((value) => ({ ...value, coverImageUrl: undefined, coverThumbUrl: undefined }));
     setCoverMeta('');
     setCoverError('');
+    setCoverUrlDraft('');
+    setCoverUrlOpen(false);
+  };
+  const applyCoverUrl = () => {
+    const trimmed = coverUrlDraft.trim();
+    if (!isValidPublicImageUrl(trimmed)) {
+      setCoverError('Use a valid public https:// image URL (no http:// or localhost).');
+      return;
+    }
+    setCoverError('');
+    setCoverMeta('External HTTPS URL');
+    setCoverUrlOpen(false);
+    setDraft((value) => ({ ...value, coverImageUrl: trimmed, coverThumbUrl: undefined }));
   };
   const uploadQuestionImageFile = async (questionId: string, file: File) => {
     if (questionUpload && !questionUpload.error) return;
@@ -291,6 +312,21 @@ export default function EditorPage() {
     setQuestionImageMeta((prev) => { const next = { ...prev }; delete next[questionId]; return next; });
     setQuestionUpload((prev) => prev?.id === questionId ? null : prev);
   };
+  const setQuestionImageUrl = (questionId: string, url: string) => {
+    updateQuestionById(questionId, { imageUrl: url, imageThumbUrl: undefined });
+    setQuestionImageMeta((prev) => ({ ...prev, [questionId]: 'External HTTPS URL' }));
+    setQuestionUpload((prev) => prev?.id === questionId ? null : prev);
+  };
+  const applyImportResult = (result: ImportResult) => {
+    const previousCount = draft.questions.length;
+    setDraft(result.draft);
+    setSelected(result.draft.questions.length > previousCount && result.importedCount < result.draft.questions.length ? previousCount : 0);
+    setError('');
+    setImportNotice({
+      text: `Imported ${result.importedCount} ${result.importedCount === 1 ? 'question' : 'questions'} into “${result.draft.title || 'your draft'}”. Review the slides and click Save when ready.`,
+      warnings: result.warnings
+    });
+  };
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]; if (!file) return;
     try {
@@ -304,33 +340,31 @@ export default function EditorPage() {
           return { ...question, prompt: row[0], options, answer, explanation: row[6] ?? '' };
         });
         if (!questions.length) throw new Error('No question rows found.');
-        setDraft((value) => ({ ...value, questions: [...value.questions, ...questions] }));
+        setDraft((value) => ({ ...value, questions: [...value.questions, ...questions].slice(0, 50) }));
+        setImportNotice({ text: `Imported ${questions.length} ${questions.length === 1 ? 'question' : 'questions'} from CSV.`, warnings: [] });
       } else {
-        const parsed = JSON.parse(text) as Partial<QuizDraft>;
-        if (!Array.isArray(parsed.questions)) throw new Error('This JSON file must include a questions array.');
-        setDraft((value) => ({ ...value, ...parsed, questions: parsed.questions as QuizQuestion[] }));
+        const result = parseImportedQuizJson(text, draft, 'replace');
+        applyImportResult(result);
       }
       setError('');
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not read that file.'); }
     finally { event.target.value = ''; }
   };
   const exportDraft = () => {
-    const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
+    const clean = sanitizeDraftForApi(draft);
+    const blob = new Blob([JSON.stringify(clean, null, 2) + '\n'], { type: 'application/json' });
     const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = `${slug(draft.title || 'quizblast-draft')}.json`; anchor.click(); URL.revokeObjectURL(url);
   };
   const publish = async (event: FormEvent) => {
     event.preventDefault(); setError('');
     if (coverBusy || (questionUpload && !questionUpload.error)) { setError('Please wait for your image upload to finish before saving.'); return; }
     if (draft.title.trim().length < 4) { setError('Give your quiz a title with at least 4 characters.'); return; }
+    if (draft.coverImageUrl && !isValidPublicImageUrl(draft.coverImageUrl)) { setError('Quiz cover image must be a valid public https:// URL.'); return; }
     if (draft.questions.length < 1) { setError('Add at least one question before saving.'); return; }
     if (draft.questions.some((question) => question.prompt.trim().length < 4)) { setError('Every question needs a clear prompt of at least 4 characters.'); return; }
-    if (draft.questions.some((question) => question.type === 'image' && !question.imageUrl)) { setError('Every image question needs an uploaded image.'); return; }
-    const normalizedQuestions = draft.questions.map((question) => {
-      if (question.type !== 'type_answer') return question;
-      const cleaned = (question.acceptedAnswers ?? []).map((item) => item.trim()).filter(Boolean);
-      return { ...question, acceptedAnswers: cleaned.length ? cleaned : [''], answer: cleaned[0] ?? '' };
-    });
-    const payload: QuizDraft = { ...draft, title: draft.title.trim(), questions: normalizedQuestions };
+    if (draft.questions.some((question) => question.type === 'image' && !question.imageUrl)) { setError('Every image question needs an uploaded image or a public HTTPS image URL.'); return; }
+    if (draft.questions.some((question) => question.imageUrl && !isValidPublicImageUrl(question.imageUrl))) { setError('Every question image URL must be a valid public https:// link.'); return; }
+    const payload = sanitizeDraftForApi(draft);
     setBusy(true);
     try {
       const result = id ? await api.updateQuiz(id, payload) : await api.createQuiz(payload);
@@ -358,7 +392,23 @@ export default function EditorPage() {
       </div>
     </div>
     <form onSubmit={(event) => void publish(event)}>
-      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time. Every picker shows a quick preview of how it will look." action={<div className="editor-title-actions"><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
+      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time—or generate a full quiz with ChatGPT, Claude or Gemini and import the JSON." action={<div className="editor-title-actions"><Button type="button" variant="secondary" className="ai-prompt-button" onClick={() => setAiGuideTab('guide')}><Icon name="spark" size={16}/> AI Prompt &amp; Guide</Button><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
+      {importNotice && (
+        <div className="import-notice" role="status">
+          <Icon name="check" size={18} />
+          <div>
+            <strong>{importNotice.text}</strong>
+            {importNotice.warnings.length > 0 && (
+              <ul>
+                {importNotice.warnings.map((warning, idx) => <li key={idx}>{warning}</li>)}
+              </ul>
+            )}
+          </div>
+          <button type="button" className="icon-button" aria-label="Dismiss import notice" onClick={() => setImportNotice(null)}>
+            <Icon name="close" size={15} />
+          </button>
+        </div>
+      )}
       <section className="editor-meta-card">
         <div className="editor-meta-layout">
           <div className="editor-meta-fields">
@@ -463,14 +513,39 @@ export default function EditorPage() {
               <label htmlFor="quiz-cover-input" className={`button button-secondary small ${coverBusy ? 'is-disabled' : ''}`}>
                 <Icon name="upload" size={14} /> {coverBusy ? 'Uploading…' : draft.coverImageUrl ? 'Replace cover' : 'Upload cover'}
               </label>
+              <button
+                type="button"
+                className="button button-quiet small"
+                disabled={coverBusy}
+                onClick={() => {
+                  setCoverUrlDraft(draft.coverImageUrl ?? '');
+                  setCoverError('');
+                  setCoverUrlOpen((open) => !open);
+                }}
+              >
+                <Icon name="link" size={14} /> {coverUrlOpen ? 'Cancel' : 'Image URL'}
+              </button>
               {draft.coverImageUrl && (
                 <button type="button" className="button button-quiet small danger-text" disabled={coverBusy} onClick={removeCover}>
                   <Icon name="trash" size={14} /> Remove
                 </button>
               )}
             </div>
-            {coverMeta && !coverBusy && <span className="editor-cover-meta">Optimized · {coverMeta}</span>}
-            {!draft.coverImageUrl && !coverError && <span className="editor-cover-meta">Optional · drop or pick JPEG, PNG, WebP or AVIF</span>}
+            {coverUrlOpen && (
+              <div className="cover-url-row">
+                <input
+                  type="url"
+                  aria-label="Quiz cover image URL"
+                  value={coverUrlDraft}
+                  placeholder="https://upload.wikimedia.org/… or Unsplash URL"
+                  onChange={(event) => { setCoverUrlDraft(event.target.value); setCoverError(''); }}
+                  onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyCoverUrl(); } }}
+                />
+                <button type="button" className="button button-secondary small" onClick={applyCoverUrl}>Use</button>
+              </div>
+            )}
+            {coverMeta && !coverBusy && <span className="editor-cover-meta">{coverMeta === 'External HTTPS URL' ? coverMeta : `Optimized · ${coverMeta}`}</span>}
+            {!draft.coverImageUrl && !coverError && !coverUrlOpen && <span className="editor-cover-meta">Optional · upload JPEG/PNG/WebP/AVIF or paste any HTTPS image URL</span>}
             {coverError && <p className="image-drop-error" role="alert">{coverError}</p>}
           </aside>
         </div>
@@ -539,7 +614,7 @@ export default function EditorPage() {
               <div className="image-question-upload">
                 <ImageDropZone
                   label={current.type === 'image' ? 'Add a question image' : 'Add an image to this question'}
-                  hint="Drop an image or click to browse · JPEG, PNG, WebP or AVIF, optimized on the server for fast loading"
+                  hint="Drop an image (JPEG, PNG, WebP or AVIF — optimized automatically) or paste any open-source HTTPS URL below"
                   required={current.type === 'image'}
                   value={(questionUpload?.id === current.id ? questionUpload.preview : null) || current.imageUrl}
                   thumbSrc={current.imageThumbUrl}
@@ -549,6 +624,7 @@ export default function EditorPage() {
                   error={questionUpload?.id === current.id ? questionUpload.error : null}
                   emptyAlt="Question media preview"
                   onSelectFile={(file) => void uploadQuestionImageFile(current.id, file)}
+                  onSetUrl={(url) => setQuestionImageUrl(current.id, url)}
                   onRemove={() => removeQuestionImage(current.id)}
                 />
               </div>
@@ -624,14 +700,18 @@ export default function EditorPage() {
             <div className="editor-empty">
               <div className="empty-mark"><Icon name="plus"/></div>
               <h2>Your first question is a good place to start.</h2>
-              <p>Choose one of six answer styles. Every question can have its own timer, point value, and explanation.</p>
-              <Button type="button" onClick={addQuestion}><Icon name="plus"/> Add your first question</Button>
+              <p>Choose one of six answer styles—or copy our AI prompt for ChatGPT, Claude, or Gemini and import the finished JSON in seconds.</p>
+              <div className="editor-empty-actions">
+                <Button type="button" onClick={addQuestion}><Icon name="plus"/> Add your first question</Button>
+                <Button type="button" variant="secondary" onClick={() => setAiGuideTab('guide')}><Icon name="spark" size={16}/> Generate with AI (.md)</Button>
+                <Button type="button" variant="quiet" onClick={() => setAiGuideTab('import')}><Icon name="upload" size={16}/> Paste or import JSON</Button>
+              </div>
             </div>
           )}
           {current && (
             <aside className={`question-preview-card ${mobilePreviewOpen ? 'is-mobile-open' : ''}`}>
               <span className="eyebrow">PHONE PREVIEW</span>
-              <div className="phone-preview" style={{ background: `color-mix(in srgb, ${activeTheme.color} 22%, #fffaf0)` }}>
+              <div className="phone-preview" style={{ background: `color-mix(in srgb, ${activeTheme.color} 22%, var(--phone-bg, #fffaf0))` }}>
                 <div className="phone-preview-banner" style={{ backgroundColor: activeTheme.color }} aria-hidden="true">
                   <ThemeMotifSvg id={activeTheme.id} />
                 </div>
@@ -670,6 +750,16 @@ export default function EditorPage() {
       <div className="editor-savebar"><span><Icon name="lock" size={16}/> {draft.visibility === 'public' ? 'This quiz will be visible in Discover.' : draft.visibility === 'unlisted' ? 'Anyone with the link can play this quiz.' : 'Drafts are private unless you publish them.'}</span><div>{id && <Button type="button" variant="danger" onClick={() => setQuizToDelete(existing ?? null)}>Delete quiz</Button>}<Button disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Save quiz'} <Icon name="arrow" size={17}/></Button></div></div>
     </form>
     {quizToDelete && <div className="modal-backdrop" role="presentation" onClick={() => setQuizToDelete(null)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">ONE LAST CHECK</span><h2 id="delete-title">Delete “{quizToDelete.title}”?</h2><p>This removes the quiz and its questions. The action cannot be undone.</p><div><Button type="button" variant="secondary" onClick={() => setQuizToDelete(null)}>Keep quiz</Button><Button type="button" variant="danger" onClick={() => void deleteQuiz()}>Delete permanently</Button></div></section></div>}
+    <Suspense fallback={null}>
+      {aiGuideTab && (
+        <AiQuizGuideModal
+          initialTab={aiGuideTab}
+          currentDraft={draft}
+          onApplyImport={applyImportResult}
+          onClose={() => setAiGuideTab(null)}
+        />
+      )}
+    </Suspense>
   </div>;
 }
 
