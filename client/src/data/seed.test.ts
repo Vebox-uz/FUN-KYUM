@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getQuizArtwork, isDemoQuiz } from './demoArtwork';
+import { catalogTitles, getQuizArtwork, isDemoQuiz } from './demoArtwork';
 import { seedQuizzes } from './seed';
 
 describe('offline demo quiz library', () => {
@@ -10,6 +10,7 @@ describe('offline demo quiz library', () => {
     expect(new Set(seedQuizzes.map((quiz) => quiz.id)).size).toBe(52);
     for (const quiz of seedQuizzes) {
       expect(isDemoQuiz(quiz.id)).toBe(true);
+      expect(quiz.owner.demo).toBeFalsy();
       expect(quiz.likeCount).toBe(0);
       expect(quiz.playCount).toBe(0);
     }
@@ -66,5 +67,14 @@ describe('offline demo quiz library', () => {
     expect(isDemoQuiz('demo-space')).toBe(false);
     expect(getQuizArtwork('demo-53', 'Science')).toBe('/images/quiz-universal.jpg');
     expect(getQuizArtwork('not-a-demo', 'Science')).toBe('/images/quiz-universal.jpg');
+    expect(getQuizArtwork('550e8400-e29b-41d4-a716-446655440000', 'Science', 'Custom User Quiz')).toBe('/images/quiz-universal.jpg');
+  });
+
+  it('keeps category artwork for server-backed seeded quizzes with UUID IDs', () => {
+    expect([...catalogTitles]).toEqual(seedQuizzes.map((quiz) => quiz.title));
+    const first = seedQuizzes[0];
+    const uuid = '550e8400-e29b-41d4-a716-446655440000';
+    expect(isDemoQuiz(uuid)).toBe(false);
+    expect(getQuizArtwork(uuid, first.category, first.title)).toBe('/images/demo-space.jpg');
   });
 });

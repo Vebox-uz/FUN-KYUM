@@ -16,7 +16,7 @@ export function PageTitle({ eyebrow, title, description, action }: { eyebrow?: s
 
 export function QuizCard({ quiz, compact = false }: { quiz: Quiz; compact?: boolean }) {
   const currentQuiz = useDemoEngagement(quiz) ?? quiz;
-  const artwork = getQuizArtwork(currentQuiz.id, currentQuiz.category);
+  const artwork = getQuizArtwork(currentQuiz.id, currentQuiz.category, currentQuiz.title);
   return <Link className={`quiz-card theme-${currentQuiz.background ?? 'orbit'} ${compact ? 'quiz-card-compact' : ''}`} to={`/quiz/${encodeURIComponent(currentQuiz.id)}`}>
     <div className={`quiz-art ${artwork ? 'has-artwork' : ''}`} style={artwork ? { backgroundImage: `url("${artwork}")` } : undefined} aria-hidden="true"><span className="art-orbit"/><span className="art-dot"/><span className="art-spark">✳</span><span className="art-number">{String(currentQuiz.questionCount ?? currentQuiz.questions.length).padStart(2, '0')}</span></div>
     <div className="quiz-card-body"><div className="quiz-card-meta"><span>{currentQuiz.category}</span><span className={`difficulty difficulty-${currentQuiz.difficulty}`}>{currentQuiz.difficulty}</span></div>

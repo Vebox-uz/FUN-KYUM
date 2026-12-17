@@ -72,7 +72,13 @@ pub struct QuestionOption {
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct QuizOwner { pub id: String, pub name: String, pub verified: bool, pub demo: bool }
+pub struct QuizOwner {
+    pub id: String,
+    pub name: String,
+    pub verified: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub demo: bool,
+}
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct QuizQuestion {

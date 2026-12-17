@@ -1,9 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { Button, QuizCard } from './UI';
 import type { Quiz } from '../types';
 import { seedQuizzes } from '../data/seed';
+
+afterEach(cleanup);
 
 const fixture: Quiz = {
   id: 'sample', title: 'Small science wins', description: 'A quick curiosity round.', category: 'Science', difficulty: 'easy',
@@ -31,5 +33,16 @@ describe('core UI', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('15')).toBeInTheDocument();
     expect(screen.getAllByText('0')).toHaveLength(2);
+  });
+  it('renders server-backed seeded quizzes with category artwork and no demo label', () => {
+    const seeded: Quiz = {
+      ...seedQuizzes[0],
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      owner: { id: 'team-uuid', name: 'QuizBlast Team', verified: true }
+    };
+    const { container } = render(<MemoryRouter><QuizCard quiz={seeded}/></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Solar System, Up Close/ })).toHaveAttribute('href', `/quiz/${seeded.id}`);
+    expect(container.querySelector('.quiz-art')).toHaveStyle({ backgroundImage: 'url("/images/demo-space.jpg")' });
+    expect(container.textContent).not.toMatch(/\bdemo\b/i);
   });
 });

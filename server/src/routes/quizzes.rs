@@ -178,29 +178,146 @@ async fn list_for_user(pool: &PgPool, user_id: Uuid, only_liked: bool) -> AppRes
     Ok(Json(QuizList { items, next_cursor: None }))
 }
 
-pub async fn seed_from_json(pool: &PgPool) -> anyhow::Result<()> {
+pub const SEED_QUIZ_COUNT: usize = 52;
+pub const SEED_QUESTIONS_PER_QUIZ: usize = 15;
+
+fn load_and_validate_seed_corpus() -> anyhow::Result<Vec<SeedQuiz>> {
     let corpus: Vec<SeedQuiz> = serde_json::from_str(include_str!("../../../scripts/seed/quizzes.json"))?;
-    if corpus.len() != 52 { anyhow::bail!("the bundled library must contain exactly 52 quizzes"); }
+    if corpus.len() != SEED_QUIZ_COUNT {
+        anyhow::bail!("the bundled library must contain exactly {SEED_QUIZ_COUNT} quizzes");
+    }
     let mut titles = std::collections::HashSet::new();
     for seed in &corpus {
-        if seed.questions.len() != 15 { anyhow::bail!("quiz {:?} must contain exactly 15 questions", seed.title); }
-        if !titles.insert(seed.title.to_lowercase()) { anyhow::bail!("duplicate quiz title in seed library: {:?}", seed.title); }
-        let difficulty = match seed.difficulty.as_str() { "easy"=>Difficulty::Easy,"medium"=>Difficulty::Medium,"hard"=>Difficulty::Hard,"expert"=>Difficulty::Expert,_=>anyhow::bail!("invalid difficulty for {:?}", seed.title) };
-        let draft = QuizDraft { title: seed.title.clone(), description: seed.description.clone(), category: seed.category.clone(), difficulty, visibility: Visibility::Public, background: seed.background.clone(), questions: seed.questions.clone() };
+        if seed.questions.len() != SEED_QUESTIONS_PER_QUIZ {
+            anyhow::bail!("quiz {:?} must contain exactly {SEED_QUESTIONS_PER_QUIZ} questions", seed.title);
+        }
+        if !titles.insert(seed.title.to_lowercase()) {
+            anyhow::bail!("duplicate quiz title in seed library: {:?}", seed.title);
+        }
+        let difficulty = match seed.difficulty.as_str() {
+            "easy" => Difficulty::Easy,
+            "medium" => Difficulty::Medium,
+            "hard" => Difficulty::Hard,
+            "expert" => Difficulty::Expert,
+            _ => anyhow::bail!("invalid difficulty for {:?}", seed.title),
+        };
+        let draft = QuizDraft {
+            title: seed.title.clone(),
+            description: seed.description.clone(),
+            category: seed.category.clone(),
+            difficulty,
+            visibility: Visibility::Public,
+            background: seed.background.clone(),
+            questions: seed.questions.clone(),
+        };
         validate_draft(&draft).map_err(|error| anyhow::anyhow!(error.to_string()))?;
     }
-    let owner_id = sqlx::query_scalar::<_,Uuid>("INSERT INTO users(email,display_name,password_hash,verified) VALUES('team@quizblast.example','QuizBlast Team','!',true) ON CONFLICT(email) DO UPDATE SET display_name=EXCLUDED.display_name RETURNING id").fetch_one(pool).await?;
-    for seed in corpus {
-        let category = category_id_pool(pool,&seed.category).await?;
-        let existing = sqlx::query_scalar::<_,Uuid>("SELECT id FROM quizzes WHERE title=$1 AND owner_id=$2").bind(&seed.title).bind(owner_id).fetch_optional(pool).await?;
-        let id = existing.unwrap_or_else(Uuid::new_v4);
-        if existing_id_exists(pool,id).await? {
-            sqlx::query("UPDATE quizzes SET description=$2,category_id=$3,difficulty=$4,visibility='public',is_official=true,is_demo=false,background=$5 WHERE id=$1").bind(id).bind(&seed.description).bind(category).bind(&seed.difficulty).bind(&seed.background).execute(pool).await?;
-            sqlx::query("DELETE FROM questions WHERE quiz_id=$1").bind(id).execute(pool).await?;
+    Ok(corpus)
+}
+
+pub async fn seed_from_json_tx(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    force_refresh: bool,
+) -> anyhow::Result<()> {
+    let corpus = load_and_validate_seed_corpus()?;
+    let owner_id = sqlx::query_scalar::<_, Uuid>(
+        "INSERT INTO users(email,display_name,password_hash,verified) VALUES('team@quizblast.example','QuizBlast Team','!',true) ON CONFLICT(email) DO UPDATE SET display_name=EXCLUDED.display_name,verified=true RETURNING id",
+    )
+    .fetch_one(&mut **tx)
+    .await?;
+    let category_rows: Vec<(String, Uuid)> =
+        sqlx::query_as("SELECT lower(name), id FROM categories")
+            .fetch_all(&mut **tx)
+            .await?;
+    let categories: std::collections::HashMap<String, Uuid> = category_rows.into_iter().collect();
+    let existing_rows: Vec<(Uuid, Option<Uuid>, String, String, bool, bool, bool, bool, i64)> =
+        sqlx::query_as(
+            "SELECT q.id, q.owner_id, q.title, q.visibility, q.is_official, q.is_demo, q.is_moderated, q.deleted_at IS NOT NULL, (SELECT count(*) FROM questions x WHERE x.quiz_id = q.id) FROM quizzes q WHERE q.owner_id = $1 OR (q.owner_id IS NULL AND q.is_official = true) ORDER BY q.created_at ASC, q.id ASC",
+        )
+        .bind(owner_id)
+        .fetch_all(&mut **tx)
+        .await?;
+    let mut existing_by_title: std::collections::HashMap<String, (Uuid, bool)> =
+        std::collections::HashMap::with_capacity(existing_rows.len());
+    for (id, row_owner, title, visibility, is_official, is_demo, is_moderated, deleted, question_count) in existing_rows {
+        let is_complete = row_owner == Some(owner_id)
+            && visibility == "public"
+            && is_official
+            && !is_demo
+            && !is_moderated
+            && !deleted
+            && question_count == SEED_QUESTIONS_PER_QUIZ as i64;
+        existing_by_title.entry(title).or_insert((id, is_complete));
+    }
+    let mut replace_ids: Vec<Uuid> = Vec::new();
+    let mut pending_questions: Vec<(Uuid, i16, QuestionDraft)> = Vec::new();
+    for (index, seed) in corpus.into_iter().enumerate() {
+        let category = *categories
+            .get(&seed.category.to_lowercase())
+            .ok_or_else(|| anyhow::anyhow!("missing seeded category: {:?}", seed.category))?;
+        let id = if let Some((existing_id, is_complete)) = existing_by_title.get(&seed.title).copied() {
+            if !force_refresh && is_complete {
+                continue;
+            }
+            sqlx::query(
+                "UPDATE quizzes SET owner_id=$2,description=$3,category_id=$4,difficulty=$5,visibility='public',is_official=true,is_demo=false,is_moderated=false,deleted_at=NULL,background=$6 WHERE id=$1",
+            )
+            .bind(existing_id)
+            .bind(owner_id)
+            .bind(&seed.description)
+            .bind(category)
+            .bind(&seed.difficulty)
+            .bind(&seed.background)
+            .execute(&mut **tx)
+            .await?;
+            replace_ids.push(existing_id);
+            existing_id
         } else {
-            sqlx::query("INSERT INTO quizzes(id,owner_id,title,description,category_id,difficulty,visibility,is_official,background) VALUES($1,$2,$3,$4,$5,$6,'public',true,$7)").bind(id).bind(owner_id).bind(&seed.title).bind(&seed.description).bind(category).bind(&seed.difficulty).bind(&seed.background).execute(pool).await?;
+            let new_id = Uuid::new_v4();
+            sqlx::query(
+                "INSERT INTO quizzes(id,owner_id,title,description,category_id,difficulty,visibility,is_official,is_demo,background,created_at) VALUES($1,$2,$3,$4,$5,$6,'public',true,false,$7,now() - ($8::double precision * interval '1 second'))",
+            )
+            .bind(new_id)
+            .bind(owner_id)
+            .bind(&seed.title)
+            .bind(&seed.description)
+            .bind(category)
+            .bind(&seed.difficulty)
+            .bind(&seed.background)
+            .bind((index + 1) as f64)
+            .execute(&mut **tx)
+            .await?;
+            new_id
+        };
+        for (position, question) in seed.questions.into_iter().enumerate() {
+            pending_questions.push((id, position as i16, question));
         }
-        insert_questions_pool(pool,id,&seed.questions).await?;
+    }
+    if !replace_ids.is_empty() {
+        sqlx::query("DELETE FROM questions WHERE quiz_id = ANY($1)")
+            .bind(&replace_ids)
+            .execute(&mut **tx)
+            .await?;
+    }
+    for chunk in pending_questions.chunks(100) {
+        let mut builder: sqlx::QueryBuilder<sqlx::Postgres> = sqlx::QueryBuilder::new(
+            "INSERT INTO questions(quiz_id,position,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url) ",
+        );
+        builder.push_values(chunk, |mut b, (quiz_id, position, question)| {
+            b.push_bind(*quiz_id)
+                .push_bind(*position)
+                .push_bind(question.kind.as_str())
+                .push_bind(question.prompt.trim().to_owned())
+                .push_bind(serde_json::to_value(&question.options).unwrap_or(Value::Array(vec![])))
+                .push_bind(question.answer.clone())
+                .push_bind(serde_json::to_value(&question.accepted_answers).unwrap_or(Value::Array(vec![])))
+                .push_bind(question.tolerance)
+                .push_bind(question.timer_seconds)
+                .push_bind(question.points.as_str())
+                .push_bind(question.explanation.trim().to_owned())
+                .push_bind(question.image_url.clone());
+        });
+        builder.build().execute(&mut **tx).await?;
     }
     Ok(())
 }
@@ -231,9 +348,7 @@ fn validate_draft(draft: &QuizDraft) -> AppResult<()> {
 fn safe_image_url(url: &str) -> bool { url.starts_with("https://i.ibb.co/") || url.starts_with("https://ibb.co/") }
 fn is_valid_background(value: &str) -> bool { matches!(value, "orbit"|"garden"|"wave"|"arcade"|"candy"|"jungle"|"sunset"|"science"|"city"|"sports"|"doodle"|"citrus"|"rainbow"|"crystal"|"desert"|"lava"|"clouds"|"music"|"ocean"|"blueprint") }
 async fn category_id(tx: &mut sqlx::Transaction<'_,sqlx::Postgres>, name: &str) -> AppResult<Uuid> { sqlx::query_scalar("SELECT id FROM categories WHERE lower(name)=lower($1)").bind(name).fetch_optional(&mut **tx).await?.ok_or_else(|| AppError::Validation("Choose a supported category.".into())) }
-async fn category_id_pool(pool:&PgPool,name:&str)->anyhow::Result<Uuid>{ Ok(sqlx::query_scalar("SELECT id FROM categories WHERE lower(name)=lower($1)").bind(name).fetch_one(pool).await?) }
 async fn insert_questions(tx:&mut sqlx::Transaction<'_,sqlx::Postgres>,quiz_id:Uuid,questions:&[QuestionDraft])->AppResult<()> { for (position,question) in questions.iter().enumerate(){sqlx::query("INSERT INTO questions(quiz_id,position,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)").bind(quiz_id).bind(position as i16).bind(question.kind.as_str()).bind(question.prompt.trim()).bind(serde_json::to_value(&question.options).unwrap_or(Value::Array(vec![]))).bind(&question.answer).bind(serde_json::to_value(&question.accepted_answers).unwrap_or(Value::Array(vec![]))).bind(question.tolerance).bind(question.timer_seconds).bind(question.points.as_str()).bind(question.explanation.trim()).bind(&question.image_url).execute(&mut **tx).await?;} Ok(()) }
-async fn insert_questions_pool(pool:&PgPool,quiz_id:Uuid,questions:&[QuestionDraft])->anyhow::Result<()> {let mut tx=pool.begin().await?; insert_questions(&mut tx,quiz_id,questions).await.map_err(|error|anyhow::anyhow!(error.to_string()))?;tx.commit().await?;Ok(())}
 pub async fn load_for_game(pool: &PgPool, id: Uuid) -> AppResult<Quiz> {
     let quiz = load_full(pool, id, None).await?;
     if quiz.visibility == "private" { return Err(AppError::NotFound); }
@@ -256,4 +371,30 @@ fn decode_cursor(value: &str) -> AppResult<Cursor> {
 }
 fn parse_type(kind:&str)->crate::models::QuestionType{match kind{"multi_select"=>crate::models::QuestionType::MultiSelect,"true_false"=>crate::models::QuestionType::TrueFalse,"type_answer"=>crate::models::QuestionType::TypeAnswer,"number_guess"=>crate::models::QuestionType::NumberGuess,"image"=>crate::models::QuestionType::Image,_=>crate::models::QuestionType::MultipleChoice}}
 fn parse_points(points:&str)->Points{match points{"double"=>Points::Double,"none"=>Points::None,_=>Points::Standard}}
-async fn existing_id_exists(pool:&PgPool,id:Uuid)->anyhow::Result<bool>{Ok(sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM quizzes WHERE id=$1)").bind(id).fetch_one(pool).await?)}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bundled_seed_corpus_is_valid() {
+        let corpus = load_and_validate_seed_corpus().expect("bundled quiz corpus must validate");
+        assert_eq!(corpus.len(), SEED_QUIZ_COUNT);
+        let total_questions: usize = corpus.iter().map(|quiz| quiz.questions.len()).sum();
+        assert_eq!(total_questions, SEED_QUIZ_COUNT * SEED_QUESTIONS_PER_QUIZ);
+    }
+
+    #[test]
+    fn quiz_owner_omits_demo_flag_when_false() {
+        let owner = QuizOwner {
+            id: "owner-1".to_owned(),
+            name: "QuizBlast Team".to_owned(),
+            verified: true,
+            demo: false,
+        };
+        let encoded = serde_json::to_value(&owner).expect("serialize QuizOwner");
+        assert!(encoded.get("demo").is_none());
+        let decoded: QuizOwner = serde_json::from_value(encoded).expect("deserialize QuizOwner");
+        assert!(!decoded.demo);
+    }
+}
