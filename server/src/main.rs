@@ -33,6 +33,7 @@ pub struct AppState {
     pub rooms: RoomManager,
     pub limits: RateLimiter,
     pub origins: OriginPolicy,
+    pub http: reqwest::Client,
 }
 
 #[tokio::main]
@@ -56,7 +57,11 @@ async fn main() -> anyhow::Result<()> {
     }
     let (socket_layer, io) = SocketIo::new_layer();
     let rooms = RoomManager::new(io.clone(), pool.clone());
-    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default() };
+    let http = reqwest::Client::builder()
+        .timeout(Duration::from_secs(22))
+        .user_agent("QuizBlast-API/0.1")
+        .build()?;
+    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default(), http };
     socket::register(io, state.clone());
     let cors = build_cors_layer(&config.allowed_origins);
     let app = Router::new()
@@ -66,8 +71,8 @@ async fn main() -> anyhow::Result<()> {
         .nest("/api/v1", routes::router())
         .layer(socket_layer)
         .layer(CompressionLayer::new())
-        .layer(RequestBodyLimitLayer::new(4 * 1024 * 1024))
-        .layer(TimeoutLayer::new(Duration::from_secs(25)))
+        .layer(RequestBodyLimitLayer::new(10 * 1024 * 1024))
+        .layer(TimeoutLayer::new(Duration::from_secs(35)))
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .layer(from_fn(middleware::security_headers))

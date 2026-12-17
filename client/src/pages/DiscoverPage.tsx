@@ -2,13 +2,36 @@ import { useMemo, useState } from 'react';
 import useSWRInfinite from 'swr/infinite';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
+import { CustomSelect, type SelectOption } from '../components/CustomSelect';
+import { getCategoryColor } from '../components/ThemePreview';
 import { Button, EmptyState, PageTitle, QuizCard, SkeletonCard } from '../components/UI';
 import { api } from '../lib/api';
 import { categories, seedQuizzes } from '../data/seed';
 import type { ApiList, Difficulty, Quiz } from '../types';
 
 const PAGE_SIZE = 12;
-const difficulties: Array<Difficulty | 'all'> = ['all', 'easy', 'medium', 'hard', 'expert'];
+
+const topicOptions: SelectOption<string>[] = [
+  { value: 'all', label: 'All topics', description: 'Every subject in the library', preview: <span className="topic-dot topic-dot-all" /> },
+  ...categories.map((item) => ({
+    value: item,
+    label: item,
+    preview: <span className="topic-dot" style={{ backgroundColor: getCategoryColor(item) }} />
+  }))
+];
+
+const levelOptions: SelectOption<Difficulty | 'all'>[] = [
+  { value: 'all', label: 'Any level', preview: <span className="level-bars level-0"><i /><i /><i /><i /></span> },
+  { value: 'easy', label: 'Easy', preview: <span className="level-bars level-1"><i /><i /><i /><i /></span> },
+  { value: 'medium', label: 'Medium', preview: <span className="level-bars level-2"><i /><i /><i /><i /></span> },
+  { value: 'hard', label: 'Hard', preview: <span className="level-bars level-3"><i /><i /><i /><i /></span> },
+  { value: 'expert', label: 'Expert', preview: <span className="level-bars level-4"><i /><i /><i /><i /></span> }
+];
+
+const sortOptions: SelectOption<'popular' | 'new'>[] = [
+  { value: 'popular', label: 'Trending', description: 'Most played rounds first', preview: <Icon name="spark" size={16} /> },
+  { value: 'new', label: 'Newest', description: 'Recently added quizzes', preview: <Icon name="clock" size={16} /> }
+];
 
 export default function DiscoverPage() {
   const [query, setQuery] = useState('');
@@ -54,10 +77,32 @@ export default function DiscoverPage() {
 
   return <section className="discover-page">
     <PageTitle eyebrow="THE QUIZ LIBRARY" title="Find your next good question." description="Browse bright, bite-sized rounds made for a room full of curious people." action={<Link to="/create"><Button variant="secondary"><Icon name="plus"/> Make a quiz</Button></Link>}/>
-    <div className="discovery-tools"><label className="search-control"><Icon name="search" size={19}/><input aria-label="Search quizzes" placeholder="Search quizzes, topics, ideas…" value={query} onChange={(event) => setQuery(event.target.value)}/>{query && <button onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16}/></button>}</label>
-      <div className="filter-row"><label><span>Topic</span><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">All topics</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label><span>Level</span><select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty | 'all')}>{difficulties.map((item) => <option key={item} value={item}>{item === 'all' ? 'Any level' : `${item[0].toUpperCase()}${item.slice(1)}`}</option>)}</select></label>
-        <label><span>Order</span><select value={sort} onChange={(event) => setSort(event.target.value as 'popular' | 'new')}><option value="popular">Trending</option><option value="new">Newest</option></select></label>
+    <div className="discovery-tools">
+      <label className="search-control"><Icon name="search" size={19}/><input aria-label="Search quizzes" placeholder="Search quizzes, topics, ideas…" value={query} onChange={(event) => setQuery(event.target.value)}/>{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><Icon name="close" size={16}/></button>}</label>
+      <div className="filter-row">
+        <CustomSelect
+          label="Topic"
+          value={category}
+          options={topicOptions}
+          onChange={setCategory}
+          searchable
+          searchPlaceholder="Search topics…"
+          className="filter-select"
+        />
+        <CustomSelect
+          label="Level"
+          value={difficulty}
+          options={levelOptions}
+          onChange={setDifficulty}
+          className="filter-select"
+        />
+        <CustomSelect
+          label="Order"
+          value={sort}
+          options={sortOptions}
+          onChange={setSort}
+          className="filter-select"
+        />
       </div>
     </div>
     {(error || offline) && <div className="inline-note"><Icon name="info" size={16}/> Showing saved quizzes while we reconnect.</div>}

@@ -4,7 +4,7 @@ mod images;
 pub mod quizzes;
 mod rooms;
 
-use axum::{routing::{get, post}, Json, Router};
+use axum::{extract::DefaultBodyLimit, routing::{get, post}, Json, Router};
 use serde_json::json;
 use crate::AppState;
 
@@ -17,6 +17,8 @@ pub fn router() -> Router<AppState> {
         .route("/auth/refresh", post(auth::refresh))
         .route("/auth/logout", post(auth::logout))
         .route("/me", get(auth::me).patch(auth::patch_me).delete(auth::delete_me))
+        .route("/me/password", post(auth::change_password))
+        .route("/me/logout-all", post(auth::logout_all))
         .route("/me/quizzes", get(quizzes::mine))
         .route("/me/likes", get(quizzes::liked))
         .route("/quizzes", get(quizzes::list).post(quizzes::create))
@@ -26,7 +28,7 @@ pub fn router() -> Router<AppState> {
         .route("/quizzes/:id/play", post(quizzes::record_play))
         .route("/rooms/check", post(rooms::check))
         .route("/rooms/:pin/public", get(rooms::public_info))
-        .route("/images", post(images::upload))
+        .route("/images", post(images::upload).layer(DefaultBodyLimit::max(10 * 1024 * 1024)))
 }
 
 pub async fn docs() -> axum::response::Html<&'static str> {

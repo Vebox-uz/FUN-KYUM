@@ -7,6 +7,8 @@ type GameState = {
   pin: string | null;
   roomId: string | null;
   title: string;
+  coverImageUrl: string | null;
+  coverThumbUrl: string | null;
   nickname: string;
   playerId: string | null;
   players: PlayerSummary[];
@@ -30,7 +32,7 @@ type GameState = {
 };
 
 const initial = {
-  phase: 'idle' as GamePhase, pin: null, roomId: null, title: '', nickname: '', playerId: null,
+  phase: 'idle' as GamePhase, pin: null, roomId: null, title: '', coverImageUrl: null, coverThumbUrl: null, nickname: '', playerId: null,
   players: [], question: null, questionIndex: 0, questionCount: 0, endsAt: null,
   serverOffset: 0, answered: false, myAnswer: null, explanation: null, leaderboard: [], error: null,
   score: 0, rank: 0, streak: 0, wasCorrect: false, correctAnswer: null

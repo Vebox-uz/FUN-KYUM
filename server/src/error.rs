@@ -30,6 +30,8 @@ pub enum AppError {
     RateLimited,
     #[error("service unavailable")]
     Unavailable,
+    #[error("service unavailable: {0}")]
+    ServiceUnavailable(String),
     #[error("internal server error")]
     Internal(#[from] anyhow::Error),
     #[error("database operation failed")]
@@ -46,6 +48,7 @@ impl IntoResponse for AppError {
             Self::Conflict(message) => (StatusCode::CONFLICT, "conflict", message),
             Self::RateLimited => (StatusCode::TOO_MANY_REQUESTS, "rate_limited", "Too many attempts. Please wait a moment and try again.".into()),
             Self::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, "unavailable", "The game service is temporarily unavailable.".into()),
+            Self::ServiceUnavailable(message) => (StatusCode::SERVICE_UNAVAILABLE, "unavailable", message),
             Self::Internal(error) => {
                 tracing::error!(error = %error, "request failed");
                 (StatusCode::INTERNAL_SERVER_ERROR, "internal_error", "The request could not be completed.".into())

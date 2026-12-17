@@ -19,6 +19,34 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = Omit<RequestInit, 'body'> & { body?: unknown; retry?: boolean };
+type RefreshPayload = { user: User; accessToken: string };
+
+let refreshInFlight: Promise<RefreshPayload | null> | null = null;
+
+async function runSingleRefresh(): Promise<RefreshPayload | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/refresh`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        if (!res.ok) return null;
+        const payload = await res.json() as Partial<RefreshPayload>;
+        if (!payload?.accessToken || !payload.user) return null;
+        setAccessToken(payload.accessToken);
+        return payload as RefreshPayload;
+      } catch {
+        return null;
+      } finally {
+        refreshInFlight = null;
+      }
+    })();
+  }
+  return refreshInFlight;
+}
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { retry = true, ...requestOptions } = options;
@@ -29,13 +57,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const init: RequestInit = { ...requestOptions, headers, credentials: 'include', body };
   let response = await fetch(`${API_BASE}${path}`, init);
   if (response.status === 401 && retry && !path.startsWith('/auth/')) {
-    try {
-      const refresh = await fetch(`${API_BASE}/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      if (refresh.ok) {
-        const session = await refresh.json() as { accessToken?: string };
-        if (session.accessToken) { setAccessToken(session.accessToken); headers.set('Authorization', `Bearer ${session.accessToken}`); response = await fetch(`${API_BASE}${path}`, { ...init, headers }); }
-      }
-    } catch { /* The request below returns its normal authorization error when refresh is unavailable. */ }
+    const session = await runSingleRefresh();
+    if (session?.accessToken) {
+      headers.set('Authorization', `Bearer ${session.accessToken}`);
+      response = await fetch(`${API_BASE}${path}`, { ...init, headers });
+    }
   }
   if (response.status === 204) return undefined as T;
   const data: unknown = await response.json().catch(() => null);
@@ -58,20 +84,27 @@ export const api = {
   likeQuiz: (id: string, liked: boolean) => request<{ liked: boolean; likeCount: number }>(`/quizzes/${encodeURIComponent(id)}/like`, { method: liked ? 'PUT' : 'DELETE' }),
   recordPlay: (id: string) => request<{ playCount: number }>(`/quizzes/${encodeURIComponent(id)}/play`, { method: 'POST' }),
   checkRoom: (pin: string) => request<{ valid: boolean; quizTitle?: string }>('/rooms/check', { method: 'POST', body: { pin } }),
-  room: (pin: string) => request<{ pin: string; quizTitle: string; playerCount: number; locked: boolean; state: string }>(`/rooms/${encodeURIComponent(pin)}/public`),
+  room: (pin: string) => request<import('../types').PublicRoom>(`/rooms/${encodeURIComponent(pin)}/public`),
   register: (body: { displayName: string; email: string; password: string }) => request<{ user: User; accessToken: string }>('/auth/register', { method: 'POST', body }),
   login: (body: { email: string; password: string }) => request<{ user: User; accessToken: string }>('/auth/login', { method: 'POST', body }),
-  refresh: () => request<{ user: User; accessToken: string }>('/auth/refresh', { method: 'POST', body: {} }),
+  refresh: async () => {
+    const session = await runSingleRefresh();
+    if (!session) throw new ApiError('unauthorized', 'Your session has expired.', 401);
+    return session;
+  },
   logout: () => request<void>('/auth/logout', { method: 'POST', body: {} }),
   me: () => request<User>('/me'),
-  patchMe: (body: { displayName?: string }) => request<User>('/me', { method: 'PATCH', body }),
+  patchMe: (body: { displayName?: string; email?: string; currentPassword?: string; avatarUrl?: string | null }) => request<User>('/me', { method: 'PATCH', body }),
+  changePassword: (body: { currentPassword: string; newPassword: string }) => request<{ user: User; accessToken: string }>('/me/password', { method: 'POST', body }),
+  logoutAll: () => request<void>('/me/logout-all', { method: 'POST', body: {} }),
   deleteMe: () => request<void>('/me', { method: 'DELETE', body: {} }),
   myQuizzes: () => request<ApiList<Quiz>>('/me/quizzes'),
   myLikes: () => request<ApiList<Quiz>>('/me/likes'),
-  uploadImage: (file: File) => {
+  uploadImage: (file: File, kind: import('../types').ImageUploadKind = 'question') => {
     const form = new FormData();
+    form.set('kind', kind);
     form.set('image', file);
-    return request<{ url: string; width: number; height: number }>('/images', { method: 'POST', body: form });
+    return request<import('../types').UploadedImage>('/images', { method: 'POST', body: form });
   }
 };
 

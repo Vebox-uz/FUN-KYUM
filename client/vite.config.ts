@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
           ]
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}', 'audio/v1/{click,tick,correct,wrong,streak,podium}.mp3'],
           additionalManifestEntries: [{ url: '/offline.html', revision: '1' }],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
@@ -52,9 +52,22 @@ export default defineConfig(({ mode }) => {
               }
             },
             {
-              urlPattern: ({ url }) => /\.(?:png|jpe?g|webp|avif)$/.test(url.pathname) && /imgbb|quizblast/i.test(url.hostname + url.pathname),
-              handler: 'StaleWhileRevalidate',
-              options: { cacheName: 'quizblast-images-v1', expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 14 } }
+              urlPattern: ({ url }) => /\.(?:png|jpe?g|webp|avif)$/i.test(url.pathname) && (/(?:^|\.)ibb\.co$/i.test(url.hostname) || /imgbb|quizblast/i.test(url.hostname + url.pathname)),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'quizblast-images-v1',
+                expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [0, 200] }
+              }
+            },
+            {
+              urlPattern: ({ url }) => url.pathname.startsWith('/audio/'),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'quizblast-audio-v1',
+                expiration: { maxEntries: 24, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                cacheableResponse: { statuses: [0, 200] }
+              }
             },
             {
               urlPattern: ({ request }) => request.destination === 'font',

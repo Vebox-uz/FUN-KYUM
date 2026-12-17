@@ -25426,5 +25426,3917 @@
         "explanation": "The present-perfect passive uses have been plus the past participle sent."
       }
     ]
+  },
+  {
+    "title": "English Grammar: Must vs. Have To (In Context)",
+    "description": "Distinguish internal obligation, external rules, prohibition, lack of necessity, and past or future forms inside longer sentences.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "blueprint",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Because the museum hosts a free community morning every Sunday, visitors ___ buy a ticket before entering the main sculpture gallery.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must have",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "should not",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "do not have to",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use do not have to for lack of necessity. Must not would mean buying a ticket is forbidden."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Although the mountain path looks dry near the village, hikers ___ cross the yellow rope beyond the ridge because loose rock slides down without warning.",
+        "options": [
+          {
+            "id": "a",
+            "text": "do not have to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must not",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did not have to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "need not have",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Must not expresses strong prohibition. Do not have to would wrongly imply crossing is optional."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "When the main power cable snapped during last winter's storm, the hospital engineers ___ switch on the backup generators within ninety seconds.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "had to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "had must",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will have to",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Must has no past-tense form for obligation; use had to for something required in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Once the new aviation regulation takes effect next April, every regional airline ___ submit digital maintenance logs after each landing.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "will must",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "will have to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had to",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "For future obligation, use will have to; must cannot follow will."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ wear high-visibility vests when walking across the loading yard during a routine delivery, or is that rule only for crane operators?",
+        "options": [
+          {
+            "id": "a",
+            "text": "Must we to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Do we have to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Have we to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Are we must",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Questions about external rules normally use Do/Does + subject + have to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Even though you are the team captain, the safety officer insists that you ___ leave the laboratory unattended while the furnace is cooling.",
+        "options": [
+          {
+            "id": "a",
+            "text": "do not have to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "need not have",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "must not",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will not must",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "A strict ban on leaving the furnace unattended requires must not."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "After working two consecutive overnight shifts at the clinic without a real break, Dr. Patel ___ exhausted by now.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must be",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "has to be",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "have to be",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "is having to be",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Must be expresses a strong logical deduction about the present."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Because our flight was delayed and the hotel confirmed a late check-in, my sister ___ rush through airport customs to reach the desk on time.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "did not have to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "has not to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had not to",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Did not have to shows an action was not necessary in the past (unlike must not)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Thanks for bringing extra umbrellas to the stadium, though you ___ carried them all this way since the roof closes automatically in rain.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not have",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must not",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "need not have",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "should not",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Need not have + past participle means someone did something unnecessary in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Under the apartment building's fire code, tenants ___ store bicycles or cardboard boxes in the narrow stairwell leading to the street.",
+        "options": [
+          {
+            "id": "a",
+            "text": "do not have to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would not have to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "had not to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "must not",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Prohibiting a hazard in a fire code calls for must not, not do not have to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I really ___ remember to call my grandmother before eight tonight; nobody asked me to, but she spent all week baking for my birthday.",
+        "options": [
+          {
+            "id": "a",
+            "text": "am having to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "had to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "will must",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "must",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use must for strong personal or internal obligation chosen by the speaker."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Since the university already verified our digital transcripts online, first-year applicants ___ mail signed paper copies unless asked.",
+        "options": [
+          {
+            "id": "a",
+            "text": "do not have to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must not",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "mustn't to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "are not must",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "When something is optional or unnecessary, use do not have to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Before the bridge finally reopened in June, commuters from the eastern suburbs ___ catch the ferry at dawn to reach the city office.",
+        "options": [
+          {
+            "id": "a",
+            "text": "had to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "has to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will have to",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Past obligation requires had to; must has no past form, and has to/will have to are wrong tenses."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Because the server room door automatically locks after ten seconds, maintenance staff ___ carry a key card whenever they step inside for repairs.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "will must",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "have had to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had must",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "For a repeated external obligation continuing from the past up to now, use the present perfect have had to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "An intern ___ publish unreleased financial figures on social media before the audit committee signs off on the quarterly report.",
+        "options": [
+          {
+            "id": "a",
+            "text": "doesn't have to",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "haven't got",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "must not to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "must not",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "For a strict rule forbidding an action with a singular subject, use must not."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Until, Till & Time Clauses",
+    "description": "Master until vs. till, until vs. by, not until inversion, and present tenses inside longer time-clause sentences.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "ocean",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the coastal fog completely lifted around eleven o'clock, none of the fishing boats were cleared to leave the narrow harbor.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Till",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "By",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "During",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Until",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "At the beginning of a sentence, standard English uses Until rather than the informal Till."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "If you want your application reviewed in this hiring round, the human-resources team needs your signed portfolio ___ Friday at 5 p.m.",
+        "options": [
+          {
+            "id": "a",
+            "text": "until",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "till",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "as far as",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "by",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use by for a deadline (at or before a point in time), not until."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The town library stays open ___ nine o'clock on Thursdays so that working parents and evening students can pick up reserved books.",
+        "options": [
+          {
+            "id": "a",
+            "text": "by",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "until",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "for",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use until for a state or action that continues up to a stopping point."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Not until the courier scanned the tracking barcode a second time ___ that the crate had been routed to the wrong warehouse.",
+        "options": [
+          {
+            "id": "a",
+            "text": "we did realize",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "we realized",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did we realize",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had we realized",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "When a sentence begins with Not until..., invert the main clause: did we realize."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Please keep the archival manuscripts sealed inside the dry cabinet until the conservator ___ from the regional laboratory tomorrow morning.",
+        "options": [
+          {
+            "id": "a",
+            "text": "will arrive",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "arrived",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "arrives",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "would arrive",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "After time conjunctions like until, use the present simple (arrives), not will arrive, for future time."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Right up ___ the final whistle of the championship match, both defenders refused to leave the penalty area unguarded.",
+        "options": [
+          {
+            "id": "a",
+            "text": "since",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "until",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "from",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "while",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Up until is a fixed idiom meaning continuously right to that moment (till is informal and never follows from/since)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "We waited quietly in the dimly lit theater hallway ___ the late-arriving orchestra finished tuning their strings behind the curtain.",
+        "options": [
+          {
+            "id": "a",
+            "text": "by",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "during",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "till",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In the middle of an informal/neutral clause, till works just like until for a continuing wait."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The printing press will not deliver the concert posters before Thursday, yet the director promised to have every banner hung ___ Saturday noon.",
+        "options": [
+          {
+            "id": "a",
+            "text": "until",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "till",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "by",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Saturday noon is a completion deadline, so by is required."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I cannot authorize the refund on your credit card ___ the returned jacket passes inspection at our central sorting facility.",
+        "options": [
+          {
+            "id": "a",
+            "text": "by",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "while",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "until",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "during",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Until marks the point in time after which the refund can be authorized (neither by nor during fits a clause)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Not until the inspector examined the attic wiring from a ladder ___ the quiet buzzing sound behind the old fuse box.",
+        "options": [
+          {
+            "id": "a",
+            "text": "he noticed",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "did he notice",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "he had noticed",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "has he noticed",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "After an initial Not until clause, the main clause takes subject-auxiliary inversion: did he notice."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "In a formal legal contract, the tenant's security deposit remains in escrow ___ both parties sign the final move-out checklist.",
+        "options": [
+          {
+            "id": "a",
+            "text": "until",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "during",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "by",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "despite",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In formal writing such as contracts, until is preferred over till, and denotes continuing duration."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Everyone assumed the old bakery would close for good in May, yet neighbors were thrilled when it stayed open right ___ the end of December.",
+        "options": [
+          {
+            "id": "a",
+            "text": "through",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "by",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "for",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Through marks continuing duration up to and including the end of December (unlike by or since)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Let us stay under the station awning until the sudden summer hailstorm ___, because the avenue ahead has no shelter at all.",
+        "options": [
+          {
+            "id": "a",
+            "text": "will stop",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would stop",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "stops",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "stopped",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In a future time clause introduced by until, use the present simple stops instead of will stop."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the time our ferry docked at the northern pier, the evening market stalls had already packed away their lanterns.",
+        "options": [
+          {
+            "id": "a",
+            "text": "By",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Until",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "While",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "By the time + past simple pairs with past perfect to mark a point already reached."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The archaeologist refused to publish a single photograph of the mosaic ___ her colleagues confirmed the exact century of the tiles.",
+        "options": [
+          {
+            "id": "a",
+            "text": "until",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "by",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "for",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "within",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use until when an action starts only once a later condition is reached."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Advanced Conditionals & Wishes",
+    "description": "Tackle mixed conditionals, formal inversion without if, wish/if only clauses, and condition linkers in complex sentences.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "crystal",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "If you had followed the updated map instead of the shortcut from three years ago, we ___ stuck on this muddy detour right now.",
+        "options": [
+          {
+            "id": "a",
+            "text": "would not have missed",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "will not miss",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did not miss",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "would not be",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "A mixed conditional pairs a past unreal condition (had followed) with a present unreal result (would not be)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ how quickly the mountain weather shifts in October, we would have packed thermal layers and an extra headlamp.",
+        "options": [
+          {
+            "id": "a",
+            "text": "If we had know",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Did we know",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Had we known",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Would we know",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In formal third conditionals, omit if and invert had and the subject: Had we known."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I really wish our upstairs neighbor ___ rehearsing heavy drum solos at midnight whenever I have an early exam the next morning.",
+        "options": [
+          {
+            "id": "a",
+            "text": "stops",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would stop",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "stopped",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "has stopped",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use wish + would + base verb to express irritation about someone else's repeated habit."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ any further documentation before approving the scholarship transfer, please reply directly to this message within three business days.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Would you require",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Did you require",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Should you require",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Had you require",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Should + subject + base verb is a formal equivalent of If you should require."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "If Maya were fluent in Japanese after years of study, she ___ offered the Tokyo editorial fellowship last autumn.",
+        "options": [
+          {
+            "id": "a",
+            "text": "is being",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would have been",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "would be",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will be",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "A mixed conditional links a present/permanent unreal state (were) to a past unreal result (would have been)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the quick thinking of the lifeguard who spotted the riptide from the tower, both novice swimmers could have been swept offshore.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Were not",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "If it weren't",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Unless for",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "But for",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "But for + noun phrase means 'if it had not been for'."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "If only we ___ our sleeper-train cabins two months earlier, we would not be paying double the fare for cramped corner seats.",
+        "options": [
+          {
+            "id": "a",
+            "text": "had booked",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would have booked",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "booked",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will book",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use If only + past perfect (had booked) to express regret about a past decision."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ suddenly during the spring thaw, the emergency ferry route would need to carry four thousand commuters every morning.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Were the bridge to collapse",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "If the bridge collapses",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Did the bridge collapse",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Had the bridge collapsed",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Were + subject + to-infinitive creates a formal inverted second conditional for a hypothetical future event."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "You are welcome to borrow my telephoto lens for the wildlife trip, ___ you return it clean and keep the protective cap attached.",
+        "options": [
+          {
+            "id": "a",
+            "text": "unless",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "provided that",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "in case of",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "despite",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Provided that introduces a strict condition meaning 'only if'."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Had the orchestra not rehearsed that quiet final movement six times yesterday, tonight's live broadcast ___ far less assured.",
+        "options": [
+          {
+            "id": "a",
+            "text": "would sound",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "had sounded",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "would have sounded",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "will sound",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In a third conditional with an unreal past result, use would have + past participle."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "He walked past the reception desk and spoke to the clients as if he ___ the architecture studio for twenty years, though he joined Monday.",
+        "options": [
+          {
+            "id": "a",
+            "text": "had run",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "runs",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "will run",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "is running",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "As if + past perfect expresses an unreal comparison reaching back before the narrative time."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the backup battery runs out halfway through the presentation, keep a printed copy of the slide notes inside your folder.",
+        "options": [
+          {
+            "id": "a",
+            "text": "In case",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Unless",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Although",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Provided that",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In case introduces a precaution taken now in preparation for a possible later problem."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "If only I ___ this morning, I would be sitting comfortably on the express train instead of chasing a crowded bus in the rain.",
+        "options": [
+          {
+            "id": "a",
+            "text": "didn't oversleep",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "hadn't overslept",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "wouldn't oversleep",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "haven't overslept",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Regret about a past event uses If only + past perfect (hadn't overslept)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Supposing the city council asked residents to vote tomorrow on banning cars downtown, how many commuters ___ the proposal?",
+        "options": [
+          {
+            "id": "a",
+            "text": "will support",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "supported",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "have supported",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "would support",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Supposing introducing an imaginary present/future situation pairs with would + base verb."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "We should submit the revised building permit before Wednesday afternoon; ___, the review board will push our project into next quarter.",
+        "options": [
+          {
+            "id": "a",
+            "text": "even though",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "in spite of",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "therefore",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "otherwise",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Otherwise introduces the negative consequence if the preceding condition is not met."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Past Modals & Deduction",
+    "description": "Infer what happened, express regret, and tell needn't have from didn't need to across rich everyday scenarios.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "city",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "The kettle is still warm and there are two fresh footprints beside the garden gate, so the delivery driver ___ only a minute ago.",
+        "options": [
+          {
+            "id": "a",
+            "text": "should have left",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would have left",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "must have left",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had to leave",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Must have + past participle states a strong logical certainty about a past event."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Leila was speaking on a live video panel in another city when the gallery alarm rang, so she ___ the missing sketchbooks.",
+        "options": [
+          {
+            "id": "a",
+            "text": "can't have stolen",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must not have stolen",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "shouldn't have stolen",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "didn't have to steal",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "For logical impossibility in the past, use can't have / couldn't have (not must not have)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I am not sure why the conference room phone shows one missed call from reception; the courier ___ while everyone stepped out for coffee.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must have called",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "can't have called",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "might have called",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "should have called",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Might have + past participle expresses a past possibility when you are unsure."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Look at the pantry—our roommate already bought three cartons of oat milk, so I ___ two more from the corner shop after all.",
+        "options": [
+          {
+            "id": "a",
+            "text": "didn't need to buy",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "mustn't have bought",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "couldn't buy",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have bought",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Needn't have + past participle means you did the action, then learned it wasn't necessary."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "You ___ so relieved when the missing passport finally turned up inside the zippered lining of your carry-on backpack.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must have been",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "shouldn't have been",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can't have been",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have been",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Must have been expresses a strong certainty about how someone felt in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Omar usually answers urgent emails within ten minutes, so he ___ to turn off airplane mode after stepping off the overnight flight.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must have forgotten",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "may have forgotten",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can't have forgotten",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "would have forgotten",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "May have + past participle expresses a reasonable possibility about the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "You have barely slept all week and the report is not even due until Monday; you ___ stayed awake until four finishing the charts.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not have",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "couldn't have",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "shouldn't have",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Shouldn't have + past participle criticizes or regrets a past action that was unwise."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "With calmer winds over the strait and a clear landing strip, the charter plane ___ twenty minutes ahead of schedule, yet it was delayed by fog.",
+        "options": [
+          {
+            "id": "a",
+            "text": "would arrive",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "could arrive",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "could have arrived",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had to arrive",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Could have + past participle describes a past possibility that did not actually happen."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Nobody had ever told the new volunteer how fragile the glass negatives were, so we ___ better care to explain the rules beforehand.",
+        "options": [
+          {
+            "id": "a",
+            "text": "should have taken",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "mustn't have taken",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can't have taken",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have taken",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Should have + past participle expresses unfulfilled past obligation or regret."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Before driving sixty kilometers into the desert without a spare tire, the driver ___ the tread and air pressure at the service station.",
+        "options": [
+          {
+            "id": "a",
+            "text": "might have checked",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "ought to have checked",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can't have checked",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "would check",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Ought to have + past participle gives past advice about something that should have been done."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Every single chord in the teenager's violin audition sounded effortless and balanced; she ___ for hours every day over the winter.",
+        "options": [
+          {
+            "id": "a",
+            "text": "can't have practiced",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "must have practiced",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "shouldn't have practiced",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have practiced",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Strong past deduction based on clear evidence uses must have + past participle."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The teacher emailed at noon to tell us the handouts were already waiting on our desks, so we ___ forty copies at home.",
+        "options": [
+          {
+            "id": "a",
+            "text": "needn't have printed",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "mustn't have printed",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "couldn't have printed",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "didn't need to print",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "When you knew beforehand and therefore did not do the action, use didn't need to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Since the street sign fell down weeks before the storm, the visiting motorists ___ that the lane suddenly turned into a dead end.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must have known",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "might have known",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "should have known",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "couldn't have known",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Couldn't have + past participle states that something was impossible in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I knocked three times on the studio door and heard nothing from inside; Daniel ___ with his noise-canceling headphones on.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must have worked",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "could have been working",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can't have worked",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "should have worked",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Could have been + -ing expresses a possible ongoing action in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Although the shortcut saved ten minutes, the icy slope was far too steep; you ___ down that hill without winter chains.",
+        "options": [
+          {
+            "id": "a",
+            "text": "shouldn't have driven",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "should have driven",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "must have driven",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have driven",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Shouldn't have + past participle expresses criticism or regret about a past decision."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Connectors & Complex Sentences",
+    "description": "Join contrasting, causal, and purpose clauses smoothly using despite, although, so/such, used to, and discourse markers.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "garden",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the heavy sleet pounding against the stadium roof, more than twelve thousand supporters stayed in their seats until the trophy ceremony.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Although",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Despite",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Even though",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Whereas",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Despite is a preposition followed by a noun phrase (the heavy sleet), not a full clause."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the bakery had doubled its oven capacity in spring, the Saturday morning queue for sourdough loaves still wrapped around the corner.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Despite",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Although",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "In spite of",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "During",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Although is a conjunction followed by a subject and verb clause."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Remember to switch your mobile phone to silent mode ___ the final round of the chess tournament, not just when your own game starts.",
+        "options": [
+          {
+            "id": "a",
+            "text": "during",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "while",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "unless",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "During + noun phrase specifies when something happens; while requires a clause or -ing verb."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The documentary about deep-sea volcanic vents was ___ absorbing that the entire class forgot to pack up when the bell rang.",
+        "options": [
+          {
+            "id": "a",
+            "text": "such",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "very",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "too",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "so",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use so + adjective + that (such goes before a noun phrase)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "It was ___ an unexpectedly crisp autumn afternoon that we left the museum early and walked six kilometers along the riverfront.",
+        "options": [
+          {
+            "id": "a",
+            "text": "so",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "very",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "enough",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "such",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use such + a/an + adjective + singular countable noun + that."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The architect angled the courtyard roof steeply ___ shed winter snow naturally without straining the exposed timber beams.",
+        "options": [
+          {
+            "id": "a",
+            "text": "so that",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "in order to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "in order for",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "because of",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "In order to is followed directly by a bare infinitive (shed) when the subject is the same."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Every Tuesday the coach records short practice clips ___ players can review their footwork at home before Saturday's fixture.",
+        "options": [
+          {
+            "id": "a",
+            "text": "so that",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "in order to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "so as to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "for to",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "So that introduces a full purpose clause with a subject and verb (players can review)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "After relocating to Melbourne last winter, Samir is gradually getting used to ___ on the left side of busy multi-lane avenues.",
+        "options": [
+          {
+            "id": "a",
+            "text": "drive",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "drove",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "driving",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "have driven",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Get used to is followed by a noun or -ing verb (driving), because to is a preposition here."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "When Nora lived beside the harbor as a child, she used to ___ at five every morning to watch the cargo tugs glide past.",
+        "options": [
+          {
+            "id": "a",
+            "text": "waking up",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to waking up",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "woke up",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "wake up",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Used to + base verb describes a past habit that no longer happens."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Having worked ___ a marine surveyor for fourteen years, Elena immediately spotted the tiny hairline crack along the ferry's hull.",
+        "options": [
+          {
+            "id": "a",
+            "text": "like",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "such as",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "as",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "same as",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Use as + job/role to state someone's actual capacity; like expresses similarity."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The northern reservoir reached full capacity after the March rains; ___, farmers in the southern valley are still facing strict water limits.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Therefore",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Moreover",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "However",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "Consequently",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "However signals a contrast between two independent sentences."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The community garden will keep distributing free seedlings every weekend ___ volunteers continue to replenish the shared compost bins.",
+        "options": [
+          {
+            "id": "a",
+            "text": "unless",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "as long as",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "despite",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "until",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "As long as introduces a condition ('provided that / on condition that')."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Several regional flights were diverted to the inland airport ___ dense freezing fog that reduced runway visibility below fifty meters.",
+        "options": [
+          {
+            "id": "a",
+            "text": "because",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "since",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "as",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "because of",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Because of is followed by a noun phrase; because, since, and as require a full clause."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Neither of the two brothers has visited their coastal hometown ___ their grandfather sold the wooden boatyard twelve years ago.",
+        "options": [
+          {
+            "id": "a",
+            "text": "for",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "during",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "from",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Since marks the starting point of a period continuing to the present."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ the western wing of the library is strictly silent, the sunlit atrium downstairs encourages lively group discussion.",
+        "options": [
+          {
+            "id": "a",
+            "text": "Whereas",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "Despite",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Because of",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "During",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Whereas directly contrasts two clauses expressing opposite facts."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Inversion, Emphasis & Clefts",
+    "description": "Use negative inversion, hardly/no sooner, only after, and it/what cleft sentences for crisp, high-level emphasis.",
+    "category": "Language & Words",
+    "difficulty": "expert",
+    "background": "orbit",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Never in all my years of teaching biology ___ a group of ninth-graders design such a thorough soil-filtration experiment on their first try.",
+        "options": [
+          {
+            "id": "a",
+            "text": "have I seen",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "I have seen",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did I saw",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "I had seen",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Starting a sentence with Never triggers auxiliary-subject inversion: have I seen."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Hardly had the orchestra played the opening three notes of the symphony ___ a sudden thunderstorm cut the power to the concert hall.",
+        "options": [
+          {
+            "id": "a",
+            "text": "than",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "when",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "then",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "that",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "The fixed correlative pair is Hardly / Scarcely had ... when (not than)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "No sooner had the librarian shelved the last box of restored atlases ___ a visiting historian requested the very first volume.",
+        "options": [
+          {
+            "id": "a",
+            "text": "when",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "then",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "while",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "than",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "The fixed correlative pair is No sooner had ... than."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Only after inspecting the blurred photograph under ultraviolet light ___ that the signature in the corner had been painted over a century ago.",
+        "options": [
+          {
+            "id": "a",
+            "text": "the team realized",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "did the team realized",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did the team realize",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had the team realized",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Only after + clause/phrase at the front triggers inversion in the main clause: did the team realize."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Under no circumstances ___ your two-factor recovery codes with anyone claiming to be calling from the campus help desk.",
+        "options": [
+          {
+            "id": "a",
+            "text": "you should share",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "should you to share",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "do you share",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "should you share",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Under no circumstances requires inversion: should you share (with bare infinitive share)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Seldom ___ about the exhausting forty-minute bicycle climb home, even when an icy wind blows straight down from the foothills.",
+        "options": [
+          {
+            "id": "a",
+            "text": "does he complain",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "he does complain",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "he complains",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "has he complained",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Seldom at the start of a sentence triggers present-simple inversion: does he complain."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Not only ___ fluent technical reports in three languages, but she also mentors every newly hired apprentice in the studio.",
+        "options": [
+          {
+            "id": "a",
+            "text": "she can write",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "she writes",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "can she write",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "can she writes",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Fronted Not only requires inversion: can she write."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Not until the diver swept a thick layer of silt off the brass compass ___ the vessel's original registration number.",
+        "options": [
+          {
+            "id": "a",
+            "text": "we uncovered",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "we did uncover",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did we uncover",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had we uncover",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Starting with Not until + clause triggers inversion in the main clause: did we uncover."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Little ___ when they rented the tiny brick garage that their weekend repair shop would grow into a nationwide cooperative.",
+        "options": [
+          {
+            "id": "a",
+            "text": "they suspected",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "they did suspect",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "had they suspected",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "did they suspect",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Fronted Little with a negative meaning ('they did not suspect at all') takes inversion: did they suspect."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "It was the quiet generosity of the retired chemistry teacher ___ convinced half our graduating class to pursue laboratory research.",
+        "options": [
+          {
+            "id": "a",
+            "text": "which",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "what",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "that",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "whom",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "An it-cleft uses It is/was + focused element + that/who."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "___ surprised the judging panel most about the teenage sculptor's entry was how gracefully she balanced reclaimed steel with woven reed.",
+        "options": [
+          {
+            "id": "a",
+            "text": "What",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "That",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "Which",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "How",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "A wh-cleft (What ... was ...) puts focus on the following explanation."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Only by testing the water samples at the same hour every morning ___ reliably distinguish seasonal drift from factory runoff.",
+        "options": [
+          {
+            "id": "a",
+            "text": "we can",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "we will",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "do we",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "can we",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Fronted Only by + -ing requires inversion in the main clause: can we."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "So deafening ___ inside the turbine room that the two technicians could communicate only through hand signals and written clipboards.",
+        "options": [
+          {
+            "id": "a",
+            "text": "was the roar",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "the roar was",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "was the roar loudly",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "did the roar",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "So + adjective at the start of a sentence inverts the verb and subject: was the roar."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Scarcely ___ the station platform when the conductor realized an entire crate of refrigerated medicine had been left behind.",
+        "options": [
+          {
+            "id": "a",
+            "text": "the express left",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "had the express left",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "did the express left",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "has the express left",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Scarcely at the start of a clause takes past-perfect inversion: had + subject + past participle."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "What the neighborhood really needs after three dry summers ___ a shaded public courtyard with native trees and a drinking fountain.",
+        "options": [
+          {
+            "id": "a",
+            "text": "are",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "is",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "were",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "have been",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "In a wh-cleft with a singular complement (a shaded public courtyard) and present needs, use is."
+      }
+    ]
+  },
+  {
+    "title": "English Grammar: Verb Patterns & Subjunctive",
+    "description": "Navigate meaning-changing gerunds vs. infinitives, causatives, would rather, it's high time, and formal subjunctive clauses.",
+    "category": "Language & Words",
+    "difficulty": "expert",
+    "background": "music",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Halfway through proofreading the lengthy annual report, Priya stopped ___ an urgent call from the regional printing plant.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to answer",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "answering",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "to answering",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "answered",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Stop + to-infinitive means pause one activity in order to do another (stop + -ing means quit)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "I distinctly remember ___ the cellar padlock before we left for the airport, so the wind cannot possibly have blown that door open.",
+        "options": [
+          {
+            "id": "a",
+            "text": "locking",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to lock",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "lock",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "to locking",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Remember + -ing refers to recalling a memory of a past action."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "We regret ___ all ticketholders that tonight's outdoor chamber recital has been postponed to Sunday because of lightning forecasts.",
+        "options": [
+          {
+            "id": "a",
+            "text": "having told",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to tell",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "telling",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "to telling",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Regret + to-infinitive introduces unwelcome news that you are about to announce."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Even ten years after moving abroad, Marco still regrets ___ his closest friend why he turned down the partnership offer.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to tell",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "tell",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "to telling",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "not telling",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Regret + -ing / not -ing expresses sorrow about something you did or failed to do in the past."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "If the homemade tomato soup tastes slightly flat despite the fresh basil, try ___ a small spoonful of roasted garlic or lemon juice.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to add",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "add",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "adding",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "to adding",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Try + -ing means experiment with a method to see whether it solves a problem."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Given the tight deadline and limited budget, the committee strongly recommended that the draft policy ___ circulated to parents first.",
+        "options": [
+          {
+            "id": "a",
+            "text": "would be",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "be",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "is",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "was",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "In formal subjunctive clauses after recommend/insist/suggest, use the bare infinitive be."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "It is high time we ___ for the northern ferry terminal; the Friday queue for vehicle boarding stretches half a kilometer by noon.",
+        "options": [
+          {
+            "id": "a",
+            "text": "left",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "leave",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "to leave",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "leaving",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "It is high time + subject + past simple (left) says something should already be happening."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Personally, I would rather stay near the quiet harbor tonight than ___ across town in a pouring rainstorm for a late dinner.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to drive",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "driving",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "drove",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "drive",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Would rather + bare infinitive ... than + bare infinitive (no to, no -ing)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "After exchanging notes by email for nearly six months, our research team is genuinely looking forward to ___ you at the symposium.",
+        "options": [
+          {
+            "id": "a",
+            "text": "meet",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to meet",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "meeting",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "met",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "In look forward to, to is a preposition, so it takes the -ing form meeting."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Although the historical novel runs nearly seven hundred pages, its vivid courtroom chapters make the entire book well worth ___.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to read",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "read",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "reading",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "to reading",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Be worth is always followed directly by an -ing gerund (worth reading), not a to-infinitive."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Because the opening paragraph buried the main finding, the chief editor made the young journalist ___ the first two hundred words.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to rewrite",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "rewriting",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "rewritten",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "rewrite",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Active make + object takes the bare infinitive without to (made him rewrite)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Right after the October windstorm tore loose several clay tiles, our neighbors had the entire eastern section of their roof ___.",
+        "options": [
+          {
+            "id": "a",
+            "text": "to repair",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "repaired",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "repair",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "repairing",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Causative have + object + past participle (repaired) means arrange for someone else to do the job."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The hospital director insisted that the updated emergency protocol ___ by every department head before the night shift begins.",
+        "options": [
+          {
+            "id": "a",
+            "text": "is approved",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "will be approved",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "was approved",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "be approved",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "The passive subjunctive uses be + past participle (be approved) regardless of subject."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Do you think it is worth ___ the botanical conservatory on such a misty morning, or should we save it for a brighter day?",
+        "options": [
+          {
+            "id": "a",
+            "text": "visiting",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to visit",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "visit",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "to visiting",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Be worth is always followed directly by an -ing verb (worth visiting)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The coach eventually persuaded the injured midfielder ___ a full week off training instead of risking a torn ligament in the friendly.",
+        "options": [
+          {
+            "id": "a",
+            "text": "take",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "to take",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "taking",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "took",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 35,
+        "points": "standard",
+        "explanation": "Persuade + object takes a to-infinitive (persuaded him to take)."
+      }
+    ]
+  },
+  {
+    "title": "Reading & Context: Tricky English Sentences",
+    "description": "Solve longer exam-style cloze sentences mixing modals, until/by, quantifiers, agreement, causatives, and relative clauses.",
+    "category": "Language & Words",
+    "difficulty": "hard",
+    "background": "sunset",
+    "questions": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Because the antique violin stays locked inside a climate-controlled vault, even senior curators ___ handle it without cotton gloves.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "had to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "do not have to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "didn't have to",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Strict prohibition requires must not (not didn't have to or had to)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The mountain pass remained closed to heavy freight trucks ___ the road crew finished clearing the last drift of snow at dawn.",
+        "options": [
+          {
+            "id": "a",
+            "text": "by",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "during",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "since",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "until",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Remaining closed is a continuous state lasting up to a point, so use until."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Although the village clinic lost power for six hours, the staff still had ___ charged solar lanterns left to light the triage desk.",
+        "options": [
+          {
+            "id": "a",
+            "text": "a few",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "few",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "little",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "a little",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "A few (+ plural countable noun) has a positive meaning ('some, enough to help'); few implies almost none."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Neither the two junior assistants nor the lead archaeologist ___ prepared to confirm the statue's exact date without carbon testing.",
+        "options": [
+          {
+            "id": "a",
+            "text": "are",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "is",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "were",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "have been",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "With neither...nor, the verb agrees with the nearer subject (the lead archaeologist → singular is)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "After arguing politely over the bridge design for three weeks, the two rival architects finally congratulated ___ on the winning blueprint.",
+        "options": [
+          {
+            "id": "a",
+            "text": "themselves",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "itself",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "oneself",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "each other",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Each other shows a reciprocal action between two people (not themselves)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The sky above the western hills has turned slate grey and thunder is rolling closer; we ___ before the dirt road washes out.",
+        "options": [
+          {
+            "id": "a",
+            "text": "had better to leave",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "would better leave",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "had better leave",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had better leaving",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Had better + bare infinitive gives urgent practical advice (no to, no would)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The city museum recently acquired three hand-drawn maritime charts from 1690, ___ had been stored in an attic trunk for decades.",
+        "options": [
+          {
+            "id": "a",
+            "text": "which",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "whose",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "whom",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "that",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "A non-defining relative clause after a comma uses which for things (never that)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "By the time the ferry passengers stepped back onto the pier at dusk, the broken wooden gangplank ___ and tested by inspectors.",
+        "options": [
+          {
+            "id": "a",
+            "text": "was repairing",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "repaired",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "had been repaired",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "had repaired",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "By the time + past simple pairs with past perfect passive (had been repaired) for an earlier completed action."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Because the committee still has ___ confidence in the revised timeline, they asked the contractor for weekly progress photographs.",
+        "options": [
+          {
+            "id": "a",
+            "text": "a little",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "a few",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "little",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "few",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Little (+ uncountable noun) means 'almost none / not enough', fitting the request for weekly proof."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The outdoor astronomy lecture ___ at nine o'clock sharp, yet a thick blanket of low cloud forced us to move inside the planetarium.",
+        "options": [
+          {
+            "id": "a",
+            "text": "was supposed to start",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "is supposing to start",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "supposed to start",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "was suppose to start",
+            "shape": "square"
+          }
+        ],
+        "answer": "a",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Was supposed to + base verb describes a past scheduled plan that did not go as expected."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Since the revised timetable moves the chemistry exam to Friday, second-year students ___ attend tomorrow's optional review workshop.",
+        "options": [
+          {
+            "id": "a",
+            "text": "must not",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "do not have to",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "has not to",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "needn't have",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "An optional workshop means there is no obligation: do not have to."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Wait right inside the glass lobby ___ the shuttle driver waves from the curb, because the side street has nowhere safe to stand.",
+        "options": [
+          {
+            "id": "a",
+            "text": "no longer",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "not until",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "hardly",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "until",
+            "shape": "square"
+          }
+        ],
+        "answer": "d",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Waiting continues up to the moment the driver waves, so use until."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "The number of residents cycling along the newly lit canal path every morning ___ risen sharply since the protected bike lane opened.",
+        "options": [
+          {
+            "id": "a",
+            "text": "are",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "has",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "were",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "have",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "The number of + plural noun takes a singular verb (has); a number of takes plural."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Toby had never stepped inside a working glassblowing studio before our autumn field trip, and ___ his younger sister.",
+        "options": [
+          {
+            "id": "a",
+            "text": "so did",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "neither was",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "neither had",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "so was",
+            "shape": "square"
+          }
+        ],
+        "answer": "c",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Agreeing with a negative past-perfect clause uses neither + auxiliary + subject (neither had)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Before taking over the quiet neighborhood bookshop, Hana ___ a bustling logistics warehouse with nearly forty overnight couriers.",
+        "options": [
+          {
+            "id": "a",
+            "text": "is used to running",
+            "shape": "circle"
+          },
+          {
+            "id": "b",
+            "text": "used to run",
+            "shape": "diamond"
+          },
+          {
+            "id": "c",
+            "text": "is used to run",
+            "shape": "triangle"
+          },
+          {
+            "id": "d",
+            "text": "was used to run",
+            "shape": "square"
+          }
+        ],
+        "answer": "b",
+        "acceptedAnswers": [],
+        "tolerance": 0,
+        "timerSeconds": 30,
+        "points": "standard",
+        "explanation": "Used to + base verb describes a past regular state or occupation that has now ended."
+      }
+    ]
   }
 ]

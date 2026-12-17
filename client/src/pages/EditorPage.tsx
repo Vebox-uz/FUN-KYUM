@@ -1,21 +1,130 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '../lib/api';
+import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, pickPreviewVariant, revokePreviewUrl, uploadImage } from '../lib/images';
 import { categories } from '../data/seed';
 import { backgrounds } from '../data/backgrounds';
+import { usePreferences } from '../state/preferences';
 import { Icon } from '../components/Icon';
-import { Button, PageTitle } from '../components/UI';
+import { CustomSelect, type SelectOption } from '../components/CustomSelect';
+import { ImageDropZone, ProgressiveImage } from '../components/Media';
+import { getBackgroundMeta, getCategoryColor, ThemeMotifSvg, ThemeSwatch } from '../components/ThemePreview';
+import { Button, OptionBadge, PageTitle } from '../components/UI';
 import type { Difficulty, QuestionOption, QuestionType, Quiz, QuizDraft, QuizQuestion } from '../types';
 
-const questionTypes: Array<{ value: QuestionType; label: string; description: string }> = [
-  { value: 'multiple_choice', label: 'Multiple choice', description: 'Pick one answer' },
-  { value: 'multi_select', label: 'Multi-select', description: 'Pick every correct answer' },
-  { value: 'true_false', label: 'True or false', description: 'Two quick choices' },
-  { value: 'type_answer', label: 'Type the answer', description: 'Accept spelling variations' },
-  { value: 'number_guess', label: 'Number guess', description: 'Closest answer wins' },
-  { value: 'image', label: 'Image question', description: 'Picture plus answer choices' }
+function TypeMini({ type }: { type: QuestionType }) {
+  switch (type) {
+    case 'multiple_choice':
+      return (
+        <span className="type-mini type-mini-grid">
+          <i className="tm-c0 is-hit" /><i className="tm-c1" /><i className="tm-c2" /><i className="tm-c3" />
+        </span>
+      );
+    case 'multi_select':
+      return (
+        <span className="type-mini type-mini-grid">
+          <i className="tm-c0 is-hit" /><i className="tm-c1" /><i className="tm-c2 is-hit" /><i className="tm-c3" />
+        </span>
+      );
+    case 'true_false':
+      return (
+        <span className="type-mini type-mini-tf">
+          <i className="tm-c1 is-hit">T</i><i className="tm-c0">F</i>
+        </span>
+      );
+    case 'type_answer':
+      return (
+        <span className="type-mini type-mini-input">
+          <span>Aa<i>|</i></span>
+        </span>
+      );
+    case 'number_guess':
+      return (
+        <span className="type-mini type-mini-input">
+          <span>42 ±</span>
+        </span>
+      );
+    case 'image':
+      return (
+        <span className="type-mini type-mini-image">
+          <span className="tm-pic" />
+          <span className="tm-bars"><i className="tm-c0" /><i className="tm-c1" /></span>
+        </span>
+      );
+  }
+}
+
+const questionTypes: Array<{ value: QuestionType; label: string; description: string; example: string }> = [
+  { value: 'multiple_choice', label: 'Multiple choice', description: 'Pick one right answer from 4', example: 'Classic quiz round' },
+  { value: 'multi_select', label: 'Multi-select', description: 'Pick every correct answer', example: 'Select 2 or more' },
+  { value: 'true_false', label: 'True or false', description: 'Two fast-paced choices', example: 'Quick fact check' },
+  { value: 'type_answer', label: 'Type the answer', description: 'Players type short text', example: 'Supports aliases (|)' },
+  { value: 'number_guess', label: 'Number guess', description: 'Exact number or ± range', example: 'Years, distances, counts' },
+  { value: 'image', label: 'Image question', description: 'Picture clue + 4 choices', example: 'Maps, art, landmarks' }
 ];
+
+const topicOptions: SelectOption<string>[] = categories.map((item) => ({
+  value: item,
+  label: item,
+  preview: <span className="topic-dot" style={{ backgroundColor: getCategoryColor(item) }} />
+}));
+
+const difficultyOptions: SelectOption<Difficulty>[] = [
+  { value: 'easy', label: 'Easy', description: 'Friendly warm-up & quick wins', preview: <span className="level-bars level-1"><i /><i /><i /><i /></span> },
+  { value: 'medium', label: 'Medium', description: 'Balanced everyday challenge', preview: <span className="level-bars level-2"><i /><i /><i /><i /></span> },
+  { value: 'hard', label: 'Hard', description: 'Made for deep thinkers', preview: <span className="level-bars level-3"><i /><i /><i /><i /></span> },
+  { value: 'expert', label: 'Expert', description: 'Tough rounds for trivia pros', preview: <span className="level-bars level-4"><i /><i /><i /><i /></span> }
+];
+
+const visibilityOptions: SelectOption<QuizDraft['visibility']>[] = [
+  { value: 'private', label: 'Private', description: 'Only you can open and edit this draft', badge: 'Only me', preview: <span className="vis-icon"><Icon name="lock" size={16} /></span>, triggerPreview: <Icon name="lock" size={15} /> },
+  { value: 'unlisted', label: 'Unlisted', description: 'Anyone with the direct link can play', badge: 'Link', preview: <span className="vis-icon"><Icon name="link" size={16} /></span>, triggerPreview: <Icon name="link" size={15} /> },
+  { value: 'public', label: 'Public', description: 'Listed in Discover for everyone', badge: 'Discover', preview: <span className="vis-icon"><Icon name="globe" size={16} /></span>, triggerPreview: <Icon name="globe" size={15} /> }
+];
+
+const backgroundOptions: SelectOption<string>[] = backgrounds.map((background) => ({
+  value: background.id,
+  label: background.name,
+  description: background.motif,
+  keywords: `${background.id} ${background.motif}`,
+  preview: <ThemeSwatch backgroundId={background.id} size="md" />,
+  triggerPreview: <ThemeSwatch backgroundId={background.id} size="xs" />
+}));
+
+const questionTypeOptions: SelectOption<QuestionType>[] = questionTypes.map((type) => ({
+  value: type.value,
+  label: type.label,
+  description: `${type.description} · ${type.example}`,
+  preview: <TypeMini type={type.value} />,
+  triggerPreview: <TypeMini type={type.value} />
+}));
+
+const timerPresets: Array<{ seconds: number; pace: string; fill: number }> = [
+  { seconds: 5, pace: 'Lightning', fill: 14 },
+  { seconds: 10, pace: 'Quick', fill: 24 },
+  { seconds: 15, pace: 'Brisk', fill: 36 },
+  { seconds: 20, pace: 'Recommended', fill: 48 },
+  { seconds: 30, pace: 'Standard', fill: 60 },
+  { seconds: 45, pace: 'Relaxed', fill: 72 },
+  { seconds: 60, pace: 'Thoughtful', fill: 84 },
+  { seconds: 90, pace: 'Long', fill: 92 },
+  { seconds: 120, pace: 'Deep dive', fill: 100 }
+];
+
+const timerOptions: SelectOption<number>[] = timerPresets.map((preset) => ({
+  value: preset.seconds,
+  label: `${preset.seconds} seconds`,
+  badge: preset.pace,
+  preview: <span className="timer-mini"><span style={{ width: `${preset.fill}%` }} /></span>
+}));
+
+const pointsOptions: SelectOption<QuizQuestion['points']>[] = [
+  { value: 'standard', label: 'Standard', description: 'Up to 1,000 pts based on speed', preview: <span className="pts-pill">1×</span> },
+  { value: 'double', label: 'Double', description: 'Up to 2,000 pts — high-stakes bonus', preview: <span className="pts-pill pts-pill-double">2×</span> },
+  { value: 'none', label: 'No points', description: 'Great for warm-ups or quick polls', preview: <span className="pts-pill pts-pill-none">0×</span> }
+];
+
 const blankDraft: QuizDraft = { title: '', description: '', category: 'General Knowledge', difficulty: 'easy', visibility: 'private', background: 'orbit', questions: [] };
 const shapeOptions: QuestionOption['shape'][] = ['circle', 'diamond', 'triangle', 'square'];
 const labels = ['A', 'B', 'C', 'D'];
@@ -33,31 +142,86 @@ function loadDraft(key: string): QuizDraft {
   catch { return blankDraft; }
 }
 
+const fourOptionTypes = new Set<QuestionType>(['multiple_choice', 'multi_select', 'image']);
+
 export default function EditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const textSize = usePreferences((state) => state.textSize);
+  const stepTextSize = usePreferences((state) => state.stepTextSize);
   const [draft, setDraft] = useState<QuizDraft>(() => loadDraft(`quizblast:draft:${id ?? 'new'}`));
   const [selected, setSelected] = useState(0);
+  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [quizToDelete, setQuizToDelete] = useState<Quiz | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [coverBusy, setCoverBusy] = useState(false);
+  const [coverStatus, setCoverStatus] = useState('');
+  const [coverMeta, setCoverMeta] = useState('');
+  const [coverError, setCoverError] = useState('');
+  const [coverDragging, setCoverDragging] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement | null>(null);
+  const [questionUpload, setQuestionUpload] = useState<{
+    id: string;
+    preview: string | null;
+    status: string;
+    error: string;
+  } | null>(null);
+  const [questionImageMeta, setQuestionImageMeta] = useState<Record<string, string>>({});
   const { data: existing } = useSWR<Quiz>(id ? `/quizzes/${id}` : null, () => api.quiz(id!), { revalidateOnFocus: false });
   useEffect(() => {
     if (existing) {
       const local = loadDraft(`quizblast:draft:${id}`);
-      if (!local.title) setDraft({ title: existing.title, description: existing.description, category: existing.category, difficulty: existing.difficulty, visibility: existing.visibility, background: existing.background ?? 'orbit', questions: existing.questions });
+      if (!local.title) setDraft({
+        title: existing.title,
+        description: existing.description,
+        category: existing.category,
+        difficulty: existing.difficulty,
+        visibility: existing.visibility,
+        background: existing.background ?? 'orbit',
+        coverImageUrl: existing.coverImageUrl,
+        coverThumbUrl: existing.coverThumbUrl,
+        questions: existing.questions
+      });
     }
   }, [existing, id]);
+  useEffect(() => () => { revokePreviewUrl(coverPreview); }, [coverPreview]);
+  useEffect(() => () => { revokePreviewUrl(questionUpload?.preview ?? null); }, [questionUpload?.preview]);
   useEffect(() => {
     try { localStorage.setItem(`quizblast:draft:${id ?? 'new'}`, JSON.stringify(draft)); setSaved(true); const timer = window.setTimeout(() => setSaved(false), 1100); return () => window.clearTimeout(timer); }
     catch { setSaved(false); }
   }, [draft, id]);
   const current = draft.questions[selected];
   const previewOptions = useMemo(() => current?.options ?? [], [current]);
+  const activeTheme = getBackgroundMeta(draft.background);
 
   const updateQuestion = (index: number, patch: Partial<QuizQuestion>) => setDraft((value) => ({ ...value, questions: value.questions.map((question, item) => item === index ? { ...question, ...patch } : question) }));
-  const changeType = (type: QuestionType) => updateQuestion(selected, createQuestion(type));
+  const updateQuestionById = (questionId: string, patch: Partial<QuizQuestion>) => setDraft((value) => ({ ...value, questions: value.questions.map((question) => question.id === questionId ? { ...question, ...patch } : question) }));
+  const changeType = (type: QuestionType) => {
+    if (!current || current.type === type) return;
+    const fresh = createQuestion(type);
+    const keepOptions = fourOptionTypes.has(current.type) && fourOptionTypes.has(type) && (current.options?.length ?? 0) === 4;
+    const nextOptions = keepOptions ? current.options : fresh.options;
+    let nextAnswer = fresh.answer;
+    if (keepOptions && nextOptions) {
+      if (type === 'multi_select') {
+        nextAnswer = Array.isArray(current.answer) && current.answer.length ? current.answer : [typeof current.answer === 'string' ? current.answer : nextOptions[0].id];
+      } else if (typeof current.answer === 'string') {
+        nextAnswer = current.answer;
+      } else if (Array.isArray(current.answer) && current.answer[0]) {
+        nextAnswer = current.answer[0];
+      }
+    }
+    updateQuestion(selected, {
+      type,
+      options: nextOptions,
+      answer: nextAnswer,
+      acceptedAnswers: type === 'type_answer' ? fresh.acceptedAnswers : undefined,
+      tolerance: type === 'number_guess' ? fresh.tolerance : undefined
+    });
+  };
   const addQuestion = () => { const next = createQuestion(); setDraft((value) => ({ ...value, questions: [...value.questions, next] })); setSelected(draft.questions.length); };
   const duplicateQuestion = (index: number) => { const copy = { ...draft.questions[index], id: crypto.randomUUID(), prompt: `${draft.questions[index].prompt} (copy)` }; const questions = [...draft.questions]; questions.splice(index + 1, 0, copy); setDraft((value) => ({ ...value, questions })); setSelected(index + 1); };
   const removeQuestion = (index: number) => { const questions = draft.questions.filter((_, item) => item !== index); setDraft((value) => ({ ...value, questions })); setSelected(Math.max(0, Math.min(index, questions.length - 1))); };
@@ -67,12 +231,65 @@ export default function EditorPage() {
     const options = (question.options ?? []).map((option, i) => i === optionIndex ? { ...option, ...patch } : option);
     updateQuestion(index, { options });
   };
-  const imageUpload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]; if (!file) return;
-    setError(''); setBusy(true);
-    try { const optimized = await optimizeImage(file); const uploaded = await api.uploadImage(optimized); updateQuestion(selected, { imageUrl: uploaded.url }); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : 'Image upload failed.'); }
-    finally { setBusy(false); event.target.value = ''; }
+  const uploadCoverFile = async (file: File | undefined) => {
+    if (!file || coverBusy) return;
+    setCoverError('');
+    setCoverMeta('');
+    const preview = createPreviewUrl(file);
+    revokePreviewUrl(coverPreview);
+    setCoverPreview(preview);
+    setCoverBusy(true);
+    try {
+      const uploaded = await uploadImage(file, 'cover', (stage) => {
+        setCoverStatus(stage === 'preparing' ? 'Preparing cover…' : 'Optimizing on server…');
+      });
+      setDraft((value) => ({
+        ...value,
+        coverImageUrl: uploaded.url,
+        coverThumbUrl: pickPreviewVariant(uploaded)
+      }));
+      setCoverMeta(`${uploaded.width}×${uploaded.height} · ${formatBytes(uploaded.bytes)}`);
+    } catch (cause) {
+      setCoverError(cause instanceof Error ? cause.message : 'Cover upload failed.');
+    } finally {
+      revokePreviewUrl(preview);
+      setCoverPreview(null);
+      setCoverBusy(false);
+      setCoverStatus('');
+      if (coverInputRef.current) coverInputRef.current.value = '';
+    }
+  };
+  const removeCover = () => {
+    setDraft((value) => ({ ...value, coverImageUrl: undefined, coverThumbUrl: undefined }));
+    setCoverMeta('');
+    setCoverError('');
+  };
+  const uploadQuestionImageFile = async (questionId: string, file: File) => {
+    if (questionUpload && !questionUpload.error) return;
+    setError('');
+    const preview = createPreviewUrl(file);
+    revokePreviewUrl(questionUpload?.preview ?? null);
+    setQuestionUpload({ id: questionId, preview, status: 'Preparing image…', error: '' });
+    try {
+      const uploaded = await uploadImage(file, 'question', (stage) => {
+        setQuestionUpload((prev) => prev && prev.id === questionId ? { ...prev, status: stage === 'preparing' ? 'Preparing image…' : 'Optimizing on server…' } : prev);
+      });
+      updateQuestionById(questionId, { imageUrl: uploaded.url, imageThumbUrl: pickPreviewVariant(uploaded) });
+      setQuestionImageMeta((prev) => ({
+        ...prev,
+        [questionId]: `${uploaded.width}×${uploaded.height} · ${formatBytes(uploaded.bytes)}`
+      }));
+      revokePreviewUrl(preview);
+      setQuestionUpload((prev) => prev?.id === questionId ? null : prev);
+    } catch (cause) {
+      revokePreviewUrl(preview);
+      setQuestionUpload({ id: questionId, preview: null, status: '', error: cause instanceof Error ? cause.message : 'Image upload failed.' });
+    }
+  };
+  const removeQuestionImage = (questionId: string) => {
+    updateQuestionById(questionId, { imageUrl: undefined, imageThumbUrl: undefined });
+    setQuestionImageMeta((prev) => { const next = { ...prev }; delete next[questionId]; return next; });
+    setQuestionUpload((prev) => prev?.id === questionId ? null : prev);
   };
   const importFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]; if (!file) return;
@@ -103,12 +320,20 @@ export default function EditorPage() {
   };
   const publish = async (event: FormEvent) => {
     event.preventDefault(); setError('');
+    if (coverBusy || (questionUpload && !questionUpload.error)) { setError('Please wait for your image upload to finish before saving.'); return; }
     if (draft.title.trim().length < 4) { setError('Give your quiz a title with at least 4 characters.'); return; }
     if (draft.questions.length < 1) { setError('Add at least one question before saving.'); return; }
     if (draft.questions.some((question) => question.prompt.trim().length < 4)) { setError('Every question needs a clear prompt of at least 4 characters.'); return; }
+    if (draft.questions.some((question) => question.type === 'image' && !question.imageUrl)) { setError('Every image question needs an uploaded image.'); return; }
+    const normalizedQuestions = draft.questions.map((question) => {
+      if (question.type !== 'type_answer') return question;
+      const cleaned = (question.acceptedAnswers ?? []).map((item) => item.trim()).filter(Boolean);
+      return { ...question, acceptedAnswers: cleaned.length ? cleaned : [''], answer: cleaned[0] ?? '' };
+    });
+    const payload: QuizDraft = { ...draft, title: draft.title.trim(), questions: normalizedQuestions };
     setBusy(true);
     try {
-      const result = id ? await api.updateQuiz(id, { ...draft, title: draft.title.trim() }) : await api.createQuiz({ ...draft, title: draft.title.trim() });
+      const result = id ? await api.updateQuiz(id, payload) : await api.createQuiz(payload);
       localStorage.removeItem(`quizblast:draft:${id ?? 'new'}`); navigate(`/quiz/${result.id}`);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save this quiz.'); }
     finally { setBusy(false); }
@@ -122,42 +347,332 @@ export default function EditorPage() {
   };
 
   return <div className="editor-page">
-    <div className="editor-topline"><Link to={id ? `/quiz/${id}` : '/discover'} className="back-link"><Icon name="back" size={17}/> Exit editor</Link><span className="autosave-status"><i className="save-led"/>{saved ? 'Draft saved on this device' : 'Autosave on'}</span></div>
+    <div className="editor-topline">
+      <Link to={id ? `/quiz/${id}` : '/discover'} className="back-link"><Icon name="back" size={17}/> Exit editor</Link>
+      <div className="editor-topline-right">
+        <div className="editor-size-quick" aria-label="Text size">
+          <button type="button" className="stepper-btn stepper-btn-sm" onClick={() => stepTextSize(-1)} disabled={textSize === 'sm'} aria-label="Smaller text">A−</button>
+          <button type="button" className="stepper-btn stepper-btn-sm" onClick={() => stepTextSize(1)} disabled={textSize === 'xl'} aria-label="Larger text">A+</button>
+        </div>
+        <span className="autosave-status"><i className="save-led"/>{saved ? 'Draft saved on this device' : 'Autosave on'}</span>
+      </div>
+    </div>
     <form onSubmit={(event) => void publish(event)}>
-      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time." action={<div className="editor-title-actions"><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
-      <section className="editor-meta-card"><div className="editor-meta-grid"><label>Quiz title<input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={90} placeholder="A title people will remember" required/></label><label>Topic<select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>{categories.map((item) => <option key={item}>{item}</option>)}</select></label><label>Difficulty<select value={draft.difficulty} onChange={(event) => setDraft({ ...draft, difficulty: event.target.value as Difficulty })}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label><label>Who can play?<select value={draft.visibility} onChange={(event) => setDraft({ ...draft, visibility: event.target.value as QuizDraft['visibility'] })}><option value="private">Private — only me</option><option value="unlisted">Unlisted — anyone with a link</option><option value="public">Public — discoverable</option></select></label><label>Room theme<select value={draft.background ?? 'orbit'} onChange={(event) => setDraft({ ...draft, background: event.target.value })}>{backgrounds.map((background) => <option key={background.id} value={background.id}>{background.name}</option>)}</select></label></div><label className="description-field">Description<textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} maxLength={280} rows={2} placeholder="What makes this round worth playing?"/></label></section>
-      <div className="editor-workspace"><aside className="question-rail"><div className="rail-heading"><div><span className="eyebrow">YOUR ROUND</span><strong>{draft.questions.length} {draft.questions.length === 1 ? 'question' : 'questions'}</strong></div><button className="icon-button add-question" type="button" onClick={addQuestion} aria-label="Add question"><Icon name="plus"/></button></div><div className="question-list">{draft.questions.map((question, index) => <div className={`question-rail-row ${selected === index ? 'selected' : ''}`} key={question.id}><button type="button" onClick={() => setSelected(index)}><span className="rail-number">{String(index + 1).padStart(2, '0')}</span><span className="rail-question-title">{question.prompt || 'New question'}</span><span className="rail-question-type">{question.type === 'true_false' ? 'T/F' : question.type.replaceAll('_', ' ')}</span></button><div className="rail-row-actions"><button type="button" onClick={() => moveQuestion(index, -1)} aria-label={`Move question ${index + 1} up`} disabled={!index}>↑</button><button type="button" onClick={() => moveQuestion(index, 1)} aria-label={`Move question ${index + 1} down`} disabled={index === draft.questions.length - 1}>↓</button></div></div>)}</div><Button variant="secondary" className="rail-add" type="button" onClick={addQuestion}><Icon name="plus" size={17}/> Add question</Button><p className="rail-help">Reorder with the arrows. Screen readers can navigate each question by name.</p></aside>
-        <div className="question-editor-area">{current ? <section className="question-editor-card"><div className="question-editor-top"><div><span className="eyebrow">QUESTION {String(selected + 1).padStart(2, '0')}</span><span className="autosave-inline">{current.timerSeconds}s · {current.points === 'double' ? '2× points' : current.points === 'none' ? 'no points' : 'standard points'}</span></div><div className="question-tools"><button type="button" className="icon-button" onClick={() => duplicateQuestion(selected)} aria-label="Duplicate question"><Icon name="copy" size={17}/></button><button type="button" className="icon-button danger-icon" onClick={() => removeQuestion(selected)} aria-label="Delete question"><Icon name="trash" size={17}/></button></div></div>
-          <label className="prompt-label">Question prompt<textarea autoFocus value={current.prompt} onChange={(event) => updateQuestion(selected, { prompt: event.target.value })} maxLength={240} rows={3} placeholder="Ask something worth thinking about…" required/></label>
-          <label className="type-select-label">Answer style<select value={current.type} onChange={(event) => changeType(event.target.value as QuestionType)}>{questionTypes.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}</select><span className="field-hint">{questionTypes.find((type) => type.value === current.type)?.description}</span></label>
-          {current.type === 'image' && <div className="image-question-upload"><label className="image-drop"><Icon name="upload"/><strong>{current.imageUrl ? 'Replace question image' : 'Add a question image'}</strong><span>JPEG, PNG or WebP · up to 3 MB after optimization</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => void imageUpload(event)}/></label>{current.imageUrl && <img className="question-image-preview" src={current.imageUrl} alt="Question preview" loading="lazy" decoding="async"/>}</div>}
-          {(current.type === 'multiple_choice' || current.type === 'multi_select' || current.type === 'image' || current.type === 'true_false') && <div className="answer-editor"><div className="answer-editor-heading"><strong>{current.type === 'multi_select' ? 'Mark every correct answer' : 'Mark the correct answer'}</strong><span>{current.type === 'multi_select' ? 'Select all that apply' : 'Only the host sees this'}</span></div><div className="option-edit-list">{previewOptions.map((option, optionIndex) => <div className={`option-edit-row option-color-${optionIndex}`} key={option.id}><span className={`option-shape shape-${option.shape ?? shapeOptions[optionIndex]}`}>{labels[optionIndex] ?? '•'}</span><input aria-label={`Answer option ${optionIndex + 1}`} value={option.text} onChange={(event) => setOption(selected, optionIndex, { text: event.target.value })} maxLength={100}/>{current.type === 'multi_select' ? <input type="checkbox" checked={Array.isArray(current.answer) && current.answer.includes(option.id)} onChange={(event) => { const answers = Array.isArray(current.answer) ? current.answer : []; updateQuestion(selected, { answer: event.target.checked ? [...answers, option.id] : answers.filter((value) => value !== option.id) }); }} aria-label={`Mark ${option.text || `option ${optionIndex + 1}`} correct`}/> : <input type="radio" name={`correct-${current.id}`} checked={current.answer === option.id} onChange={() => updateQuestion(selected, { answer: option.id })} aria-label={`Mark ${option.text || `option ${optionIndex + 1}`} correct`}/>}</div>)}</div></div>}
-          {current.type === 'type_answer' && <div className="answer-editor"><div className="answer-editor-heading"><strong>Accepted answers</strong><span>Case, spaces and accents are normalized.</span></div><label className="accepted-answer-label">Answer or aliases<input value={(current.acceptedAnswers ?? [''])[0]} onChange={(event) => updateQuestion(selected, { acceptedAnswers: event.target.value.split('|').map((item) => item.trim()) })} placeholder="e.g. New York | NYC" maxLength={180}/><span className="field-hint">Separate alternate answers with a vertical bar.</span></label></div>}
-          {current.type === 'number_guess' && <div className="number-answer-row"><label>Correct number<input type="number" value={Number(current.answer ?? 0)} onChange={(event) => updateQuestion(selected, { answer: Number(event.target.value) })}/></label><label>Accept within ±<input type="number" min="0" value={current.tolerance ?? 0} onChange={(event) => updateQuestion(selected, { tolerance: Math.max(0, Number(event.target.value)) })}/></label></div>}
-          <div className="question-settings"><label>Timer<select value={current.timerSeconds} onChange={(event) => updateQuestion(selected, { timerSeconds: Number(event.target.value) })}>{[5, 10, 15, 20, 30, 45, 60, 90, 120].map((seconds) => <option key={seconds} value={seconds}>{seconds} seconds</option>)}</select></label><label>Points<select value={current.points} onChange={(event) => updateQuestion(selected, { points: event.target.value as QuizQuestion['points'] })}><option value="standard">Standard</option><option value="double">Double</option><option value="none">No points</option></select></label></div>
-          <label className="explanation-field">Explanation after answering<textarea value={current.explanation ?? ''} onChange={(event) => updateQuestion(selected, { explanation: event.target.value })} maxLength={500} rows={2} placeholder="A little context makes the answer stick."/></label>
-        </section> : <div className="editor-empty"><div className="empty-mark"><Icon name="plus"/></div><h2>Your first question is a good place to start.</h2><p>Choose one of six answer styles. Every question can have its own timer and point setting.</p><Button type="button" onClick={addQuestion}><Icon name="plus"/> Add your first question</Button></div>}
-        {current && <aside className="question-preview-card"><span className="eyebrow">PHONE PREVIEW</span><div className="phone-preview"><div className="phone-preview-notch"/><span className="phone-question-count">{String(selected + 1).padStart(2, '0')} / {String(draft.questions.length).padStart(2, '0')}</span><h3>{current.prompt || 'Your question will appear here.'}</h3>{current.imageUrl && <img src={current.imageUrl} alt=""/>}<div className="phone-answer-list">{current.options?.slice(0, 4).map((option, index) => <span className={`preview-answer option-color-${index}`} key={option.id}><i className={`option-shape shape-${option.shape}`}>{labels[index]}</i>{option.text}</span>)}{current.type === 'type_answer' && <span className="preview-answer typed-answer">Type your answer…</span>}{current.type === 'number_guess' && <span className="preview-answer typed-answer">Enter a number…</span>}</div><span className="phone-timer"><Icon name="clock" size={14}/> {current.timerSeconds}s</span></div><p>What players see. Correct answers stay on the host side.</p></aside>}
+      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time. Every picker shows a quick preview of how it will look." action={<div className="editor-title-actions"><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
+      <section className="editor-meta-card">
+        <div className="editor-meta-layout">
+          <div className="editor-meta-fields">
+            <label className="editor-title-field">
+              <span className="label-row">
+                <span>Quiz title</span>
+                <span className="char-counter">{draft.title.length} / 90</span>
+              </span>
+              <input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} maxLength={90} placeholder="A title people will remember" required/>
+            </label>
+            <div className="editor-meta-grid">
+              <CustomSelect
+                label="Topic"
+                value={draft.category}
+                options={topicOptions}
+                onChange={(category) => setDraft({ ...draft, category })}
+                searchable
+                searchPlaceholder="Search topics…"
+              />
+              <CustomSelect
+                label="Difficulty"
+                value={draft.difficulty}
+                options={difficultyOptions}
+                onChange={(difficulty) => setDraft({ ...draft, difficulty })}
+              />
+              <CustomSelect
+                label="Who can play?"
+                value={draft.visibility}
+                options={visibilityOptions}
+                onChange={(visibility) => setDraft({ ...draft, visibility })}
+              />
+              <CustomSelect
+                label="Room theme"
+                value={draft.background ?? 'orbit'}
+                options={backgroundOptions}
+                onChange={(background) => setDraft({ ...draft, background })}
+                columns={2}
+                searchable
+                searchPlaceholder="Search 20 themes…"
+                menuClassName="theme-select-menu"
+              />
+            </div>
+            <label className="description-field">
+              <span className="label-row">
+                <span>Description</span>
+                <span className="char-counter">{draft.description.length} / 280</span>
+              </span>
+              <textarea value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} maxLength={280} rows={2} placeholder="What makes this round worth playing?"/>
+            </label>
+          </div>
+          <aside
+            className={`editor-theme-preview ${coverDragging ? 'is-dragging' : ''}`}
+            aria-label="Live room theme and cover preview"
+            onDragOver={(event) => { event.preventDefault(); if (!coverBusy) setCoverDragging(true); }}
+            onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setCoverDragging(false); }}
+            onDrop={(event) => { event.preventDefault(); setCoverDragging(false); void uploadCoverFile(event.dataTransfer.files?.[0]); }}
+          >
+            <span className="eyebrow">COVER &amp; THEME PREVIEW</span>
+            <div className="editor-theme-card">
+              <div className="editor-theme-art" style={{ backgroundColor: activeTheme.color }}>
+                {(coverPreview || draft.coverImageUrl) ? (
+                  <ProgressiveImage
+                    src={coverPreview || draft.coverThumbUrl || draft.coverImageUrl!}
+                    alt="Quiz cover preview"
+                    fit="cover"
+                    className="quiz-art-cover"
+                    priority
+                  />
+                ) : (
+                  <ThemeMotifSvg id={activeTheme.id} />
+                )}
+                {coverBusy && (
+                  <div className="image-drop-overlay" role="status" aria-live="polite">
+                    <span>{coverStatus || 'Optimizing…'}</span>
+                  </div>
+                )}
+                <span className="editor-theme-count">{String(draft.questions.length).padStart(2, '0')} Q</span>
+              </div>
+              <div className="editor-theme-copy">
+                <div className="editor-theme-meta">
+                  <span className="editor-theme-topic">
+                    <i className="topic-dot" style={{ backgroundColor: getCategoryColor(draft.category) }} />
+                    {draft.category}
+                  </span>
+                  <span className={`difficulty difficulty-${draft.difficulty}`}>{draft.difficulty}</span>
+                </div>
+                <strong>{draft.title.trim() || 'Untitled quiz'}</strong>
+                <span className="editor-theme-motif">{draft.coverImageUrl ? `Custom cover · ${activeTheme.name} theme` : `${activeTheme.name} — ${activeTheme.motif}`}</span>
+              </div>
+            </div>
+            <div className="editor-cover-controls">
+              <input
+                ref={coverInputRef}
+                id="quiz-cover-input"
+                type="file"
+                accept={ACCEPTED_IMAGE_ATTR}
+                disabled={coverBusy}
+                className="sr-only-input"
+                aria-label="Upload quiz cover image"
+                onChange={(event) => void uploadCoverFile(event.target.files?.[0])}
+              />
+              <label htmlFor="quiz-cover-input" className={`button button-secondary small ${coverBusy ? 'is-disabled' : ''}`}>
+                <Icon name="upload" size={14} /> {coverBusy ? 'Uploading…' : draft.coverImageUrl ? 'Replace cover' : 'Upload cover'}
+              </label>
+              {draft.coverImageUrl && (
+                <button type="button" className="button button-quiet small danger-text" disabled={coverBusy} onClick={removeCover}>
+                  <Icon name="trash" size={14} /> Remove
+                </button>
+              )}
+            </div>
+            {coverMeta && !coverBusy && <span className="editor-cover-meta">Optimized · {coverMeta}</span>}
+            {!draft.coverImageUrl && !coverError && <span className="editor-cover-meta">Optional · drop or pick JPEG, PNG, WebP or AVIF</span>}
+            {coverError && <p className="image-drop-error" role="alert">{coverError}</p>}
+          </aside>
+        </div>
+      </section>
+      <div className="editor-workspace">
+        <aside className="question-rail">
+          <div className="rail-heading">
+            <div><span className="eyebrow">YOUR ROUND</span><strong>{draft.questions.length} {draft.questions.length === 1 ? 'question' : 'questions'}</strong></div>
+            <button className="icon-button add-question" type="button" onClick={addQuestion} aria-label="Add question"><Icon name="plus"/></button>
+          </div>
+          <div className="question-list">
+            {draft.questions.map((question, index) => (
+              <div className={`question-rail-row ${selected === index ? 'selected' : ''}`} key={question.id}>
+                <button type="button" onClick={() => setSelected(index)}>
+                  <span className="rail-number">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="rail-question-title">{question.prompt || 'New question'}</span>
+                  <span className="rail-question-type">
+                    {question.type === 'true_false' ? 'True / False' : question.type.replaceAll('_', ' ')}
+                    {question.imageUrl && <img className="rail-question-thumb" src={question.imageThumbUrl || question.imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+                  </span>
+                </button>
+                <div className="rail-row-actions">
+                  <button type="button" onClick={() => moveQuestion(index, -1)} aria-label={`Move question ${index + 1} up`} disabled={!index}>↑</button>
+                  <button type="button" onClick={() => moveQuestion(index, 1)} aria-label={`Move question ${index + 1} down`} disabled={index === draft.questions.length - 1}>↓</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <Button variant="secondary" className="rail-add" type="button" onClick={addQuestion}><Icon name="plus" size={17}/> Add question</Button>
+          <p className="rail-help">Reorder with the arrows. Each question saves automatically.</p>
+        </aside>
+        <div className="question-editor-area">
+          {current ? (
+            <section className="question-editor-card">
+              <div className="question-editor-top">
+                <div>
+                  <span className="eyebrow">QUESTION {String(selected + 1).padStart(2, '0')}</span>
+                  <span className="autosave-inline">{current.timerSeconds}s · {current.points === 'double' ? '2× points' : current.points === 'none' ? 'no points' : 'standard points'}</span>
+                </div>
+                <div className="question-tools">
+                  <button type="button" className="mobile-preview-toggle" onClick={() => setMobilePreviewOpen((value) => !value)}>
+                    <Icon name={mobilePreviewOpen ? 'eyeOff' : 'eye'} size={15} /> {mobilePreviewOpen ? 'Hide preview' : 'Preview'}
+                  </button>
+                  <button type="button" className="icon-button" onClick={() => duplicateQuestion(selected)} aria-label="Duplicate question"><Icon name="copy" size={17}/></button>
+                  <button type="button" className="icon-button danger-icon" onClick={() => removeQuestion(selected)} aria-label="Delete question"><Icon name="trash" size={17}/></button>
+                </div>
+              </div>
+              <label className="prompt-label">
+                <span className="label-row">
+                  <span>Question prompt</span>
+                  <span className="char-counter">{current.prompt.length} / 240</span>
+                </span>
+                <textarea autoFocus value={current.prompt} onChange={(event) => updateQuestion(selected, { prompt: event.target.value })} maxLength={240} rows={3} placeholder="Ask something worth thinking about…" required/>
+              </label>
+              <div className="type-select-wrap">
+                <CustomSelect
+                  label="Answer style"
+                  value={current.type}
+                  options={questionTypeOptions}
+                  onChange={changeType}
+                  columns={2}
+                  menuClassName="type-select-menu"
+                  hint={questionTypes.find((type) => type.value === current.type)?.description}
+                />
+              </div>
+              <div className="image-question-upload">
+                <ImageDropZone
+                  label={current.type === 'image' ? 'Add a question image' : 'Add an image to this question'}
+                  hint="Drop an image or click to browse · JPEG, PNG, WebP or AVIF, optimized on the server for fast loading"
+                  required={current.type === 'image'}
+                  value={(questionUpload?.id === current.id ? questionUpload.preview : null) || current.imageUrl}
+                  thumbSrc={current.imageThumbUrl}
+                  busy={Boolean(questionUpload?.id === current.id && !questionUpload.error)}
+                  statusText={questionUpload?.id === current.id ? questionUpload.status : null}
+                  metaText={questionImageMeta[current.id]}
+                  error={questionUpload?.id === current.id ? questionUpload.error : null}
+                  emptyAlt="Question media preview"
+                  onSelectFile={(file) => void uploadQuestionImageFile(current.id, file)}
+                  onRemove={() => removeQuestionImage(current.id)}
+                />
+              </div>
+              {(current.type === 'multiple_choice' || current.type === 'multi_select' || current.type === 'image' || current.type === 'true_false') && (
+                <div className="answer-editor">
+                  <div className="answer-editor-heading">
+                    <strong>{current.type === 'multi_select' ? 'Mark every correct answer' : 'Mark the correct answer'}</strong>
+                    <span>{current.type === 'multi_select' ? 'Select all that apply' : 'Only the host sees this'}</span>
+                  </div>
+                  <div className="option-edit-list">
+                    {previewOptions.map((option, optionIndex) => {
+                      const isCorrect = current.type === 'multi_select'
+                        ? Array.isArray(current.answer) && current.answer.includes(option.id)
+                        : current.answer === option.id;
+                      return (
+                        <div className={`option-edit-row option-color-${optionIndex} ${isCorrect ? 'is-correct' : ''}`} key={option.id}>
+                          <OptionBadge index={optionIndex} shape={option.shape ?? shapeOptions[optionIndex]} label={labels[optionIndex] ?? '•'} size="sm"/>
+                          <input aria-label={`Answer option ${optionIndex + 1}`} value={option.text} onChange={(event) => setOption(selected, optionIndex, { text: event.target.value })} maxLength={100}/>
+                          <label className="option-correct-toggle" title="Mark correct">
+                            {current.type === 'multi_select' ? (
+                              <input type="checkbox" checked={isCorrect} onChange={(event) => { const answers = Array.isArray(current.answer) ? current.answer : []; updateQuestion(selected, { answer: event.target.checked ? [...answers, option.id] : answers.filter((value) => value !== option.id) }); }} aria-label={`Mark ${option.text || `option ${optionIndex + 1}`} correct`}/>
+                            ) : (
+                              <input type="radio" name={`correct-${current.id}`} checked={isCorrect} onChange={() => updateQuestion(selected, { answer: option.id })} aria-label={`Mark ${option.text || `option ${optionIndex + 1}`} correct`}/>
+                            )}
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              {current.type === 'type_answer' && (
+                <div className="answer-editor">
+                  <div className="answer-editor-heading"><strong>Accepted answers</strong><span>Case, spaces and accents are normalized.</span></div>
+                  <label className="accepted-answer-label">
+                    Answer or aliases
+                    <input
+                      value={(current.acceptedAnswers ?? ['']).join('|')}
+                      onChange={(event) => updateQuestion(selected, { acceptedAnswers: event.target.value.split('|') })}
+                      placeholder="e.g. New York | NYC"
+                      maxLength={180}
+                    />
+                    <span className="field-hint">Separate alternate answers with a vertical bar (|).</span>
+                  </label>
+                </div>
+              )}
+              {current.type === 'number_guess' && (
+                <div className="number-answer-row">
+                  <label>Correct number<input type="number" value={Number(current.answer ?? 0)} onChange={(event) => updateQuestion(selected, { answer: Number(event.target.value) })}/></label>
+                  <label>Accept within ±<input type="number" min="0" value={current.tolerance ?? 0} onChange={(event) => updateQuestion(selected, { tolerance: Math.max(0, Number(event.target.value)) })}/></label>
+                </div>
+              )}
+              <div className="question-settings">
+                <CustomSelect
+                  label="Timer"
+                  value={current.timerSeconds}
+                  options={timerOptions}
+                  onChange={(timerSeconds) => updateQuestion(selected, { timerSeconds })}
+                />
+                <CustomSelect
+                  label="Points"
+                  value={current.points}
+                  options={pointsOptions}
+                  onChange={(points) => updateQuestion(selected, { points })}
+                />
+              </div>
+              <label className="explanation-field">
+                Explanation after answering
+                <textarea value={current.explanation ?? ''} onChange={(event) => updateQuestion(selected, { explanation: event.target.value })} maxLength={500} rows={2} placeholder="A little context makes the answer stick."/>
+              </label>
+            </section>
+          ) : (
+            <div className="editor-empty">
+              <div className="empty-mark"><Icon name="plus"/></div>
+              <h2>Your first question is a good place to start.</h2>
+              <p>Choose one of six answer styles. Every question can have its own timer, point value, and explanation.</p>
+              <Button type="button" onClick={addQuestion}><Icon name="plus"/> Add your first question</Button>
+            </div>
+          )}
+          {current && (
+            <aside className={`question-preview-card ${mobilePreviewOpen ? 'is-mobile-open' : ''}`}>
+              <span className="eyebrow">PHONE PREVIEW</span>
+              <div className="phone-preview" style={{ background: `color-mix(in srgb, ${activeTheme.color} 22%, #fffaf0)` }}>
+                <div className="phone-preview-banner" style={{ backgroundColor: activeTheme.color }} aria-hidden="true">
+                  <ThemeMotifSvg id={activeTheme.id} />
+                </div>
+                <div className="phone-preview-notch"/>
+                <div className="phone-preview-body">
+                  <span className="phone-question-count">{String(selected + 1).padStart(2, '0')} / {String(draft.questions.length).padStart(2, '0')} · {activeTheme.name}</span>
+                  <h3>{current.prompt || 'Your question will appear here.'}</h3>
+                  {((questionUpload?.id === current.id && questionUpload.preview) || current.imageUrl) && (
+                    <ProgressiveImage
+                      src={(questionUpload?.id === current.id && questionUpload.preview) || current.imageThumbUrl || current.imageUrl!}
+                      alt=""
+                      className="phone-preview-image"
+                      fit="contain"
+                      priority
+                    />
+                  )}
+                  <div className="phone-answer-list">
+                    {current.options?.slice(0, 4).map((option, index) => (
+                      <span className={`preview-answer option-color-${index}`} key={option.id}>
+                        <OptionBadge index={index} shape={option.shape} label={labels[index]} size="xs"/>
+                        <span>{option.text}</span>
+                      </span>
+                    ))}
+                    {current.type === 'type_answer' && <span className="preview-answer typed-answer">Type your answer…</span>}
+                    {current.type === 'number_guess' && <span className="preview-answer typed-answer">Enter a number…</span>}
+                  </div>
+                  <span className="phone-timer"><Icon name="clock" size={14}/> {current.timerSeconds}s · {current.points === 'double' ? '2×' : current.points === 'none' ? '0 pts' : '1×'}</span>
+                </div>
+              </div>
+              <p>What players see with the <strong>{activeTheme.name}</strong> theme. Correct answers stay on the host screen.</p>
+            </aside>
+          )}
         </div>
       </div>
       {error && <p className="form-error editor-error" role="alert">{error}</p>}
-      <div className="editor-savebar"><span><Icon name="lock" size={15}/> {draft.visibility === 'public' ? 'This quiz will be visible in Discover.' : 'Drafts are private unless you publish them.'}</span><div>{id && <Button type="button" variant="danger" onClick={() => setQuizToDelete(existing ?? null)}>Delete quiz</Button>}<Button disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Save quiz'} <Icon name="arrow" size={17}/></Button></div></div>
+      <div className="editor-savebar"><span><Icon name="lock" size={16}/> {draft.visibility === 'public' ? 'This quiz will be visible in Discover.' : draft.visibility === 'unlisted' ? 'Anyone with the link can play this quiz.' : 'Drafts are private unless you publish them.'}</span><div>{id && <Button type="button" variant="danger" onClick={() => setQuizToDelete(existing ?? null)}>Delete quiz</Button>}<Button disabled={busy}>{busy ? 'Saving…' : id ? 'Save changes' : 'Save quiz'} <Icon name="arrow" size={17}/></Button></div></div>
     </form>
     {quizToDelete && <div className="modal-backdrop" role="presentation" onClick={() => setQuizToDelete(null)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">ONE LAST CHECK</span><h2 id="delete-title">Delete “{quizToDelete.title}”?</h2><p>This removes the quiz and its questions. The action cannot be undone.</p><div><Button type="button" variant="secondary" onClick={() => setQuizToDelete(null)}>Keep quiz</Button><Button type="button" variant="danger" onClick={() => void deleteQuiz()}>Delete permanently</Button></div></section></div>}
   </div>;
 }
 
-async function optimizeImage(file: File): Promise<File> {
-  if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type) || file.size > 12 * 1024 * 1024) throw new Error('Choose a JPEG, PNG, WebP or AVIF image under 12 MB before compression.');
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
-  const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Image processing is not available in this browser.');
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82));
-  if (!blob) throw new Error('Could not compress this image.');
-  return new File([blob], `${slug(file.name.replace(/\.[^.]+$/, '') || 'quiz-image')}.webp`, { type: 'image/webp' });
-}
 function slug(value: string) { return value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'quiz'; }
 function parseCSV(text: string): string[][] {
   const rows: string[][] = []; let row: string[] = []; let field = ''; let quoted = false;

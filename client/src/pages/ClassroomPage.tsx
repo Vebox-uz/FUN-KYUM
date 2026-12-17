@@ -7,9 +7,12 @@ import { seedQuizzes } from '../data/seed';
 import { getQuizArtwork, isDemoQuiz } from '../data/demoArtwork';
 import { recordDemoQuizPlay, useDemoEngagement } from '../lib/demoEngagement';
 import { awardClassroomPoint, classroomResult, teamForTurn, type ClassroomScores, type ClassroomTeamIndex } from '../lib/classroomGame';
-import { isCorrectAnswer } from '../lib/gameRules';
+import { isCorrectAnswer, prepareRoundQuestions } from '../lib/gameRules';
 import type { AnswerValue, Quiz, QuizQuestion } from '../types';
-import { Button } from '../components/UI';
+import { Button, OptionBadge, RoundSettings } from '../components/UI';
+import { CelebrationBurst } from '../components/Celebration';
+import { ProgressiveImage } from '../components/Media';
+import { usePrefetchImage } from '../lib/images';
 import { BrandMark, Icon } from '../components/Icon';
 
 const initialTeamNames: [string, string] = ['Team 1', 'Team 2'];
@@ -34,9 +37,16 @@ export default function ClassroomPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const [setupError, setSetupError] = useState('');
+  const [roundCount, setRoundCount] = useState(0);
+  const [shuffle, setShuffle] = useState(false);
+  const [roundQuestions, setRoundQuestions] = useState<QuizQuestion[]>([]);
+  const [burstKey, setBurstKey] = useState(0);
+  const [podiumBurst, setPodiumBurst] = useState(0);
 
-  const questions = quiz?.questions ?? [];
+  const allQuestions = quiz?.questions ?? [];
+  const questions = phase === 'setup' ? allQuestions : roundQuestions;
   const question = questions[index];
+  usePrefetchImage(questions[phase === 'setup' ? 0 : index + 1]?.imageUrl);
   const activeTeam = teamForTurn(index);
   const isMulti = question?.type === 'multi_select';
   const response = isMulti ? selected : answer;
@@ -55,7 +65,16 @@ export default function ClassroomPage() {
     setSelected([]);
     setChecked(false);
     setSetupError('');
+    setRoundCount(0);
+    setShuffle(false);
+    setRoundQuestions([]);
   }, [id]);
+
+  useEffect(() => {
+    if (allQuestions.length > 0) {
+      setRoundCount((prev) => (prev > 0 && prev <= allQuestions.length ? prev : allQuestions.length));
+    }
+  }, [allQuestions.length]);
 
   useEffect(() => {
     if (checked && correct) navigator.vibrate?.(35);
@@ -84,11 +103,12 @@ export default function ClassroomPage() {
   };
 
   const startGame = () => {
-    if (!questions.length) { setSetupError('This quiz has no questions to play yet.'); return; }
+    if (!allQuestions.length) { setSetupError('This quiz has no questions to play yet.'); return; }
     const names: [string, string] = [teamNames[0].trim(), teamNames[1].trim()];
     if (!names[0] || !names[1]) { setSetupError('Enter a name for each team before starting.'); return; }
     if (names[0].toLocaleLowerCase() === names[1].toLocaleLowerCase()) { setSetupError('Give each team a different name.'); return; }
     setTeamNames(names);
+    setRoundQuestions(prepareRoundQuestions(allQuestions, roundCount || allQuestions.length, shuffle));
     setScores([0, 0]);
     setIndex(0);
     setAnswer(null);
@@ -103,12 +123,14 @@ export default function ClassroomPage() {
     recordPlay();
     setScores((current) => awardClassroomPoint(current, activeTeam, isRight));
     setChecked(true);
+    if (isRight) setBurstKey((n) => n + 1);
   };
 
   const nextTurn = () => {
     if (!checked) return;
     if (index + 1 >= questions.length) {
       setPhase('finished');
+      setPodiumBurst((n) => n + 1);
       audio.play('podium');
       return;
     }
@@ -123,6 +145,9 @@ export default function ClassroomPage() {
   };
 
   const resetForReplay = (returnToSetup: boolean) => {
+    if (!returnToSetup) {
+      setRoundQuestions(prepareRoundQuestions(allQuestions, roundCount || allQuestions.length, shuffle));
+    }
     setScores([0, 0]);
     setIndex(0);
     setAnswer(null);
@@ -132,7 +157,7 @@ export default function ClassroomPage() {
     setPhase(returnToSetup ? 'setup' : 'playing');
   };
 
-  const artwork = getQuizArtwork(quiz.id, quiz.category, quiz.title);
+  const artwork = quiz.coverThumbUrl || quiz.coverImageUrl || getQuizArtwork(quiz.id, quiz.category, quiz.title);
   const winner = classroomResult(scores);
 
   return <div className="classroom-page">
@@ -155,6 +180,12 @@ export default function ClassroomPage() {
         <form onSubmit={(event) => { event.preventDefault(); startGame(); }}>
           <label>First team<input aria-label="First team name" autoComplete="off" maxLength={24} value={teamNames[0]} onChange={(event) => updateTeamName(0, event.target.value)} placeholder="Team 1" required/></label>
           <label>Second team<input aria-label="Second team name" autoComplete="off" maxLength={24} value={teamNames[1]} onChange={(event) => updateTeamName(1, event.target.value)} placeholder="Team 2" required/></label>
+          <RoundSettings
+            total={allQuestions.length}
+            count={roundCount || allQuestions.length}
+            shuffle={shuffle}
+            onChange={({ count, shuffle: nextShuffle }) => { setRoundCount(count); setShuffle(nextShuffle); }}
+          />
           <div className="classroom-rules"><Icon name="info" size={17}/><p><strong>How scoring works</strong> The first team starts. Turns alternate after every question, whether the answer is right or wrong. A correct answer earns one point; the team with the most points after the last question wins.</p></div>
           {setupError && <p className="form-error" role="alert">{setupError}</p>}
           <Button type="submit" disabled={!questions.length}>Start classroom game <Icon name="arrow"/></Button>
@@ -175,17 +206,18 @@ export default function ClassroomPage() {
           </div>;
         })}
       </section>
-      <section className="classroom-question-card">
+      <section className={`classroom-question-card ${checked ? (correct ? 'card-correct' : 'card-wrong') : ''}`}>
+        <CelebrationBurst trigger={burstKey} label="+1 point!" sublabel={teamNames[activeTeam]} />
         <div className="classroom-turn-heading"><div><span className="eyebrow">{teamNames[activeTeam].toUpperCase()}’S TURN</span><h1>Question {index + 1}<span> / {questions.length}</span></h1></div><span className="classroom-no-timer"><Icon name="clock" size={16}/> Take your time</span></div>
         <p className="question-prompt">{question.prompt}</p>
-        {question.imageUrl && <img className="solo-image" src={question.imageUrl} alt="Question illustration"/>}
+        {question.imageUrl && <ProgressiveImage className="solo-image" src={question.imageUrl} thumbSrc={question.imageThumbUrl} alt="Question illustration" priority/>}
         {(question.type === 'multiple_choice' || question.type === 'image' || question.type === 'true_false' || question.type === 'multi_select') && <div className="answer-grid classroom-answer-grid">
           {(question.options ?? []).map((option, optionIndex) => {
             const isSelected = isMulti ? selected.includes(option.id) : answer === option.id;
             const optionIsCorrect = isMulti
               ? Array.isArray(question.answer) && question.answer.includes(option.id)
               : String(question.answer) === option.id;
-            return <button key={option.id} type="button" className={`answer-button option-color-${optionIndex} ${isSelected ? 'answer-selected' : ''} ${checked && optionIsCorrect ? 'answer-correct' : ''} ${checked && isSelected && !optionIsCorrect ? 'answer-wrong' : ''}`} aria-pressed={isSelected} disabled={checked} onClick={() => isMulti ? toggleMultiAnswer(option.id) : setAnswer(option.id)}><span className={`option-shape shape-${option.shape ?? shapeFor(optionIndex)}`}>{String.fromCharCode(65 + optionIndex)}</span><span>{option.text}</span>{checked && optionIsCorrect && <Icon name="check"/>}</button>;
+            return <button key={option.id} type="button" className={`answer-button option-color-${optionIndex} ${isSelected ? 'answer-selected' : ''} ${checked && optionIsCorrect ? 'answer-correct' : ''} ${checked && isSelected && !optionIsCorrect ? 'answer-wrong' : ''} ${checked && !optionIsCorrect && !isSelected ? 'answer-dim' : ''}`} aria-pressed={isSelected} disabled={checked} onClick={() => isMulti ? toggleMultiAnswer(option.id) : setAnswer(option.id)}><OptionBadge index={optionIndex} shape={option.shape}/><span>{option.text}</span>{checked && optionIsCorrect && <Icon name="check"/>}</button>;
           })}
         </div>}
         {question.type === 'type_answer' && <label className="solo-input-label classroom-answer-input">Enter the team’s spoken answer<input autoFocus type="text" maxLength={120} value={typeof answer === 'string' ? answer : ''} onChange={(event) => setAnswer(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submitAnswer(); }} disabled={checked} placeholder="Type the answer…"/></label>}
@@ -201,6 +233,7 @@ export default function ClassroomPage() {
     </main>}
 
     {phase === 'finished' && <main className="classroom-finish" role="status" aria-live="polite">
+      <CelebrationBurst trigger={podiumBurst} variant="podium" label={winner === 'tie' ? 'Tie game!' : `${teamNames[winner]} wins!`} />
       <div className="podium-burst">✳</div>
       <span className="eyebrow">CLASSROOM GAME COMPLETE</span>
       <h1>{winner === 'tie' ? 'A perfect tie!' : `${teamNames[winner]} wins!`}</h1>
@@ -210,10 +243,6 @@ export default function ClassroomPage() {
       <Link className="back-link" to={`/quiz/${encodeURIComponent(quiz.id)}`}><Icon name="back" size={17}/> Back to quiz details</Link>
     </main>}
   </div>;
-}
-
-function shapeFor(index: number) {
-  return ['circle', 'diamond', 'triangle', 'square'][index] ?? 'circle';
 }
 
 function classroomCorrectAnswer(question: QuizQuestion): string {

@@ -32,11 +32,11 @@ class SeedLibraryTest(unittest.TestCase):
                 self.assertEqual(len(set(folded)), 3, f"duplicate distractor in {title} question {index + 1}")
                 self.assertNotIn(correct.casefold(), folded, f"correct answer reused as a distractor in {title} question {index + 1}")
 
-    def test_all_780_prompts_are_unique_case_insensitively(self) -> None:
+    def test_all_900_prompts_are_unique_case_insensitively(self) -> None:
         quizzes = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
         prompts = [question["prompt"].strip().casefold() for quiz in quizzes for question in quiz["questions"]]
-        self.assertEqual(len(prompts), 780)
-        self.assertEqual(len(set(prompts)), 780)
+        self.assertEqual(len(prompts), 900)
+        self.assertEqual(len(set(prompts)), 900)
 
     def test_correct_answer_positions_are_balanced_without_long_runs(self) -> None:
         quizzes = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
@@ -49,7 +49,7 @@ class SeedLibraryTest(unittest.TestCase):
 
     def test_checked_in_json_matches_all_source_questions_and_choice_sets(self) -> None:
         generated = json.loads(CORPUS_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(len(generated), 52)
+        self.assertEqual(len(generated), 60)
         expected: list[dict] = []
         for round_index, round_data in enumerate(ROUNDS):
             expected.append(
@@ -67,7 +67,7 @@ class SeedLibraryTest(unittest.TestCase):
             )
         VALIDATE_OUTPUT(expected)
         self.assertEqual(generated, expected, "Run python3 scripts/build_seed_library.py after editing seed content or distractors.")
-        self.assertEqual(sum(len(quiz["questions"]) for quiz in generated), 780)
+        self.assertEqual(sum(len(quiz["questions"]) for quiz in generated), 900)
 
 
 if __name__ == "__main__":

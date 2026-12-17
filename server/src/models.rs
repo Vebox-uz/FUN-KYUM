@@ -18,6 +18,10 @@ pub struct QuizDraft {
     #[serde(default = "default_background")]
     #[validate(length(min = 2, max = 24))]
     pub background: String,
+    #[serde(default)]
+    pub cover_image_url: Option<String>,
+    #[serde(default)]
+    pub cover_thumb_url: Option<String>,
     #[validate(length(min = 1, max = 50))]
     pub questions: Vec<QuestionDraft>,
 }
@@ -58,7 +62,10 @@ pub struct QuestionDraft {
     pub points: Points,
     #[serde(default)]
     pub explanation: String,
+    #[serde(default)]
     pub image_url: Option<String>,
+    #[serde(default)]
+    pub image_thumb_url: Option<String>,
 }
 fn default_timer() -> i16 { 20 }
 impl Default for Points { fn default() -> Self { Self::Standard } }
@@ -76,6 +83,8 @@ pub struct QuizOwner {
     pub id: String,
     pub name: String,
     pub verified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub demo: bool,
 }
@@ -93,7 +102,10 @@ pub struct QuizQuestion {
     pub timer_seconds: i16,
     pub points: String,
     pub explanation: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_thumb_url: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -112,10 +124,51 @@ pub struct Quiz {
     pub owner: QuizOwner,
     pub updated_at: DateTime<Utc>,
     pub background: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover_image_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cover_thumb_url: Option<String>,
 }
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct User { pub id: Uuid, pub display_name: String, pub email: String }
+pub struct User {
+    pub id: Uuid,
+    pub display_name: String,
+    pub email: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avatar_url: Option<String>,
+}
 #[derive(Debug, sqlx::FromRow)]
-pub struct UserRow { pub id: Uuid, pub display_name: String, pub email: String, pub password_hash: String, pub verified: bool, pub failed_login_attempts: i32, pub locked_until: Option<DateTime<Utc>>, pub token_version: i32 }
-impl From<UserRow> for User { fn from(row: UserRow) -> Self { Self { id: row.id, display_name: row.display_name, email: row.email } } }
+pub struct UserRow {
+    pub id: Uuid,
+    pub display_name: String,
+    pub email: String,
+    pub avatar_url: Option<String>,
+    pub password_hash: String,
+    pub verified: bool,
+    pub failed_login_attempts: i32,
+    pub locked_until: Option<DateTime<Utc>>,
+    pub token_version: i32,
+}
+impl From<UserRow> for User {
+    fn from(row: UserRow) -> Self {
+        Self { id: row.id, display_name: row.display_name, email: row.email, avatar_url: row.avatar_url }
+    }
+}
+
+pub fn clean_opt_url(value: &Option<String>) -> Option<String> {
+    value.as_deref().map(str::trim).filter(|raw| !raw.is_empty()).map(str::to_owned)
+}
+
+pub fn is_safe_image_url(raw: &str) -> bool {
+    if raw.len() > 512 || raw.chars().any(|c| c.is_control() || c.is_whitespace() || matches!(c, '"' | '\'' | '<' | '>')) {
+        return false;
+    }
+    let Ok(parsed) = url::Url::parse(raw) else { return false; };
+    parsed.scheme() == "https"
+        && matches!(parsed.host_str(), Some("i.ibb.co" | "ibb.co"))
+        && parsed.username().is_empty()
+        && parsed.password().is_none()
+        && parsed.port().is_none()
+        && parsed.path().len() > 1
+}
