@@ -157,7 +157,8 @@ export default function ClassroomPage() {
     setPhase(returnToSetup ? 'setup' : 'playing');
   };
 
-  const artwork = quiz.coverThumbUrl || quiz.coverImageUrl || getQuizArtwork(quiz.id, quiz.category, quiz.title);
+  const customCover = quiz.coverImageUrl || quiz.coverThumbUrl;
+  const artwork = customCover ? undefined : getQuizArtwork(quiz.id, quiz.category, quiz.title);
   const winner = classroomResult(scores);
 
   return <div className="classroom-page">
@@ -172,7 +173,7 @@ export default function ClassroomPage() {
         <span className="eyebrow">CLASSROOM MODE · NO PLAYER DEVICES</span>
         <h1>Two teams.<br/><em>One teacher screen.</em></h1>
         <p>Read each question aloud, listen to the team's answer, and enter it here. Teams take turns on this computer—there are no PINs, join links, or student logins.</p>
-        <div className="classroom-quiz-preview"><div className="classroom-quiz-art" style={{ backgroundImage: `url("${artwork}")` }} aria-hidden="true"/><div><span className="eyebrow">YOUR QUIZ</span><strong>{quiz.title}</strong><span>{questions.length} questions · {quiz.category}</span></div></div>
+        <div className="classroom-quiz-preview"><div className="classroom-quiz-art" style={artwork ? { backgroundImage: `url("${artwork}")` } : undefined} aria-hidden="true">{customCover && <ProgressiveImage src={customCover} thumbSrc={quiz.coverThumbUrl && quiz.coverThumbUrl !== customCover ? quiz.coverThumbUrl : undefined} alt="" fit="cover" className="quiz-art-cover"/>}</div><div><span className="eyebrow">YOUR QUIZ</span><strong>{quiz.title}</strong><span>{questions.length} questions · {quiz.category}</span></div></div>
       </section>
       <section className="classroom-setup-card">
         <span className="eyebrow">SET UP THE TEAMS</span>
