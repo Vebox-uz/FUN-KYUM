@@ -18,12 +18,78 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 ]);
 
 const DOT_SEGMENT_RE = /(?:^|\/)\.{1,2}(?:\/|$)/;
+const STATIC_ASSET_PREFIXES = ['/assets/', '/audio/', '/icons/', '/images/'];
+const STATIC_ASSET_EXT_RE = /\.(?:css|js|mjs|cjs|map|json|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|mp3|ogg|wav|mp4|webm|pdf|txt|xml|webmanifest|wasm)$/i;
+const HTML_EXTENSION_RE = /\.html?$/i;
 
 function isProxiedPath(pathname) {
   if (PROXIED_EXACT_PATHS.has(pathname)) {
     return true;
   }
   return PROXIED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isStaticAssetPath(pathname) {
+  return STATIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix)) || STATIC_ASSET_EXT_RE.test(pathname);
+}
+
+function assetNotFoundResponse() {
+  return new Response('Not Found', {
+    status: 404,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    },
+  });
+}
+
+async function handleAssetRequest(request, requestUrl, env) {
+  if (!env?.ASSETS) {
+    return assetNotFoundResponse();
+  }
+
+  const pathname = requestUrl.pathname;
+  const assetResponse = await env.ASSETS.fetch(request);
+  const contentType = (assetResponse.headers.get('content-type') || '').toLowerCase();
+
+  if (isStaticAssetPath(pathname)) {
+    // Never serve an HTML SPA shell (or let it be cached as immutable) for a missing
+    // CSS/JS/media asset — strict MIME checking rejects text/html stylesheets/scripts.
+    if (assetResponse.status === 404 || contentType.startsWith('text/html')) {
+      return assetNotFoundResponse();
+    }
+    return assetResponse;
+  }
+
+  if (assetResponse.status !== 404 || HTML_EXTENSION_RE.test(pathname)) {
+    return assetResponse;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return assetNotFoundResponse();
+  }
+
+  const accept = (request.headers.get('accept') || '').toLowerCase();
+  if (accept && !accept.includes('text/html') && !accept.includes('*/*')) {
+    return assetNotFoundResponse();
+  }
+
+  const indexRequest = new Request(new URL('/index.html', requestUrl.origin).toString(), {
+    method: request.method,
+    headers: request.headers,
+  });
+  const indexResponse = await env.ASSETS.fetch(indexRequest);
+  const headers = new Headers(indexResponse.headers);
+  headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  if (!headers.has('content-type')) {
+    headers.set('content-type', 'text/html; charset=utf-8');
+  }
+  return new Response(request.method === 'HEAD' ? null : indexResponse.body, {
+    status: indexResponse.status,
+    statusText: indexResponse.statusText,
+    headers,
+  });
 }
 
 function hasPathTraversal(pathname) {
@@ -63,7 +129,7 @@ function jsonError(status, code, message) {
 async function handleFetch(request, env) {
   const requestUrl = new URL(request.url);
   if (!isProxiedPath(requestUrl.pathname)) {
-    return env?.ASSETS ? env.ASSETS.fetch(request) : new Response(null, { status: 404 });
+    return handleAssetRequest(request, requestUrl, env);
   }
 
   let traversal;

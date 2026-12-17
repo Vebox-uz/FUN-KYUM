@@ -39,8 +39,9 @@ export default defineConfig(({ mode }) => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2}', 'audio/v1/{click,tick,correct,wrong,streak,podium}.mp3'],
           additionalManifestEntries: [{ url: '/offline.html', revision: '1' }],
+          cleanupOutdatedCaches: true,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
+          navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//, /^\/assets\//, /^\/audio\//, /^\/images\//, /^\/icons\//, /\/[^/?]+\.[^/]+$/],
           runtimeCaching: [
             {
               urlPattern: ({ url, request }) => request.method === 'GET' && !request.headers.has('Authorization') && (url.pathname === '/api/v1/quizzes' || url.pathname === '/api/v1/categories'),

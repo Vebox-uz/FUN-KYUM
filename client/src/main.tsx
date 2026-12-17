@@ -11,6 +11,58 @@ import './styles.css';
 
 initPreferences();
 
+const ASSET_RELOAD_KEY = 'quizblast:asset-reload-at';
+function reloadOnceOnStaleAsset(clearPrecache = false) {
+  try {
+    const now = Date.now();
+    const prev = Number(sessionStorage.getItem(ASSET_RELOAD_KEY) || '0');
+    if (Number.isFinite(prev) && now - prev < 30_000) return;
+    sessionStorage.setItem(ASSET_RELOAD_KEY, String(now));
+  } catch {
+    return;
+  }
+  const tasks: Promise<unknown>[] = [];
+  if (clearPrecache && 'caches' in window) {
+    tasks.push(
+      caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('workbox-precache')).map((k) => caches.delete(k)))),
+    );
+  }
+  if ('serviceWorker' in navigator) {
+    tasks.push(
+      navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((reg) => {
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        return reg.update();
+      }))),
+    );
+  }
+  if (tasks.length === 0) {
+    window.location.reload();
+    return;
+  }
+  const timeout = new Promise((resolve) => window.setTimeout(resolve, 1500));
+  void Promise.race([Promise.allSettled(tasks), timeout]).finally(() => window.location.reload());
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    reloadOnceOnStaleAsset(true);
+  });
+  window.addEventListener('error', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLLinkElement && target.rel === 'stylesheet' && target.href.includes('/assets/')) {
+      reloadOnceOnStaleAsset(true);
+    }
+  }, true);
+  window.addEventListener('load', () => {
+    if (navigator.onLine === false) return;
+    const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/assets/"]');
+    if (links.length > 0 && Array.from(links).some((link) => !link.sheet)) {
+      reloadOnceOnStaleAsset(true);
+    }
+  });
+}
+
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'));
 const QuizPage = lazy(() => import('./pages/QuizPage'));

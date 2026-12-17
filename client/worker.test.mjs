@@ -136,4 +136,52 @@ describe('Cloudflare Worker API proxy', () => {
     const badGateway = await worker.fetch(new Request('https://quiz.vebox.uz/api/v1/health'), {});
     expect(badGateway.status).toBe(502);
   });
+
+  it('returns uncached 404 for missing or HTML-masked static assets and SPA index.html only for page routes', async () => {
+    const assetsFetch = vi.fn(async (req) => {
+      const url = new URL(req.url);
+      if (url.pathname === '/assets/index-ok.css') {
+        return new Response('body{}', { status: 200, headers: { 'content-type': 'text/css; charset=utf-8' } });
+      }
+      if (url.pathname === '/assets/index-poisoned.css') {
+        return new Response('<!doctype html>', { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
+      }
+      if (url.pathname === '/index.html') {
+        return new Response('<!doctype html><div id="root"></div>', {
+          status: 200,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff' },
+        });
+      }
+      return new Response('Not Found', { status: 404 });
+    });
+
+    const okCss = await worker.fetch(new Request('https://quiz.vebox.uz/assets/index-ok.css'), { ASSETS: { fetch: assetsFetch } });
+    expect(okCss.status).toBe(200);
+    expect(okCss.headers.get('content-type')).toContain('text/css');
+
+    for (const badPath of ['/assets/missing.css', '/assets/missing.js', '/assets/index-poisoned.css', '/images/nope.png']) {
+      const res = await worker.fetch(
+        new Request(`https://quiz.vebox.uz${badPath}`, { headers: { accept: 'text/css,*/*;q=0.1' } }),
+        { ASSETS: { fetch: assetsFetch } },
+      );
+      expect(res.status, badPath).toBe(404);
+      expect(res.headers.get('cache-control'), badPath).toBe('no-store');
+      expect(res.headers.get('content-type'), badPath).not.toContain('text/html');
+    }
+
+    const spa = await worker.fetch(
+      new Request('https://quiz.vebox.uz/create', { headers: { accept: 'text/html,application/xhtml+xml' } }),
+      { ASSETS: { fetch: assetsFetch } },
+    );
+    expect(spa.status).toBe(200);
+    expect(spa.headers.get('content-type')).toContain('text/html');
+    expect(spa.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate');
+    expect(await spa.text()).toContain('id="root"');
+
+    const jsonMiss = await worker.fetch(
+      new Request('https://quiz.vebox.uz/unknown-endpoint', { headers: { accept: 'application/json' } }),
+      { ASSETS: { fetch: assetsFetch } },
+    );
+    expect(jsonMiss.status).toBe(404);
+  });
 });
