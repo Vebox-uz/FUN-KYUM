@@ -3358,6 +3358,7 @@ html, body, * {
   display: block;
   font-size: 0.9375rem;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .host-setup-quiz span {
   font-size: 0.8125rem;
