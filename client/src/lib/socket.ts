@@ -2,7 +2,7 @@ import { io, type Socket } from 'socket.io-client';
 import { useGame } from '../state/game';
 import type { PlayerSummary, QuizQuestion } from '../types';
 
-const API_ORIGIN = (import.meta.env.VITE_API_URL ?? window.location.origin).replace(/\/$/, '');
+const API_ORIGIN = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '');
 const SESSION_KEY = 'quizblast:live-session:v1';
 
 export type LiveSession = { role: 'host' | 'player'; pin: string; roomId: string; token: string; hostToken?: string; nickname?: string };
