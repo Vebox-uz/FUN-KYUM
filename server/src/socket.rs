@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use socketioxide::{extract::{AckSender, Data, SocketRef}, SocketIo};
 use crate::{error::AppError, game::{HostCommand, RoomManager, SessionRole}, AppState};
 
-#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostCreate { quiz_id: String }
+#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostCreate { quiz_id: String, #[serde(default)] question_count: Option<usize>, #[serde(default)] shuffle: Option<bool> }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostAuth { host_token: String }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct PlayerJoin { pin: String, nickname: String }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct PlayerAnswer { answer: Value }
@@ -23,9 +23,9 @@ pub fn register(io: SocketIo, state: AppState) {
                 let sid = socket.id.to_string();
                 let result = async {
                     let ip_hash = client_ip_hash(&socket, &state);
-                    state.limits.check(&format!("host-create:{ip_hash}"), 8, std::time::Duration::from_secs(3600)).await?;
+                    state.limits.check(&format!("host-create:{ip_hash}"), 30, std::time::Duration::from_secs(3600)).await?;
                     let host_key = crate::client_ip::hash_session_id(&sid, &state.config.jwt_secret);
-                    let room = state.rooms.create_room(&sid, &payload.quiz_id, &host_key).await?;
+                    let room = state.rooms.create_room(&sid, &payload.quiz_id, &host_key, payload.question_count, payload.shuffle).await?;
                     socket.join(room.room_id.clone()).map_err(|_| AppError::Unavailable)?;
                     Ok::<_, AppError>(room)
                 }.await;
@@ -177,6 +177,7 @@ fn send_ack<T: Serialize>(ack: AckSender, result: Result<T, AppError>) {
                 AppError::NotFound => ("room_not_found", "That room is no longer active.".into()),
                 AppError::RateLimited => ("rate_limited", "Too many attempts. Please wait a moment.".into()),
                 AppError::Unavailable => ("unavailable", "The game server is temporarily unavailable.".into()),
+                AppError::ServiceUnavailable(message) => ("unavailable", message),
                 AppError::Internal(_) | AppError::Database(_) => ("internal_error", "The request could not be completed.".into()),
             };
             AckResponse { ok: false, data: None, error: Some(SocketError { code, message }) }

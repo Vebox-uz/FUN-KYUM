@@ -5,8 +5,11 @@ import { useEffect, Suspense, lazy } from 'react';
 import { AppShell, MinimalLayout } from './components/AppShell';
 import { RequireAuth } from './components/ProtectedRoute';
 import { useAuth } from './state/auth';
+import { initPreferences } from './state/preferences';
 import { ErrorPage, PageLoading } from './pages/StatusPages';
 import './styles.css';
+
+initPreferences();
 
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const DiscoverPage = lazy(() => import('./pages/DiscoverPage'));
@@ -15,6 +18,7 @@ const EditorPage = lazy(() => import('./pages/EditorPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
 const JoinPage = lazy(() => import('./pages/JoinPage'));
 const PlayerPage = lazy(() => import('./pages/PlayerPage'));
 const HostPage = lazy(() => import('./pages/HostPage'));
@@ -38,7 +42,8 @@ const router = createBrowserRouter([
     { path: 'create', element: routed(<RequireAuth><EditorPage/></RequireAuth>) },
     { path: 'edit/:id', element: routed(<RequireAuth><EditorPage/></RequireAuth>) },
     { path: 'me', element: routed(<RequireAuth><DashboardPage/></RequireAuth>) },
-    { path: 'settings', element: routed(<RequireAuth><SettingsPage/></RequireAuth>) },
+    { path: 'settings', element: routed(<SettingsPage/>) },
+    { path: 'account', element: routed(<RequireAuth><AccountPage/></RequireAuth>) },
     { path: 'terms', element: routed(<LegalPage kind="terms"/>) },
     { path: 'privacy', element: routed(<LegalPage kind="privacy"/>) },
     { path: 'cookies', element: routed(<LegalPage kind="cookies"/>) },

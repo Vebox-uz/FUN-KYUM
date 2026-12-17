@@ -23,13 +23,19 @@ export function clearLiveSession() {
   try { sessionStorage.removeItem(SESSION_KEY); } catch { /* no-op */ }
 }
 
+export class SocketAckError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+  }
+}
+
 export function emitAck<T>(socket: Socket, event: string, payload: unknown): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(() => reject(new Error('The server took too long to respond. Please try again.')), 9000);
-    socket.timeout(8000).emit(event, payload, (err: Error | null, response: Ack<T>) => {
+    const timeout = window.setTimeout(() => reject(new SocketAckError('timeout', 'The server took too long to respond. Please try again.')), 12000);
+    socket.timeout(10000).emit(event, payload, (err: Error | null, response: Ack<T>) => {
       window.clearTimeout(timeout);
-      if (err) return reject(new Error('The server is waking up or the connection was interrupted.'));
-      if (!response?.ok) return reject(new Error(response?.error?.message ?? 'The request could not be completed.'));
+      if (err) return reject(new SocketAckError('interrupted', 'The server is waking up or the connection was interrupted.'));
+      if (!response?.ok) return reject(new SocketAckError(response?.error?.code ?? 'request_failed', response?.error?.message ?? 'The request could not be completed.'));
       resolve(response.data as T);
     });
   });
@@ -37,16 +43,24 @@ export function emitAck<T>(socket: Socket, event: string, payload: unknown): Pro
 
 function connectSocket(): Socket {
   return io(API_ORIGIN, {
-    path: '/socket.io', autoConnect: false, transports: ['websocket', 'polling'], withCredentials: true,
+    path: '/socket.io', autoConnect: false, transports: ['polling', 'websocket'], upgrade: true, withCredentials: true,
     reconnection: true, reconnectionAttempts: Infinity, reconnectionDelay: 700, reconnectionDelayMax: 15000,
-    randomizationFactor: 0.55, timeout: 12000
+    randomizationFactor: 0.55, timeout: 15000
   });
 }
 
-export function attachGameEvents(socket: Socket): () => void {
-  const onLobby = (data: { pin?: string; roomId?: string; title?: string; players?: PlayerSummary[]; liveCount?: number }) => {
+export function attachGameEvents(socket: Socket, options: { resume?: boolean } = {}): () => void {
+  const onLobby = (data: { pin?: string; roomId?: string; title?: string; coverImageUrl?: string | null; coverThumbUrl?: string | null; players?: PlayerSummary[]; liveCount?: number }) => {
     const current = useGame.getState();
-    useGame.getState().set({ phase: 'lobby', pin: data.pin ?? current.pin, roomId: data.roomId ?? current.roomId, title: data.title ?? current.title, players: data.players ?? current.players });
+    useGame.getState().set({
+      phase: 'lobby',
+      pin: data.pin ?? current.pin,
+      roomId: data.roomId ?? current.roomId,
+      title: data.title ?? current.title,
+      coverImageUrl: data.coverImageUrl !== undefined ? data.coverImageUrl : current.coverImageUrl,
+      coverThumbUrl: data.coverThumbUrl !== undefined ? data.coverThumbUrl : current.coverThumbUrl,
+      players: data.players ?? current.players
+    });
   };
   const onCountdown = (data: { endsAt: number; serverNow: number }) => useGame.getState().set({ phase: 'countdown', endsAt: data.endsAt, serverOffset: data.serverNow - Date.now() });
   const onQuestion = (data: { question: QuizQuestion; questionIndex: number; questionCount: number; endsAt: number; serverNow: number; answered?: boolean }) => useGame.getState().set({
@@ -82,37 +96,48 @@ export function attachGameEvents(socket: Socket): () => void {
   socket.on('error:event', onError);
   socket.on('session:replaced', onReplaced);
 
-  const session = readLiveSession();
+  const shouldResume = options.resume !== false;
+  const session = shouldResume ? readLiveSession() : null;
+  let onResumeConnect: (() => void) | null = null;
   if (session) {
-    socket.once('connect', () => {
-      void emitAck<{ playerId?: string; title?: string; pin?: string; score?: number; rank?: number; streak?: number }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role }).then((restored) => {
+    onResumeConnect = () => {
+      void emitAck<{ playerId?: string; title?: string; pin?: string; score?: number; rank?: number; streak?: number; coverImageUrl?: string | null; coverThumbUrl?: string | null }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role }).then((restored) => {
         const current = useGame.getState();
-        useGame.getState().set({ phase: current.phase === 'idle' ? 'lobby' : current.phase, roomId: session.roomId, pin: restored.pin ?? session.pin, playerId: restored.playerId ?? current.playerId, nickname: session.nickname ?? current.nickname, title: restored.title ?? current.title, score: restored.score ?? current.score, rank: restored.rank ?? current.rank, streak: restored.streak ?? current.streak, error: null });
-      }).catch((error: Error) => useGame.getState().set({ error: error.message }));
-    });
+        useGame.getState().set({ phase: current.phase === 'idle' ? 'lobby' : current.phase, roomId: session.roomId, pin: restored.pin ?? session.pin, playerId: restored.playerId ?? current.playerId, nickname: session.nickname ?? current.nickname, title: restored.title ?? current.title, coverImageUrl: restored.coverImageUrl !== undefined ? restored.coverImageUrl : current.coverImageUrl, coverThumbUrl: restored.coverThumbUrl !== undefined ? restored.coverThumbUrl : current.coverThumbUrl, score: restored.score ?? current.score, rank: restored.rank ?? current.rank, streak: restored.streak ?? current.streak, error: null });
+      }).catch((error: Error) => {
+        const code = error instanceof SocketAckError ? error.code : '';
+        if (code === 'not_found' || code === 'room_not_found' || code === 'unauthorized' || code === 'forbidden') clearLiveSession();
+        useGame.getState().set({ error: error.message });
+      });
+    };
+    socket.once('connect', onResumeConnect);
   }
   return () => {
+    if (onResumeConnect) socket.off('connect', onResumeConnect);
     socket.off('lobby:update', onLobby); socket.off('game:countdown', onCountdown); socket.off('question:show', onQuestion);
     socket.off('question:locked', onLocked); socket.off('question:results', onResults); socket.off('leaderboard:update', onLeaderboard);
     socket.off('game:podium', onPodium); socket.off('room:closed', onClosed); socket.off('error:event', onError); socket.off('session:replaced', onReplaced);
   };
 }
 
-export function createLiveSocket() {
+export function createLiveSocket(options: { resume?: boolean } = {}) {
   const socket = connectSocket();
-  const cleanupEvents = attachGameEvents(socket);
+  const cleanupEvents = attachGameEvents(socket, options);
   socket.connect();
   const connectionHandlers: Array<[string, (...args: unknown[]) => void]> = [];
   return {
     socket,
     disconnect: () => { cleanupEvents(); connectionHandlers.forEach(([event, handler]) => socket.off(event, handler)); socket.disconnect(); },
-    onConnection: (handler: (connected: boolean) => void) => {
-      const onConnect = () => handler(true);
-      const onDisconnect = () => handler(false);
-      const onError = () => handler(false);
+    onConnection: (handler: (connected: boolean, errorMessage?: string | null) => void) => {
+      const onConnect = () => handler(true, null);
+      const onDisconnect = () => handler(false, null);
+      const onError = (err: unknown) => {
+        const detail = err instanceof Error ? err.message : '';
+        handler(false, detail || 'Unable to reach the live game server.');
+      };
       socket.on('connect', onConnect); socket.on('disconnect', onDisconnect); socket.on('connect_error', onError);
       connectionHandlers.push(['connect', onConnect], ['disconnect', onDisconnect], ['connect_error', onError]);
-      handler(socket.connected);
+      handler(socket.connected, null);
     }
   };
 }

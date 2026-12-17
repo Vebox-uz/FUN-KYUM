@@ -36,3 +36,23 @@ export function calculatePracticePoints(question: QuizQuestion, correct: boolean
 export function cleanPin(value: string): string {
   return value.replace(/\D/g, '').slice(0, 6);
 }
+
+export function prepareRoundQuestions<T>(questions: readonly T[], count: number, shuffle: boolean, rng: () => number = Math.random): T[] {
+  const list = [...questions];
+  if (!list.length) return [];
+  if (shuffle && list.length > 1) {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rng() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+  const desired = Math.max(1, Math.min(list.length, Math.floor(count) || list.length));
+  return list.slice(0, desired);
+}
+
+export function buildCountPresets(total: number): number[] {
+  if (total <= 1) return total === 1 ? [1] : [];
+  const base = [5, 10, 15, 20, 30].filter((n) => n < total);
+  if (!base.includes(total)) base.push(total);
+  return base;
+}

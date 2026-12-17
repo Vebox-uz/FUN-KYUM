@@ -1,7 +1,7 @@
 use base64::Engine;
 use chrono::{DateTime, Utc};
 use dashmap::DashMap;
-use rand::{rngs::OsRng, Rng, RngCore};
+use rand::{rngs::OsRng, seq::SliceRandom, Rng, RngCore};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -77,25 +77,35 @@ struct Player {
 }
 
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
-pub struct CreateRoomResult { pub room_id: String, pub pin: String, pub host_token: String, pub rejoin_token: String, pub title: String }
+pub struct CreateRoomResult { pub room_id: String, pub pin: String, pub host_token: String, pub rejoin_token: String, pub title: String, pub question_count: usize, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
-pub struct JoinRoomResult { pub room_id: String, pub player_id: String, pub rejoin_token: String, pub title: String }
+pub struct JoinRoomResult { pub room_id: String, pub player_id: String, pub rejoin_token: String, pub title: String, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
-pub struct ResumeResult { pub player_id: Option<String>, pub pin: String, pub title: String, pub score: i64, pub rank: usize, pub streak: u32 }
+pub struct ResumeResult { pub player_id: Option<String>, pub pin: String, pub title: String, pub score: i64, pub rank: usize, pub streak: u32, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 #[derive(Debug, Serialize, Clone)]#[serde(rename_all="camelCase")]
 pub struct PlayerSummary { pub id: String, pub nickname: String, pub connected: bool, pub score: i64, pub answered: bool, pub rank: usize }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
-pub struct PublicRoom { pub pin: String, pub quiz_title: String, pub player_count: usize, pub locked: bool, pub state: String }
+pub struct PublicRoom { pub pin: String, pub quiz_title: String, pub player_count: usize, pub locked: bool, pub state: String, #[serde(skip_serializing_if="Option::is_none")] pub cover_image_url: Option<String>, #[serde(skip_serializing_if="Option::is_none")] pub cover_thumb_url: Option<String> }
 
 impl RoomManager {
     pub fn new(io: SocketIo, pool: PgPool) -> Self {
         Self { inner: Arc::new(Inner { rooms: DashMap::new(), pins: DashMap::new(), socket_sessions: DashMap::new(), host_sockets: DashMap::new(), host_key_rooms: DashMap::new(), create_lock: Mutex::new(()), io, pool }) }
     }
 
-    pub async fn create_room(&self, sid: &str, quiz_id: &str, host_key_hash: &str) -> AppResult<CreateRoomResult> {
+    pub async fn create_room(&self, sid: &str, quiz_id: &str, host_key_hash: &str, question_count: Option<usize>, shuffle: Option<bool>) -> AppResult<CreateRoomResult> {
         if self.inner.host_sockets.contains_key(sid) || self.inner.host_key_rooms.contains_key(host_key_hash) { return Err(AppError::Conflict("This session already hosts an active room.".into())); }
         let quiz_uuid = Uuid::parse_str(quiz_id).map_err(|_| AppError::Validation("Choose a valid quiz before creating a room.".into()))?;
-        let quiz = quizzes::load_for_game(&self.inner.pool, quiz_uuid).await?;
+        let mut quiz = quizzes::load_for_game(&self.inner.pool, quiz_uuid).await?;
+        let total = quiz.questions.len();
+        let desired = question_count.filter(|&count| count >= 1).map(|count| count.min(total)).unwrap_or(total);
+        let should_shuffle = shuffle.unwrap_or(false) || (shuffle.is_none() && desired < total);
+        if should_shuffle && total > 1 {
+            quiz.questions.shuffle(&mut OsRng);
+        }
+        if desired < total {
+            quiz.questions.truncate(desired);
+        }
+        let selected_count = quiz.questions.len();
         let _guard = self.inner.create_lock.lock().await;
         if self.inner.host_key_rooms.contains_key(host_key_hash) { return Err(AppError::Conflict("This session already hosts an active room.".into())); }
         let id = Uuid::new_v4();
@@ -113,7 +123,7 @@ impl RoomManager {
         self.inner.host_key_rooms.insert(host_key_hash.to_owned(), id);
         self.inner.host_sockets.insert(sid.to_owned(), id);
         self.inner.socket_sessions.insert(sid.to_owned(), (id, "host".into(), SessionRole::Host));
-        Ok(CreateRoomResult { room_id: id.to_string(), pin, host_token, rejoin_token, title: quiz.title })
+        Ok(CreateRoomResult { room_id: id.to_string(), pin, host_token, rejoin_token, title: quiz.title, question_count: selected_count, cover_image_url: quiz.cover_image_url, cover_thumb_url: quiz.cover_thumb_url })
     }
 
     fn unique_pin(&self) -> String {
@@ -140,7 +150,7 @@ impl RoomManager {
         let player = Player { id: id.clone(), nickname: clean, sid: sid.to_owned(), rejoin_hash: token_hash(&rejoin_token), ip_hash: ip_hash.to_owned(), connected: true, score: 0, streak: 0, answered: false, answer: None, answer_at_ms: None };
         let nickname = player.nickname.clone();
         room.players.insert(id.clone(), player);
-        let result = JoinRoomResult { room_id: room.id.to_string(), player_id: id.clone(), rejoin_token, title: room.quiz.title.clone() };
+        let result = JoinRoomResult { room_id: room.id.to_string(), player_id: id.clone(), rejoin_token, title: room.quiz.title.clone(), cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() };
         self.inner.socket_sessions.insert(sid.to_owned(), (room_id, id, SessionRole::Player));
         self.broadcast_lobby(&room);
         self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
@@ -180,7 +190,7 @@ impl RoomManager {
         let player_key = player_id.clone().unwrap_or_else(|| "host".into());
         self.inner.socket_sessions.insert(sid.to_owned(), (id, player_key, role));
         let rank = player_id.as_deref().and_then(|player_id| leaderboard(&room).iter().position(|entry| entry.id == player_id).map(|index| index + 1)).unwrap_or(0);
-        let result = ResumeResult { player_id: player_id.clone(), pin: room.pin.clone(), title: room.quiz.title.clone(), score, rank, streak };
+        let result = ResumeResult { player_id: player_id.clone(), pin: room.pin.clone(), title: room.quiz.title.clone(), score, rank, streak, cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() };
         let phase = room.phase;
         self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
         if matches!(phase, Phase::Question | Phase::Locked | Phase::Results) {
@@ -310,7 +320,7 @@ impl RoomManager {
         let id = self.inner.pins.get(pin).map(|entry| *entry)?;
         let handle = self.inner.rooms.get(&id).map(|entry| entry.value().clone())?;
         let room = handle.lock().await;
-        Some(PublicRoom { pin: room.pin.clone(), quiz_title: room.quiz.title.clone(), player_count: room.players.len(), locked: room.locked, state: room.phase.as_str().into() })
+        Some(PublicRoom { pin: room.pin.clone(), quiz_title: room.quiz.title.clone(), player_count: room.players.len(), locked: room.locked, state: room.phase.as_str().into(), cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() })
     }
 
     pub async fn sweeper(&self) {
@@ -354,7 +364,7 @@ impl RoomManager {
         self.inner.socket_sessions.retain(|_, (room_id, _, _)| *room_id != id);
     }
     fn broadcast_lobby(&self, room: &RoomState) { self.emit_room(room.id,"lobby:update",&self.lobby_payload(room)); }
-    fn lobby_payload(&self, room:&RoomState)->Value { let players=leaderboard(room);json!({"pin":room.pin,"roomId":room.id.to_string(),"title":room.quiz.title,"players":players,"liveCount":room.players.values().filter(|player|player.connected).count(),"answeredCount":room.players.values().filter(|player|player.connected&&player.answered).count(),"locked":room.locked,"state":room.phase.as_str()}) }
+    fn lobby_payload(&self, room:&RoomState)->Value { let players=leaderboard(room);json!({"pin":room.pin,"roomId":room.id.to_string(),"title":room.quiz.title,"coverImageUrl":room.quiz.cover_image_url,"coverThumbUrl":room.quiz.cover_thumb_url,"players":players,"liveCount":room.players.values().filter(|player|player.connected).count(),"answeredCount":room.players.values().filter(|player|player.connected&&player.answered).count(),"locked":room.locked,"state":room.phase.as_str()}) }
     fn emit_room<T:Serialize>(&self,id:Uuid,event:&str,payload:&T){let target=id.to_string();if let Err(error)=self.inner.io.to(target).emit(event,payload){tracing::debug!(%error,event,"room broadcast failed");}}
     fn emit_to<T:Serialize>(&self,sid:&str,event:&str,payload:&T){if let Err(error)=self.inner.io.to(sid.to_owned()).emit(event,payload){tracing::debug!(%error,event,"socket emit failed");}}
 
@@ -399,7 +409,7 @@ impl RoomManager {
 #[derive(Debug)]
 pub enum HostCommand { Start, Next, Skip, Pause, Resume, Lock(bool), Kick { player_id:String, ban:bool }, End }
 
-fn player_question_payload(question:&QuizQuestion,index:usize,total:usize,ends_at:i64,answered:bool)->Value{json!({"question":{"id":question.id,"type":question.kind,"prompt":question.prompt,"options":question.options,"timerSeconds":question.timer_seconds,"points":question.points,"imageUrl":question.image_url},"questionIndex":index,"questionCount":total,"endsAt":ends_at,"serverNow":now_ms(),"answered":answered})}
+fn player_question_payload(question:&QuizQuestion,index:usize,total:usize,ends_at:i64,answered:bool)->Value{json!({"question":{"id":question.id,"type":question.kind,"prompt":question.prompt,"options":question.options,"timerSeconds":question.timer_seconds,"points":question.points,"imageUrl":question.image_url,"imageThumbUrl":question.image_thumb_url},"questionIndex":index,"questionCount":total,"endsAt":ends_at,"serverNow":now_ms(),"answered":answered})}
 fn leaderboard(room:&RoomState)->Vec<PlayerSummary>{let mut players:Vec<&Player>=room.players.values().collect();players.sort_by(|left,right|right.score.cmp(&left.score).then_with(||left.nickname.to_lowercase().cmp(&right.nickname.to_lowercase())));players.into_iter().enumerate().map(|(rank,player)|PlayerSummary{id:player.id.clone(),nickname:player.nickname.clone(),connected:player.connected,score:player.score,answered:player.answered,rank:rank+1}).collect()}
 fn token_hash(token:&str)->Vec<u8>{Sha256::digest(token.as_bytes()).to_vec()}
 fn random_token()->String{let mut bytes=[0_u8;32];OsRng.fill_bytes(&mut bytes);base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)}
@@ -418,8 +428,8 @@ mod tests {
     use super::*;
     use crate::models::{QuestionOption};
     #[test] fn answer_normalization_ignores_case_spaces_and_accents(){assert_eq!(normalize_answer("Café au lait"),"cafeaulait");assert_eq!(normalize_answer("CAFE AU LAIT"),"cafeaulait");}
-    #[test] fn multiple_choice_answer_is_exact(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"multiple_choice".into(),prompt:"Pick".into(),options:vec![],answer:json!("b"),accepted_answers:vec![],tolerance:0.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None};assert!(is_answer_correct(&question,&json!("b")));assert!(!is_answer_correct(&question,&json!("a")));}
-    #[test] fn multi_select_requires_exact_set(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"multi_select".into(),prompt:"Pick".into(),options:vec![QuestionOption{id:"a".into(),text:"A".into(),shape:None}],answer:json!(["a","b"]),accepted_answers:vec![],tolerance:0.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None};assert!(is_answer_correct(&question,&json!(["b","a"])));assert!(!is_answer_correct(&question,&json!(["a"])));}
-    #[test] fn number_guess_respects_tolerance(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"number_guess".into(),prompt:"Guess".into(),options:vec![],answer:json!(42),accepted_answers:vec![],tolerance:2.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None};assert!(is_answer_correct(&question,&json!(43)));assert!(!is_answer_correct(&question,&json!(45)));}
+    #[test] fn multiple_choice_answer_is_exact(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"multiple_choice".into(),prompt:"Pick".into(),options:vec![],answer:json!("b"),accepted_answers:vec![],tolerance:0.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None,image_thumb_url:None};assert!(is_answer_correct(&question,&json!("b")));assert!(!is_answer_correct(&question,&json!("a")));}
+    #[test] fn multi_select_requires_exact_set(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"multi_select".into(),prompt:"Pick".into(),options:vec![QuestionOption{id:"a".into(),text:"A".into(),shape:None}],answer:json!(["a","b"]),accepted_answers:vec![],tolerance:0.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None,image_thumb_url:None};assert!(is_answer_correct(&question,&json!(["b","a"])));assert!(!is_answer_correct(&question,&json!(["a"])));}
+    #[test] fn number_guess_respects_tolerance(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"number_guess".into(),prompt:"Guess".into(),options:vec![],answer:json!(42),accepted_answers:vec![],tolerance:2.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None,image_thumb_url:None};assert!(is_answer_correct(&question,&json!(43)));assert!(!is_answer_correct(&question,&json!(45)));}
     #[test] fn nickname_is_unicode_aware_and_blocks_host(){assert!(normalize_nickname("Zoë").is_ok());assert!(normalize_nickname("Host").is_err());assert!(normalize_nickname("x").is_err());}
 }

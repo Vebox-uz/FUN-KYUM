@@ -22,9 +22,10 @@ describe('core UI', () => {
     expect(screen.getByRole('link', { name: /Small science wins/ })).toHaveAttribute('href', '/quiz/sample');
     expect(screen.getByText('10')).toBeInTheDocument();
   });
-  it('uses the universal local cover when a quiz has no specific artwork', () => {
+  it('uses category-matched demo artwork when a quiz has no custom cover', () => {
     const { container } = render(<MemoryRouter><QuizCard quiz={fixture}/></MemoryRouter>);
-    expect(container.querySelector('.quiz-art')).toHaveStyle({ backgroundImage: 'url("/images/quiz-universal.jpg")' });
+    const style = (container.querySelector('.quiz-art') as HTMLElement | null)?.style.backgroundImage ?? '';
+    expect(style).toMatch(/^url\("\/images\/demo-[a-z]+\.jpg"\)$/);
   });
   it('uses a CSS cover image and starts demo engagement counters at zero', () => {
     const { container } = render(<MemoryRouter><QuizCard quiz={seedQuizzes[0]}/></MemoryRouter>);

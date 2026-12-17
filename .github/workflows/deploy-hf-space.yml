@@ -178,7 +178,7 @@ jobs:
 
           QuizBlast's REST API and Socket.IO multiplayer server, hosted by a Gradio SDK Space. The Rust API runs as a local child process; Gradio forwards `/api/v1` HTTP traffic and `/socket.io` polling/WebSocket traffic to it.
 
-          Configure `DATABASE_URL` and a random `JWT_SECRET` of at least 32 bytes in the Space settings. Set `ALLOWED_ORIGINS` to the exact origin of the QuizBlast browser client (for example, its Cloudflare Pages URL). `IMGBB_API_KEY` is optional.
+          Configure `DATABASE_URL` and a random `JWT_SECRET` of at least 32 bytes in the Space settings. Set `ALLOWED_ORIGINS` to the exact origin of the QuizBlast browser client (for example, its Cloudflare Pages URL). Set `IMGBB_API_KEY` to enable server-optimized avatar, quiz cover, and question image uploads stored on imgbb.com.
           SPACE_README
 
       - name: Deploy to Hugging Face Space

@@ -5,18 +5,20 @@ import { useAuth } from '../state/auth';
 import { api } from '../lib/api';
 import type { ApiList, Quiz } from '../types';
 import { Icon } from '../components/Icon';
+import { Avatar } from '../components/Media';
 import { Button, EmptyState, PageTitle, QuizCard, SkeletonCard } from '../components/UI';
 
 export default function DashboardPage() {
   const user = useAuth((state) => state.user);
   const [tab, setTab] = useState<'created' | 'liked'>('created');
-  const key = tab === 'created' ? '/me/quizzes' : '/me/likes';
+  const key = user ? (tab === 'created' ? '/me/quizzes' : '/me/likes') : null;
   const { data, isLoading } = useSWR<ApiList<Quiz>>(key, tab === 'created' ? api.myQuizzes : api.myLikes, {
-    fallbackData: tab === 'created' ? { items: [], nextCursor: null } : { items: [], nextCursor: null }
+    fallbackData: { items: [], nextCursor: null },
+    shouldRetryOnError: (err: { status?: number }) => err?.status !== 401
   });
   const quizzes = data?.items ?? [];
-  return <section className="dashboard-page"><PageTitle eyebrow="YOUR CORNER" title={`Hi, ${user?.displayName.split(' ')[0] ?? 'there'}.`} description="A quick view of everything you’ve made and saved." action={<Link to="/create"><Button><Icon name="plus"/> Create a quiz</Button></Link>}/>
-    <div className="dashboard-welcome"><div className="dashboard-avatar">{user?.displayName.slice(0, 1).toUpperCase()}</div><div><strong>Your next idea starts here.</strong><span>Draft a round, make a remix, or jump back into the library.</span></div><Link to="/discover">Explore <Icon name="arrow" size={16}/></Link></div>
+  return <section className="dashboard-page"><PageTitle eyebrow="YOUR CORNER" title={`Hi, ${user?.displayName.split(' ')[0] ?? 'there'}.`} description="A quick view of everything you’ve made and saved." action={<div className="editor-title-actions"><Link to="/account"><Button variant="secondary"><Icon name="user" size={16}/> Edit account</Button></Link><Link to="/create"><Button><Icon name="plus"/> Create a quiz</Button></Link></div>}/>
+    <div className="dashboard-welcome"><Avatar name={user?.displayName ?? 'Q'} src={user?.avatarUrl} className="dashboard-avatar"/><div><strong>Your next idea starts here.</strong><span>Draft a round, make a remix, or jump back into the library.</span></div><Link to="/discover">Explore <Icon name="arrow" size={16}/></Link></div>
     <div className="dashboard-tabs" role="tablist"><button role="tab" aria-selected={tab === 'created'} onClick={() => setTab('created')}>Created <span>{tab === 'created' ? quizzes.length : '—'}</span></button><button role="tab" aria-selected={tab === 'liked'} onClick={() => setTab('liked')}>Liked <span>{tab === 'liked' ? quizzes.length : '—'}</span></button><button role="tab" disabled>History <span>Soon</span></button></div>
     {isLoading ? <div className="quiz-grid">{[0, 1, 2].map((x) => <SkeletonCard key={x}/>)}</div> : quizzes.length ? <div className="quiz-grid">{quizzes.map((quiz) => <div className="dashboard-quiz" key={quiz.id}><QuizCard quiz={quiz}/>{tab === 'created' && <Link className="edit-quiz-link" to={`/edit/${quiz.id}`}><Icon name="edit" size={15}/> Edit quiz</Link>}</div>)}</div> : <EmptyState title={tab === 'created' ? 'Your first quiz is a blank canvas.' : 'Your liked rounds will show up here.'} action={tab === 'created' ? <Link to="/create"><Button>Make your first quiz <Icon name="arrow"/></Button></Link> : <Link to="/discover"><Button variant="secondary">Browse quizzes</Button></Link>}>{tab === 'created' ? 'Add a question that makes someone say “I knew that!”' : 'Tap the heart on any quiz you want to save for later.'}</EmptyState>}
     <aside className="dashboard-footnote"><Icon name="info" size={17}/> Your quiz drafts are private until you choose to publish them.</aside>

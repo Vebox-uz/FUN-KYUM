@@ -9,13 +9,29 @@ use sha2::{Digest, Sha256};
 use sqlx::Row;
 use std::net::SocketAddr;
 use uuid::Uuid;
-use crate::{error::{AppError, AppResult}, models::{User, UserRow}, AppState};
+use crate::{error::{AppError, AppResult}, models::{is_safe_image_url, User, UserRow}, AppState};
 
-#[derive(Debug, Clone)]pub struct AuthUser { pub id: Uuid, pub email: String, pub display_name: String }
+#[derive(Debug, Clone)]pub struct AuthUser { pub id: Uuid, pub email: String, pub display_name: String, pub avatar_url: Option<String> }
 #[derive(Debug, Serialize, Deserialize)]struct Claims { sub: String, exp: usize, iat: usize, ver: i32 }
 #[derive(Deserialize)]#[serde(rename_all = "camelCase", deny_unknown_fields)]pub struct RegisterInput { display_name: String, email: String, password: String }
 #[derive(Deserialize)]#[serde(rename_all = "camelCase", deny_unknown_fields)]pub struct LoginInput { email: String, password: String }
-#[derive(Deserialize)]#[serde(rename_all = "camelCase", deny_unknown_fields)]pub struct PatchInput { display_name: String }
+fn deserialize_double_option<'de, D>(deserializer: D) -> Result<Option<Option<String>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Some(Option::<String>::deserialize(deserializer)?))
+}
+#[derive(Deserialize)]#[serde(rename_all = "camelCase", deny_unknown_fields)]pub struct PatchInput {
+    display_name: Option<String>,
+    email: Option<String>,
+    current_password: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_double_option")]
+    avatar_url: Option<Option<String>>,
+}
+#[derive(Deserialize)]#[serde(rename_all = "camelCase", deny_unknown_fields)]pub struct ChangePasswordInput {
+    current_password: String,
+    new_password: String,
+}
 #[derive(Serialize)]#[serde(rename_all = "camelCase")]pub struct SessionResponse { user: User, access_token: String }
 
 #[async_trait]
@@ -26,10 +42,10 @@ impl FromRequestParts<crate::AppState> for AuthUser {
         let key = DecodingKey::from_secret(&state.config.jwt_secret);
         let claims = decode::<Claims>(token, &key, &Validation::default()).map_err(|_| AppError::Unauthorized)?.claims;
         let id = Uuid::parse_str(&claims.sub).map_err(|_| AppError::Unauthorized)?;
-        let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE id=$1 AND deleted_at IS NULL")
+        let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE id=$1 AND deleted_at IS NULL")
             .bind(id).fetch_optional(&state.pool).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
         if user.token_version != claims.ver { return Err(AppError::Unauthorized); }
-        Ok(Self { id: user.id, email: user.email, display_name: user.display_name })
+        Ok(Self { id: user.id, email: user.email, display_name: user.display_name, avatar_url: user.avatar_url })
     }
 }
 
@@ -44,7 +60,7 @@ pub async fn register(State(state): State<AppState>, ConnectInfo(peer): ConnectI
     if !valid_email(&email) || email.len() > 254 { return Err(AppError::Validation("Enter a valid email address.".into())); }
     if input.password.chars().count() < 10 || input.password.chars().count() > 128 || is_common_password(&input.password) { return Err(AppError::Validation("Choose a password with at least 10 characters that is not commonly used.".into())); }
     let password_hash = hash_password(&input.password)?;
-    let user = sqlx::query_as::<_, UserRow>("INSERT INTO users(email,display_name,password_hash) VALUES($1,$2,$3) RETURNING id,display_name,email::text AS email,password_hash,verified,failed_login_attempts,locked_until,token_version")
+    let user = sqlx::query_as::<_, UserRow>("INSERT INTO users(email,display_name,password_hash) VALUES($1,$2,$3) RETURNING id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version")
         .bind(email).bind(display_name).bind(password_hash).fetch_one(&state.pool).await.map_err(|error| if is_unique_violation(&error) { AppError::Conflict("An account with this email already exists.".into()) } else { AppError::Unavailable })?;
     issue_session(&state, user, StatusCode::CREATED).await
 }
@@ -56,7 +72,7 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo
     let key = crate::client_ip::hash_address(address, &state.config.jwt_secret);
     state.limits.check(&format!("login-ip:{key}"), 30, std::time::Duration::from_secs(900)).await?;
     state.limits.check(&format!("login-email:{}", Sha256::digest(email.as_bytes()).iter().map(|byte| format!("{byte:02x}")).collect::<String>()), 8, std::time::Duration::from_secs(900)).await?;
-    let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE email=$1 AND deleted_at IS NULL")
+    let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE email=$1 AND deleted_at IS NULL")
         .bind(&email).fetch_optional(&state.pool).await.map_err(|_| AppError::Unavailable)?;
     let Some(user) = user else { let _ = hash_password(&input.password); return Err(AppError::Unauthorized); };
     if user.locked_until.is_some_and(|until| until > Utc::now()) { return Err(AppError::Unauthorized); }
@@ -88,7 +104,7 @@ pub async fn refresh(State(state): State<AppState>, headers: HeaderMap) -> AppRe
         return Err(AppError::Unauthorized);
     }
     if expires_at <= Utc::now() { return Err(AppError::Unauthorized); }
-    let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE id=$1 AND deleted_at IS NULL FOR UPDATE")
+    let user = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE id=$1 AND deleted_at IS NULL FOR UPDATE")
         .bind(user_id).fetch_optional(&mut *tx).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
     let (refresh, refresh_hash) = new_refresh_token();
     let replacement = Uuid::new_v4();
@@ -108,12 +124,10 @@ pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> AppRes
         let hash = Sha256::digest(token.as_bytes()).to_vec();
         let _ = sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1").bind(hash).execute(&state.pool).await;
     }
-    let mut result = HeaderMap::new();
-    result.insert(header::SET_COOKIE, HeaderValue::from_static("qb_refresh=; Path=/api/v1/auth; Max-Age=0; HttpOnly; Secure; SameSite=None"));
-    Ok((StatusCode::NO_CONTENT, result))
+    Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
 }
 
-pub async fn me(user: AuthUser) -> Json<User> { Json(User { id: user.id, display_name: user.display_name, email: user.email }) }
+pub async fn me(user: AuthUser) -> Json<User> { Json(User { id: user.id, display_name: user.display_name, email: user.email, avatar_url: user.avatar_url }) }
 
 pub async fn user_id_from_header(state: &AppState, headers: &HeaderMap) -> Option<Uuid> {
     let token = headers.get(header::AUTHORIZATION)?.to_str().ok()?.strip_prefix("Bearer ")?;
@@ -123,22 +137,110 @@ pub async fn user_id_from_header(state: &AppState, headers: &HeaderMap) -> Optio
     (version == claims.ver).then_some(id)
 }
 pub async fn patch_me(State(state): State<AppState>, user: AuthUser, Json(input): Json<PatchInput>) -> AppResult<Json<User>> {
-    let name = input.display_name.trim();
-    if name.chars().count() < 2 || name.chars().count() > 40 { return Err(AppError::Validation("Display name must be 2–40 characters.".into())); }
-    let row = sqlx::query("UPDATE users SET display_name=$2 WHERE id=$1 AND deleted_at IS NULL RETURNING id,display_name,email::text AS email")
-        .bind(user.id).bind(name).fetch_one(&state.pool).await?;
-    Ok(Json(User { id: row.try_get("id")?, display_name: row.try_get("display_name")?, email: row.try_get("email")? }))
+    if input.display_name.is_none() && input.email.is_none() && input.avatar_url.is_none() {
+        return Err(AppError::Validation("Provide a display name, email address, or avatar to update.".into()));
+    }
+    let next_name = match input.display_name {
+        Some(raw) => {
+            let trimmed = raw.trim().to_owned();
+            if trimmed.chars().count() < 2 || trimmed.chars().count() > 40 {
+                return Err(AppError::Validation("Display name must be 2–40 characters.".into()));
+            }
+            trimmed
+        }
+        None => user.display_name.clone(),
+    };
+    let next_avatar = match input.avatar_url {
+        None => user.avatar_url.clone(),
+        Some(None) => None,
+        Some(Some(raw)) => {
+            let trimmed = raw.trim();
+            if trimmed.is_empty() {
+                None
+            } else if is_safe_image_url(trimmed) {
+                Some(trimmed.to_owned())
+            } else {
+                return Err(AppError::Validation("Avatar must use an approved imgbb URL.".into()));
+            }
+        }
+    };
+    let current_email_lower = user.email.trim().to_lowercase();
+    let (next_email, email_changed) = match input.email {
+        Some(raw) => {
+            let normalized = raw.trim().to_lowercase();
+            if !valid_email(&normalized) || normalized.len() > 254 {
+                return Err(AppError::Validation("Enter a valid email address.".into()));
+            }
+            let changed = normalized != current_email_lower;
+            (normalized, changed)
+        }
+        None => (user.email.clone(), false),
+    };
+    if email_changed {
+        state.limits.check(&format!("account-email:{}", user.id), 10, std::time::Duration::from_secs(900)).await?;
+        let provided = input.current_password.as_deref().unwrap_or("");
+        if provided.is_empty() {
+            return Err(AppError::Validation("Enter your current password to change your email address.".into()));
+        }
+        let stored_hash = sqlx::query_scalar::<_, String>("SELECT password_hash FROM users WHERE id=$1 AND deleted_at IS NULL")
+            .bind(user.id).fetch_optional(&state.pool).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
+        if !verify_password(&stored_hash, provided) {
+            return Err(AppError::Validation("Current password is incorrect.".into()));
+        }
+    }
+    let row = sqlx::query("UPDATE users SET display_name=$2,email=$3,avatar_url=$4,verified=CASE WHEN $5 THEN FALSE ELSE verified END,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING id,display_name,email::text AS email,avatar_url")
+        .bind(user.id).bind(&next_name).bind(&next_email).bind(&next_avatar).bind(email_changed)
+        .fetch_optional(&state.pool).await
+        .map_err(|error| if is_unique_violation(&error) { AppError::Conflict("An account with this email already exists.".into()) } else { AppError::Unavailable })?
+        .ok_or(AppError::Unauthorized)?;
+    Ok(Json(User { id: row.try_get("id")?, display_name: row.try_get("display_name")?, email: row.try_get("email")?, avatar_url: row.try_get("avatar_url")? }))
 }
-pub async fn delete_me(State(state): State<AppState>, user: AuthUser) -> AppResult<StatusCode> {
+pub async fn change_password(State(state): State<AppState>, user: AuthUser, headers: HeaderMap, Json(input): Json<ChangePasswordInput>) -> AppResult<(StatusCode, HeaderMap, Json<SessionResponse>)> {
+    check_origin_if_present(&state, &headers)?;
+    state.limits.check(&format!("account-password:{}", user.id), 8, std::time::Duration::from_secs(900)).await?;
+    if input.current_password.is_empty() {
+        return Err(AppError::Validation("Enter your current password.".into()));
+    }
+    if input.new_password.chars().count() < 10 || input.new_password.chars().count() > 128 || is_common_password(&input.new_password) {
+        return Err(AppError::Validation("Choose a password with at least 10 characters that is not commonly used.".into()));
+    }
+    if input.new_password == input.current_password {
+        return Err(AppError::Validation("Choose a new password that is different from your current one.".into()));
+    }
+    let stored = sqlx::query_as::<_, UserRow>("SELECT id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version FROM users WHERE id=$1 AND deleted_at IS NULL")
+        .bind(user.id).fetch_optional(&state.pool).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
+    if !verify_password(&stored.password_hash, &input.current_password) {
+        return Err(AppError::Validation("Current password is incorrect.".into()));
+    }
+    let new_hash = hash_password(&input.new_password)?;
+    let mut tx = state.pool.begin().await.map_err(|_| AppError::Unavailable)?;
+    let updated = sqlx::query_as::<_, UserRow>("UPDATE users SET password_hash=$2,token_version=token_version+1,updated_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version")
+        .bind(user.id).bind(&new_hash).fetch_optional(&mut *tx).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
+    sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1 AND revoked_at IS NULL")
+        .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    tx.commit().await.map_err(|_| AppError::Unavailable)?;
+    issue_session(&state, updated, StatusCode::OK).await
+}
+pub async fn logout_all(State(state): State<AppState>, user: AuthUser, headers: HeaderMap) -> AppResult<(StatusCode, HeaderMap)> {
+    check_origin_if_present(&state, &headers)?;
+    let mut tx = state.pool.begin().await.map_err(|_| AppError::Unavailable)?;
+    sqlx::query("UPDATE users SET token_version=token_version+1,updated_at=now() WHERE id=$1 AND deleted_at IS NULL")
+        .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1 AND revoked_at IS NULL")
+        .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    tx.commit().await.map_err(|_| AppError::Unavailable)?;
+    Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
+}
+pub async fn delete_me(State(state): State<AppState>, user: AuthUser) -> AppResult<(StatusCode, HeaderMap)> {
     let mut tx = state.pool.begin().await?;
-    sqlx::query("UPDATE users SET deleted_at=now(),email=concat('deleted+',id::text,'@invalid.local'),display_name='Deleted user',password_hash='!',token_version=token_version+1 WHERE id=$1").bind(user.id).execute(&mut *tx).await?;
+    sqlx::query("UPDATE users SET deleted_at=now(),email=concat('deleted+',id::text,'@invalid.local'),display_name='Deleted user',avatar_url=NULL,password_hash='!',token_version=token_version+1 WHERE id=$1").bind(user.id).execute(&mut *tx).await?;
     sqlx::query("UPDATE quizzes q SET like_count=GREATEST(0,q.like_count-l.count) FROM (SELECT quiz_id,count(*)::bigint AS count FROM quiz_likes WHERE user_id=$1 GROUP BY quiz_id) l WHERE q.id=l.quiz_id").bind(user.id).execute(&mut *tx).await?;
     sqlx::query("DELETE FROM quiz_likes WHERE user_id=$1").bind(user.id).execute(&mut *tx).await?;
     sqlx::query("UPDATE quizzes SET owner_id=NULL,deleted_at=COALESCE(deleted_at,now()) WHERE owner_id=$1 AND NOT is_official").bind(user.id).execute(&mut *tx).await?;
     sqlx::query("DELETE FROM image_assets WHERE user_id=$1").bind(user.id).execute(&mut *tx).await?;
     sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1").bind(user.id).execute(&mut *tx).await?;
     tx.commit().await?;
-    Ok(StatusCode::NO_CONTENT)
+    Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
 }
 
 async fn issue_session(state: &AppState, user: UserRow, status: StatusCode) -> AppResult<(StatusCode, HeaderMap, Json<SessionResponse>)> {
@@ -169,6 +271,44 @@ fn set_refresh_cookie(headers: &mut HeaderMap, token: &str, _production: bool) {
 fn read_cookie(headers: &HeaderMap, name: &str) -> Option<String> { headers.get(header::COOKIE)?.to_str().ok()?.split(';').filter_map(|part| part.trim().split_once('=')).find(|(key, _)| *key == name).map(|(_, value)| value.to_owned()) }
 fn check_origin(state: &AppState, headers: &HeaderMap) -> AppResult<()> { let origin = headers.get(header::ORIGIN).and_then(|value| value.to_str().ok()).ok_or(AppError::Forbidden)?; if !state.origins.allows(origin) { return Err(AppError::Forbidden); } Ok(()) }
 fn check_origin_if_present(state: &AppState, headers: &HeaderMap) -> AppResult<()> { if headers.contains_key(header::ORIGIN) { check_origin(state, headers) } else { Ok(()) } }
-fn valid_email(email: &str) -> bool { let mut pieces = email.split('@'); matches!((pieces.next(), pieces.next(), pieces.next()), (Some(local), Some(domain), None) if !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.')) }
+fn clear_refresh_cookie() -> HeaderMap {
+    let mut headers = HeaderMap::new();
+    headers.insert(header::SET_COOKIE, HeaderValue::from_static("qb_refresh=; Path=/api/v1/auth; Max-Age=0; HttpOnly; Secure; SameSite=None"));
+    headers
+}
+fn valid_email(email: &str) -> bool {
+    if email.chars().any(char::is_whitespace) { return false; }
+    let mut pieces = email.split('@');
+    matches!((pieces.next(), pieces.next(), pieces.next()), (Some(local), Some(domain), None) if !local.is_empty() && domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.'))
+}
 fn is_common_password(password: &str) -> bool { ["password123", "1234567890", "qwerty12345", "letmein123", "iloveyou123", "admin12345", "welcome1234"].iter().any(|candidate| password.eq_ignore_ascii_case(candidate)) }
 fn is_unique_violation(error: &sqlx::Error) -> bool { error.as_database_error().and_then(|db| db.code()).as_deref() == Some("23505") }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn patch_input_accepts_partial_updates_and_rejects_unknown_fields() {
+        let name_only: PatchInput = serde_json::from_str(r#"{"displayName":"Ada"}"#).expect("name only");
+        assert_eq!(name_only.display_name.as_deref(), Some("Ada"));
+        assert!(name_only.email.is_none());
+        assert!(name_only.avatar_url.is_none());
+        let clear_avatar: PatchInput = serde_json::from_str(r#"{"avatarUrl":null}"#).expect("clear avatar");
+        assert_eq!(clear_avatar.avatar_url, Some(None));
+        let set_avatar: PatchInput = serde_json::from_str(r#"{"avatarUrl":"https://i.ibb.co/abc/avatar.jpg"}"#).expect("set avatar");
+        assert_eq!(set_avatar.avatar_url, Some(Some("https://i.ibb.co/abc/avatar.jpg".to_owned())));
+        let email_update: PatchInput = serde_json::from_str(r#"{"email":"ada@example.com","currentPassword":"correct horse battery"}"#).expect("email update");
+        assert_eq!(email_update.email.as_deref(), Some("ada@example.com"));
+        assert!(serde_json::from_str::<PatchInput>(r#"{"displayName":"Ada","role":"admin"}"#).is_err());
+    }
+
+    #[test]
+    fn email_and_password_checks_guard_basic_cases() {
+        assert!(valid_email("ada@example.com"));
+        assert!(!valid_email("ada lovelace@example.com"));
+        assert!(!valid_email("missing-domain@"));
+        assert!(is_common_password("Password123"));
+        assert!(!is_common_password("a-stronger-quiz-passphrase"));
+    }
+}

@@ -1,0 +1,16 @@
+ALTER TABLE users
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT;
+
+ALTER TABLE quizzes
+  ADD COLUMN IF NOT EXISTS cover_image_url TEXT,
+  ADD COLUMN IF NOT EXISTS cover_thumb_url TEXT;
+
+ALTER TABLE questions
+  ADD COLUMN IF NOT EXISTS image_thumb_url TEXT;
+
+ALTER TABLE image_assets
+  ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'question',
+  ADD COLUMN IF NOT EXISTS mime_type TEXT NOT NULL DEFAULT 'image/jpeg',
+  ADD COLUMN IF NOT EXISTS medium_url TEXT,
+  ADD COLUMN IF NOT EXISTS thumb_url TEXT,
+  ADD COLUMN IF NOT EXISTS delete_url TEXT;
