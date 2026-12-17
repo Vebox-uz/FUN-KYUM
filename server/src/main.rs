@@ -51,6 +51,9 @@ async fn main() -> anyhow::Result<()> {
     let config = Arc::new(Config::from_env()?);
     let pool = db::connect(&config).await?;
     db::migrate(&pool).await?;
+    if seed::ensure_seeded(&pool).await? {
+        tracing::info!("default quiz library seeded");
+    }
     let (socket_layer, io) = SocketIo::new_layer();
     let rooms = RoomManager::new(io.clone(), pool.clone());
     let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default() };

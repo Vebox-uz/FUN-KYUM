@@ -132,7 +132,7 @@ export default function ClassroomPage() {
     setPhase(returnToSetup ? 'setup' : 'playing');
   };
 
-  const artwork = getQuizArtwork(quiz.id, quiz.category);
+  const artwork = getQuizArtwork(quiz.id, quiz.category, quiz.title);
   const winner = classroomResult(scores);
 
   return <div className="classroom-page">

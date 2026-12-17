@@ -11,9 +11,10 @@ import type { ApiList, Quiz } from '../types';
 export default function LandingPage() {
   const [pin, setPin] = useState('');
   const navigate = useNavigate();
-  const { data } = useSWR<ApiList<Quiz>>('/quizzes?sort=popular&limit=4', () => api.quizzes('?sort=popular&limit=4'), {
-    fallbackData: { items: seedQuizzes.slice(0, 4), nextCursor: null }, revalidateOnFocus: true
-  });
+  const { data } = useSWR<ApiList<Quiz>>('/quizzes?sort=popular&limit=4', async () => {
+    try { return await api.quizzes('?sort=popular&limit=4'); }
+    catch { return { items: seedQuizzes.slice(0, 4), nextCursor: null }; }
+  }, { revalidateOnFocus: true });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const clean = pin.replace(/\D/g, '').slice(0, 6);

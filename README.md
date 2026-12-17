@@ -8,8 +8,8 @@ QuizBlast is a browser-based quiz platform for live multiplayer rounds and self-
 - Account registration and login, rotating refresh cookies, private quiz authoring, editing, duplication, and soft deletion.
 - Live host/player rooms over Socket.IO, six-digit room codes, reconnectable sessions, server-owned timers and scoring, moderation controls, and a results podium.
 - Solo practice plus a teacher-PC-only classroom mode for two alternating teams; the teacher enters spoken answers on one screen, awards one point per correct answer, and sees the winner at the end. No student devices, room PIN, or join flow is involved.
-- A 52-quiz offline demo library with **15 questions per quiz** (780 total), including 12 English-grammar sets. Demo counts start at zero and update only after a like or a submitted solo/classroom answer.
-- Eight original, locally served category-matched cover illustrations for demo quizzes, plus one universal local fallback cover for quizzes without specific artwork; the PWA caches the assets.
+- A built-in 52-quiz public library with **15 questions per quiz** (780 total), including 12 English-grammar sets, automatically seeded into PostgreSQL on startup when missing and also bundled for offline browsing when the API is unreachable. Counts start at zero and update only after a like or a submitted solo/classroom answer.
+- Eight original, locally served category-matched cover illustrations for the built-in quizzes, plus one universal local fallback cover for other quizzes; the PWA caches the assets.
 - Terms of Service, Privacy Policy, Cookie Notice, and Community Guidelines at `/terms`, `/privacy`, `/cookies`, and `/community-guidelines`.
 - A deterministic source generator and matching checked-in starter corpus of **52 quizzes with 15 questions each** (780 questions total), including 12 English-grammar sets. Every question has three curated distractors aligned to its topic or grammar form; the generator rejects missing, duplicate, or correct-answer distractors.
 
@@ -38,18 +38,14 @@ The room registry, presence, and active game state are in memory. Run one API in
 
    Set `DATABASE_URL` to a PostgreSQL connection string and set `JWT_SECRET` to a random value of at least 32 bytes. For a local Vite origin, use `ALLOWED_ORIGINS=http://localhost:5173`. The API binds to `0.0.0.0:7860` by default. Do not commit `.env` files.
 
-3. Create/update the schema and seed the starter categories and quizzes:
-
-   ```sh
-   cargo run --manifest-path server/Cargo.toml -- --seed
-   ```
-
-4. Start the API and web client. `make dev` starts both processes; alternatively use two terminals:
+3. Start the API and web client. The server runs migrations and automatically seeds the 16 categories and 52 built-in public quizzes when they are missing (run with `--seed` if you want to force-refresh existing seeded quizzes after regenerating `scripts/seed/quizzes.json`):
 
    ```sh
    cargo run --manifest-path server/Cargo.toml
    npm run dev
    ```
+
+   (`make dev` starts both processes; `cargo run --manifest-path server/Cargo.toml -- --seed` refreshes the seeded catalog and exits.)
 
    Vite listens on port 5173 and proxies `/api/v1` and `/socket.io` to `http://127.0.0.1:7860`. Set `VITE_DEV_API_TARGET` if the local API listens elsewhere. Browser code uses same-origin paths by default and does not call a browser-localhost service.
 

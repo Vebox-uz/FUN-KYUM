@@ -1,7 +1,7 @@
 import type { Quiz, QuizQuestion } from '../types';
 import quizCorpus from '../../../scripts/seed/quizzes.json';
 
-const owner = { id: 'quizblast-team', name: 'QuizBlast Team', verified: true, demo: true };
+const owner = { id: 'quizblast-team', name: 'QuizBlast Team', verified: true };
 type SeedEntry = {
   title: string;
   description: string;

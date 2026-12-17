@@ -15,6 +15,7 @@ export default function DiscoverPage() {
   const [category, setCategory] = useState('all');
   const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all');
   const [sort, setSort] = useState<'popular' | 'new'>('popular');
+  const [offline, setOffline] = useState(false);
   const getKey = (index: number, previous: ApiList<Quiz> | null) => {
     if (previous && !previous.nextCursor) return null;
     const cursor = index === 0 ? '' : previous?.nextCursor;
@@ -26,9 +27,17 @@ export default function DiscoverPage() {
     return `/quizzes?${params.toString()}`;
   };
   const { data, error, size, setSize, isLoading } = useSWRInfinite<ApiList<Quiz>>(getKey, async (key) => {
-    try { return await api.quizzes(key.slice(key.indexOf('?'))); }
-    catch { return { items: seedQuizzes, nextCursor: null }; }
-  }, { fallbackData: [{ items: seedQuizzes, nextCursor: null }], revalidateFirstPage: false, persistSize: false });
+    const searchParams = key.slice(key.indexOf('?'));
+    try {
+      const page = await api.quizzes(searchParams);
+      setOffline(false);
+      return page;
+    } catch {
+      setOffline(true);
+      if (new URLSearchParams(searchParams).has('cursor')) return { items: [], nextCursor: null };
+      return { items: seedQuizzes, nextCursor: null };
+    }
+  }, { revalidateFirstPage: false, persistSize: false });
   const quizzes = useMemo(() => {
     const all = data?.flatMap((page) => page.items) ?? [];
     const seen = new Set<string>();
@@ -51,7 +60,7 @@ export default function DiscoverPage() {
         <label><span>Order</span><select value={sort} onChange={(event) => setSort(event.target.value as 'popular' | 'new')}><option value="popular">Trending</option><option value="new">Newest</option></select></label>
       </div>
     </div>
-    {error && <div className="inline-note"><Icon name="info" size={16}/> Showing the offline starter collection while we reconnect.</div>}
+    {(error || offline) && <div className="inline-note"><Icon name="info" size={16}/> Showing saved quizzes while we reconnect.</div>}
     {isLoading ? <div className="quiz-grid">{[0, 1, 2, 3, 4, 5].map((item) => <SkeletonCard key={item}/>)}</div> : quizzes.length ? <>
       <div className="results-heading"><span><strong>{quizzes.length}</strong> {quizzes.length === 1 ? 'round' : 'rounds'} to explore</span><span>Every round is better with a team.</span></div>
       <div className="quiz-grid">{quizzes.map((quiz) => <QuizCard key={quiz.id} quiz={quiz}/>)}</div>

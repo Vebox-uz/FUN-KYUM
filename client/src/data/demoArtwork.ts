@@ -20,18 +20,78 @@ const fallbackArtwork = [
   '/images/demo-space.jpg', '/images/demo-brain.jpg', '/images/demo-nature.jpg', '/images/demo-world.jpg',
   '/images/demo-code.jpg', '/images/demo-food.jpg', '/images/demo-history.jpg', '/images/demo-word.jpg'
 ];
-const DEMO_QUIZ_COUNT = 52;
+export const catalogTitles = [
+  'Solar System, Up Close',
+  'Planet Earth: A Moving World',
+  'Human Body: The Working Parts',
+  'Cells: Tiny Worlds Within Us',
+  'Everyday Chemistry',
+  'Physics in Motion',
+  'Energy, Circuits, and Signals',
+  'Wild Mammals',
+  'Birds: Feathers and Flight',
+  'Ocean Life: Blue Planet',
+  'Plants, Fungi, and Forests',
+  'Ecosystems and the Living Planet',
+  'World Geography: Land and Water',
+  'Capitals Around the Map',
+  'Map Skills and Coordinates',
+  'Ancient Worlds and Ideas',
+  'Modern History: Turning Points',
+  'Coding Foundations',
+  'How the Web Works',
+  'Smart and Safer Online',
+  'AI and Data: Clear Thinking',
+  'Numbers, Patterns, and Percents',
+  'Reasoning Gym',
+  'Puzzles and Word Logic',
+  'The Kitchen Lab',
+  'Ingredients Around the World',
+  'Nutrition, Taste, and the Senses',
+  'Stories, Books, and Big Ideas',
+  'Word Roots and Grammar',
+  'Art Materials and Movements',
+  'Architecture and Design Basics',
+  'Sound Check: Music and Instruments',
+  'Filmcraft: From Script to Screen',
+  'Sports Rules: A Quick Playbook',
+  'Football and the Olympic Stage',
+  'Internet Culture and Memes',
+  'World Flags and Symbols',
+  'Materials and How We Use Them',
+  'Weather and Climate Patterns',
+  'Bright General Knowledge',
+  'English Grammar: Present Simple',
+  'English Grammar: Present Continuous',
+  'English Grammar: Past Simple',
+  'English Grammar: Future Forms',
+  'English Grammar: Must, Have To, Should & Can',
+  'English Grammar: Articles & Quantifiers',
+  'English Grammar: Prepositions',
+  'English Grammar: Present Perfect',
+  'English Grammar: Pronouns & Possessives',
+  'English Grammar: Comparatives & Superlatives',
+  'English Grammar: Zero, First & Second Conditionals',
+  'English Grammar: Passive & Reported Speech'
+] as const;
+
+const DEMO_QUIZ_COUNT = catalogTitles.length;
 const demoIdPattern = /^demo-(\d{2})$/;
+const catalogIndexByTitle = new Map<string, number>(catalogTitles.map((title, index) => [title, index + 1]));
 
 export function isDemoQuiz(quizId: string): boolean {
   const number = Number(demoIdPattern.exec(quizId)?.[1]);
   return Number.isInteger(number) && number >= 1 && number <= DEMO_QUIZ_COUNT;
 }
 
-export function getQuizArtwork(quizId: string, category?: string): string {
+export function getQuizArtwork(quizId: string, category?: string, title?: string): string {
   const match = demoIdPattern.exec(quizId);
-  if (!match) return UNIVERSAL_ARTWORK;
-  const number = Number(match[1]);
-  if (number < 1 || number > DEMO_QUIZ_COUNT) return UNIVERSAL_ARTWORK;
+  let number: number | undefined;
+  if (match) {
+    number = Number(match[1]);
+  } else if (title) {
+    number = catalogIndexByTitle.get(title);
+  }
+  if (!number || !Number.isInteger(number) || number < 1 || number > DEMO_QUIZ_COUNT) return UNIVERSAL_ARTWORK;
   return (category && artworkByCategory[category]) || fallbackArtwork[(number - 1) % fallbackArtwork.length];
 }
