@@ -381,7 +381,19 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
             api_name="zero_gpu_probe",
         )
 
-    return gr.mount_gradio_app(application, demo, path="/")
+    # Spaces enable GRADIO_SSR_MODE=true by default. Inside mount_gradio_app,
+    # Gradio 6 eagerly spawns a Node SSR front proxy on GRADIO_SERVER_PORT (7860)
+    # before the ZeroGPU startup report and before Uvicorn binds the port.
+    return gr.mount_gradio_app(application, demo, path="/", ssr_mode=False)
+
+
+def _configure_logging() -> None:
+    if not LOG.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+        LOG.addHandler(handler)
+    LOG.setLevel(logging.INFO)
+    LOG.propagate = False
 
 
 def _report_zerogpu_startup(application: FastAPI) -> bool:
@@ -404,6 +416,7 @@ app = create_app()
 
 
 if __name__ == "__main__":
+    _configure_logging()
     _report_zerogpu_startup(app)
     port = int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", "7860")))
     # Keep Uvicorn's socket peer intact so the proxy layer can distinguish the
