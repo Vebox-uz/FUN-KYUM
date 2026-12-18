@@ -170,6 +170,8 @@ class SpaceAppTests(unittest.TestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn("QuizBlast API", page.text)
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("cache-control"), "no-store, no-transform")
+        self.assertEqual(response.headers.get("x-accel-buffering"), "no")
         self.assertEqual(response.json()["path"], "/socket.io/?EIO=4&transport=polling")
         self.assertEqual(response.json()["client_ip"], "1.1.1.1")
 

@@ -69,10 +69,14 @@ async fn main() -> anyhow::Result<()> {
         .route("/health", get(health))
         .route("/api/docs", get(routes::docs))
         .nest("/api/v1", routes::router())
-        .layer(socket_layer)
         .layer(CompressionLayer::new())
         .layer(RequestBodyLimitLayer::new(10 * 1024 * 1024))
         .layer(TimeoutLayer::new(Duration::from_secs(35)))
+        // Keep /socket.io outside CompressionLayer (which strips Content-Length and
+        // can cause proxies to buffer polling packets) and TimeoutLayer (which could
+        // abort long-polling requests; Engine.IO enforces its own heartbeat and
+        // max_payload limits).
+        .layer(socket_layer)
         .layer(cors)
         .layer(TraceLayer::new_for_http())
         .layer(from_fn(middleware::security_headers))
@@ -139,5 +143,44 @@ mod tests {
             .route("/health", get(health))
             .layer(build_cors_layer(&["https://quizblast.example".to_owned()]))
             .into_make_service();
+    }
+
+    #[tokio::test]
+    async fn socket_io_bypasses_compression_and_request_timeout() {
+        let (socket_layer, io) = SocketIo::new_layer();
+        io.ns("/", || {});
+        let app = Router::<()>::new()
+            .route("/health", get(health))
+            .layer(CompressionLayer::new())
+            .layer(RequestBodyLimitLayer::new(10 * 1024 * 1024))
+            .layer(TimeoutLayer::new(Duration::from_millis(50)))
+            .layer(socket_layer)
+            .layer(build_cors_layer(&[]))
+            .layer(TraceLayer::new_for_http())
+            .layer(from_fn(middleware::security_headers));
+
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap(); });
+
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let res = client
+            .get(format!("http://{addr}/socket.io/?EIO=4&transport=polling"))
+            .header("accept-encoding", "gzip, br, deflate")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(res.status(), 200);
+        assert!(res.headers().get(header::CONTENT_ENCODING).is_none());
+        assert!(res.headers().get(header::CONTENT_LENGTH).is_some());
+
+        let body = res.text().await.unwrap();
+        let open: serde_json::Value = serde_json::from_str(&body[1..]).unwrap();
+        let sid = open["sid"].as_str().unwrap();
+        let poll = client
+            .get(format!("http://{addr}/socket.io/?EIO=4&transport=polling&sid={sid}"))
+            .send();
+        assert!(tokio::time::timeout(Duration::from_millis(120), poll).await.is_err());
+        server.abort();
     }
 }

@@ -73,6 +73,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
   let disposed = false;
   let seenConnect = false;
   let resumeInFlight = false;
+  let resumeSeq = 0;
 
   const onLobby = (data: {
     pin?: string;
@@ -193,6 +194,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     if (!session || !matchesTarget(session, options)) return;
 
     resumeInFlight = true;
+    const seq = ++resumeSeq;
     void emitAck<{
       playerId?: string;
       title?: string;
@@ -206,6 +208,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
       coverThumbUrl?: string | null;
     }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role })
       .then((restored) => {
+        if (seq !== resumeSeq) return;
         resumeInFlight = false;
         if (disposed) return;
         const latestSession = readLiveSession();
@@ -235,6 +238,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
         });
       })
       .catch((error: Error) => {
+        if (seq !== resumeSeq) return;
         resumeInFlight = false;
         if (disposed) return;
         const code = error instanceof SocketAckError ? error.code : '';
@@ -252,11 +256,20 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     seenConnect = true;
     attemptResume(isReconnect);
   };
+  const onDisconnect = () => {
+    // Allow the next connection to resume immediately even if the previous
+    // session:resume ack never completed before the transport dropped.
+    resumeSeq += 1;
+    resumeInFlight = false;
+  };
   socket.on('connect', onConnect);
+  socket.on('disconnect', onDisconnect);
 
   return () => {
     disposed = true;
+    resumeSeq += 1;
     socket.off('connect', onConnect);
+    socket.off('disconnect', onDisconnect);
     socket.off('lobby:update', onLobby); socket.off('game:countdown', onCountdown); socket.off('question:show', onQuestion);
     socket.off('question:locked', onLocked); socket.off('question:results', onResults); socket.off('leaderboard:update', onLeaderboard);
     socket.off('game:podium', onPodium); socket.off('game:resumed', onResumed); socket.off('room:closed', onClosed);
