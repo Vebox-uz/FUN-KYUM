@@ -62,6 +62,15 @@ export default defineConfig(({ mode }) => {
               }
             },
             {
+              urlPattern: ({ url }) => url.pathname.startsWith('/images/') || url.pathname.startsWith('/avatars/'),
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'quizblast-art-v1',
+                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true },
+                cacheableResponse: { statuses: [0, 200] }
+              }
+            },
+            {
               urlPattern: ({ url }) => url.pathname.startsWith('/audio/'),
               handler: 'CacheFirst',
               options: {

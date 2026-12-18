@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_LOCALE, isLocale, type Locale } from '../i18n/locales';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -6,6 +7,7 @@ export type TextSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export const THEME_STORAGE_KEY = 'quizblast:theme';
 export const TEXT_SIZE_STORAGE_KEY = 'quizblast:text-size';
+export const LOCALE_STORAGE_KEY = 'quizblast:locale';
 
 export const TEXT_SIZE_OPTIONS: ReadonlyArray<{
   id: TextSize;
@@ -44,6 +46,14 @@ function readTextSize(): TextSize {
   return 'md';
 }
 
+function readLocale(): Locale {
+  try {
+    const raw = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (isLocale(raw)) return raw;
+  } catch { /* ignore */ }
+  return DEFAULT_LOCALE;
+}
+
 function systemPrefersDark(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -54,10 +64,11 @@ export function resolveTheme(theme: ThemePreference): ResolvedTheme {
   return theme;
 }
 
-export function applyPreferencesToDocument(theme: ThemePreference, textSize: TextSize): ResolvedTheme {
+export function applyPreferencesToDocument(theme: ThemePreference, textSize: TextSize, locale: Locale = readLocale()): ResolvedTheme {
   const resolved = resolveTheme(theme);
   if (typeof document !== 'undefined') {
     const root = document.documentElement;
+    root.lang = locale;
     root.dataset.theme = resolved;
     root.dataset.textSize = textSize;
     root.style.setProperty('--text-scale', String(TEXT_SIZE_MAP[textSize]));
@@ -71,6 +82,8 @@ interface PreferencesState {
   theme: ThemePreference;
   resolvedTheme: ResolvedTheme;
   textSize: TextSize;
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemePreference) => void;
   toggleTheme: () => void;
   setTextSize: (size: TextSize) => void;
@@ -80,14 +93,21 @@ interface PreferencesState {
 
 const initialTheme = readTheme();
 const initialTextSize = readTextSize();
+const initialLocale = readLocale();
 
 export const usePreferences = create<PreferencesState>((set, get) => ({
   theme: initialTheme,
   resolvedTheme: resolveTheme(initialTheme),
   textSize: initialTextSize,
+  locale: initialLocale,
+  setLocale: (locale) => {
+    try { localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch { /* ignore */ }
+    const resolvedTheme = applyPreferencesToDocument(get().theme, get().textSize, locale);
+    set({ locale, resolvedTheme });
+  },
   setTheme: (theme) => {
     try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* ignore */ }
-    const resolvedTheme = applyPreferencesToDocument(theme, get().textSize);
+    const resolvedTheme = applyPreferencesToDocument(theme, get().textSize, get().locale);
     set({ theme, resolvedTheme });
   },
   toggleTheme: () => {
@@ -96,7 +116,7 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
   },
   setTextSize: (textSize) => {
     try { localStorage.setItem(TEXT_SIZE_STORAGE_KEY, textSize); } catch { /* ignore */ }
-    const resolvedTheme = applyPreferencesToDocument(get().theme, textSize);
+    const resolvedTheme = applyPreferencesToDocument(get().theme, textSize, get().locale);
     set({ textSize, resolvedTheme });
   },
   stepTextSize: (delta) => {
@@ -106,9 +126,9 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
     get().setTextSize(order[nextIndex]);
   },
   syncFromSystem: () => {
-    const { theme, textSize } = get();
+    const { theme, textSize, locale } = get();
     if (theme === 'system') {
-      const resolvedTheme = applyPreferencesToDocument(theme, textSize);
+      const resolvedTheme = applyPreferencesToDocument(theme, textSize, locale);
       set({ resolvedTheme });
     }
   }
@@ -117,8 +137,8 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
 let systemListenerBound = false;
 
 export function initPreferences() {
-  const { theme, textSize, syncFromSystem } = usePreferences.getState();
-  applyPreferencesToDocument(theme, textSize);
+  const { theme, textSize, locale, syncFromSystem } = usePreferences.getState();
+  applyPreferencesToDocument(theme, textSize, locale);
   if (systemListenerBound || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
   systemListenerBound = true;
   const media = window.matchMedia('(prefers-color-scheme: dark)');

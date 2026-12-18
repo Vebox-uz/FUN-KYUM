@@ -2,6 +2,8 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../state/auth';
 import { TEXT_SIZE_OPTIONS, usePreferences, type ThemePreference } from '../state/preferences';
+import { LOCALES } from '../i18n/locales';
+import { useI18n } from '../i18n/useI18n';
 import { audio, AUDIO_ASSETS, MUSIC_KEYS, SFX_KEYS, type MusicMood } from '../lib/audio';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Media';
@@ -21,6 +23,9 @@ export default function SettingsPage() {
   const setTheme = usePreferences((state) => state.setTheme);
   const setTextSize = usePreferences((state) => state.setTextSize);
   const stepTextSize = usePreferences((state) => state.stepTextSize);
+  const locale = usePreferences((state) => state.locale);
+  const setLocale = usePreferences((state) => state.setLocale);
+  const { t } = useI18n();
   const sound = useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
   const previewingHere = useRef(false);
 
@@ -42,9 +47,9 @@ export default function SettingsPage() {
   return (
     <section className="settings-page">
       <PageTitle
-        eyebrow="PREFERENCES"
-        title="Settings."
-        description="Tune how QuizBlast looks, reads, and sounds on this device. Your choices are saved automatically."
+        eyebrow={t('settings.eyebrow')}
+        title={t('settings.title')}
+        description={t('settings.description')}
       />
 
       <nav className="settings-subnav" aria-label="Settings sections">
@@ -131,6 +136,43 @@ export default function SettingsPage() {
                 </span>
                 <strong>{choice.label}</strong>
                 <span>{choice.hint}</span>
+                {active && <span className="choice-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Language */}
+      <section className="settings-card" aria-labelledby="language-heading">
+        <div className="settings-card-head">
+          <div>
+            <span className="eyebrow">{t('settings.languageEyebrow')}</span>
+            <h2 id="language-heading">{t('settings.languageTitle')}</h2>
+          </div>
+          <span className="settings-pill">
+            <Icon name="globe" size={14} />
+            {LOCALES.find((item) => item.id === locale)?.label ?? 'English'}
+          </span>
+        </div>
+        <p className="settings-card-lede">{t('settings.languageHint')}</p>
+        <div className="language-choice-grid" role="radiogroup" aria-labelledby="language-heading">
+          {LOCALES.map((option) => {
+            const active = locale === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={`language-choice ${active ? 'is-selected' : ''}`}
+                onClick={() => { setLocale(option.id); audio.play('click'); }}
+              >
+                <span className="language-code" aria-hidden="true">{option.short}</span>
+                <span className="language-copy">
+                  <strong>{option.label}</strong>
+                  <span>{option.english} · {option.region}</span>
+                </span>
                 {active && <span className="choice-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>}
               </button>
             );

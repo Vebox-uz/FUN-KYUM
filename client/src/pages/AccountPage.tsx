@@ -483,7 +483,7 @@ export default function AccountPage() {
         <div>
           <span className="eyebrow">SESSIONS & PRIVACY</span>
           <h2>Sign out everywhere</h2>
-          <p>We keep only your email, hashed password, display name, and quizzes you save. Players join live rounds with a temporary nickname — no account needed. If you used QuizBlast on a shared computer, end all active sessions right away.</p>
+          <p>We keep only your email, hashed password, display name, and quizzes you save. Players join live rounds with a temporary nickname, no account needed. If you used QuizBlast on a shared computer, end all active sessions right away.</p>
           {dangerError && <p className="form-error" role="alert" style={{ marginTop: 10 }}>{dangerError}</p>}
         </div>
         <Button type="button" variant="secondary" onClick={() => { setDangerError(''); setLogoutAllOpen(true); }} disabled={dangerBusy}>
@@ -508,7 +508,7 @@ export default function AccountPage() {
           <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-all-title" onClick={(event) => event.stopPropagation()}>
             <span className="eyebrow">ACTIVE SESSIONS</span>
             <h2 id="logout-all-title">Sign out on every device?</h2>
-            <p>All browsers and phones signed into <strong>{user?.email}</strong> — including this one — will need to log in again.</p>
+            <p>All browsers and phones signed into <strong>{user?.email}</strong> (including this one) will need to log in again.</p>
             <div>
               <Button type="button" variant="secondary" onClick={() => setLogoutAllOpen(false)} disabled={dangerBusy}>Cancel</Button>
               <Button type="button" onClick={() => void confirmLogoutAll()} disabled={dangerBusy}>

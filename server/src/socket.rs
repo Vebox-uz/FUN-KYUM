@@ -5,11 +5,12 @@ use crate::{error::AppError, game::{HostCommand, RoomManager, SessionRole}, AppS
 
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostCreate { quiz_id: String, #[serde(default)] question_count: Option<usize>, #[serde(default)] shuffle: Option<bool> }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostAuth { host_token: String }
-#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct PlayerJoin { pin: String, nickname: String }
+#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct PlayerJoin { pin: String, nickname: String, #[serde(default)] avatar: Option<String> }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct PlayerAnswer { answer: Value }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct Resume { room_id: String, token: String, role: SessionRole }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostKick { host_token: String, player_id: String, ban: Option<bool> }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostLock { host_token: String, locked: bool }
+#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct HostAuto { host_token: String, auto_mode: bool }
 #[derive(Debug, Deserialize)]#[serde(rename_all="camelCase", deny_unknown_fields)]struct React { reaction: String }
 #[derive(Debug, Serialize)]struct AckResponse { ok: bool, #[serde(skip_serializing_if="Option::is_none")] data: Option<Value>, #[serde(skip_serializing_if="Option::is_none")] error: Option<SocketError> }
 #[derive(Debug, Serialize)]struct SocketError { code: &'static str, message: String }
@@ -42,7 +43,7 @@ pub fn register(io: SocketIo, state: AppState) {
                     state.limits.check(&format!("join-socket:{sid}"), 6, std::time::Duration::from_secs(60)).await?;
                     state.limits.check(&format!("join-ip:{ip_hash}"), 25, std::time::Duration::from_secs(60)).await?;
                     state.limits.check(&format!("join-pin:{}", payload.pin), 25, std::time::Duration::from_secs(60)).await?;
-                    let joined = state.rooms.join_player(&sid, &payload.pin, &payload.nickname, &ip_hash).await?;
+                    let joined = state.rooms.join_player(&sid, &payload.pin, &payload.nickname, payload.avatar.as_deref(), &ip_hash).await?;
                     Ok::<_, AppError>(joined)
                 }.await;
                 send_ack(ack, result);
@@ -110,6 +111,11 @@ pub fn register(io: SocketIo, state: AppState) {
         socket.on("host:kick", move |socket: SocketRef, Data(payload): Data<HostKick>, ack: AckSender| {
             let state = app.clone();
             async move { send_ack(ack, host_action(&state.rooms, &socket, payload.host_token, HostCommand::Kick { player_id: payload.player_id, ban: payload.ban.unwrap_or(true) }).await); }
+        });
+        let app = state.clone();
+        socket.on("host:auto", move |socket: SocketRef, Data(payload): Data<HostAuto>, ack: AckSender| {
+            let state = app.clone();
+            async move { send_ack(ack, host_action(&state.rooms, &socket, payload.host_token, HostCommand::SetAuto(payload.auto_mode)).await); }
         });
         let app = state.clone();
         socket.on("host:end", move |socket: SocketRef, Data(payload): Data<HostAuth>, ack: AckSender| {

@@ -6,7 +6,8 @@ import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { getCategoryColor } from '../components/ThemePreview';
 import { Button, EmptyState, PageTitle, QuizCard, SkeletonCard } from '../components/UI';
 import { api } from '../lib/api';
-import { categories, seedQuizzes } from '../data/seed';
+import { categories } from '../data/categories';
+import { loadSeedQuizzes } from '../data/seedLibrary';
 import type { ApiList, Difficulty, Quiz } from '../types';
 
 const PAGE_SIZE = 12;
@@ -58,7 +59,7 @@ export default function DiscoverPage() {
     } catch {
       setOffline(true);
       if (new URLSearchParams(searchParams).has('cursor')) return { items: [], nextCursor: null };
-      return { items: seedQuizzes, nextCursor: null };
+      return { items: await loadSeedQuizzes(), nextCursor: null };
     }
   }, { revalidateFirstPage: false, persistSize: false });
   const quizzes = useMemo(() => {
@@ -110,7 +111,7 @@ export default function DiscoverPage() {
       <div className="results-heading"><span><strong>{quizzes.length}</strong> {quizzes.length === 1 ? 'round' : 'rounds'} to explore</span><span>Every round is better with a team.</span></div>
       <div className="quiz-grid">{quizzes.map((quiz) => <QuizCard key={quiz.id} quiz={quiz}/>)}</div>
       {canLoadMore && <div className="load-more"><Button variant="secondary" onClick={() => void setSize(size + 1)}>Load more quizzes <Icon name="arrow"/></Button></div>}
-    </> : <EmptyState title="No quizzes on that wavelength." action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}>Try another topic or level — there’s always a fresh angle.</EmptyState>}
+    </> : <EmptyState title="No quizzes on that wavelength." action={<Button variant="secondary" onClick={clearFilters}>Clear filters</Button>}>Try another topic or level. There’s always a fresh angle.</EmptyState>}
     <div className="discover-bottom"><span>Have a great quiz in mind?</span><Link to="/create">Start a draft <Icon name="arrow" size={16}/></Link></div>
   </section>;
 }

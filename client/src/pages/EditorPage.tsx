@@ -4,13 +4,14 @@ import useSWR from 'swr';
 import { api } from '../lib/api';
 import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, isValidPublicImageUrl, pickPreviewVariant, revokePreviewUrl, uploadImage } from '../lib/images';
 import { parseImportedQuizJson, sanitizeDraftForApi, type ImportResult } from '../lib/quizImport';
-import { categories } from '../data/seed';
+import { categories } from '../data/categories';
 import { backgrounds } from '../data/backgrounds';
+import { normalizeQuizLanguage, QUIZ_LANGUAGES } from '../i18n/locales';
 import { usePreferences } from '../state/preferences';
 import { Icon } from '../components/Icon';
 import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { ImageDropZone, ProgressiveImage } from '../components/Media';
-import { getBackgroundMeta, getCategoryColor, ThemeMotifSvg, ThemeSwatch } from '../components/ThemePreview';
+import { getBackgroundMeta, getCategoryColor, ThemeArt, ThemeSwatch } from '../components/ThemePreview';
 import { Button, OptionBadge, PageTitle } from '../components/UI';
 import type { AiGuideTab } from '../components/AiQuizGuideModal';
 import type { Difficulty, QuestionOption, QuestionType, Quiz, QuizDraft, QuizQuestion } from '../types';
@@ -87,10 +88,18 @@ const visibilityOptions: SelectOption<QuizDraft['visibility']>[] = [
   { value: 'public', label: 'Public', description: 'Listed in Discover for everyone', badge: 'Discover', preview: <span className="vis-icon"><Icon name="globe" size={16} /></span>, triggerPreview: <Icon name="globe" size={15} /> }
 ];
 
+const languageOptions: SelectOption<string>[] = QUIZ_LANGUAGES.map((language) => ({
+  value: language.id,
+  label: language.label,
+  description: `Quiz written in ${language.label}`,
+  keywords: `${language.id} ${language.label}`,
+  preview: <span className="lang-chip">{language.short}</span>
+}));
+
 const backgroundOptions: SelectOption<string>[] = backgrounds.map((background) => ({
   value: background.id,
   label: background.name,
-  description: background.motif,
+  description: background.tagline,
   keywords: `${background.id} ${background.motif}`,
   preview: <ThemeSwatch backgroundId={background.id} size="md" />,
   triggerPreview: <ThemeSwatch backgroundId={background.id} size="xs" />
@@ -125,11 +134,11 @@ const timerOptions: SelectOption<number>[] = timerPresets.map((preset) => ({
 
 const pointsOptions: SelectOption<QuizQuestion['points']>[] = [
   { value: 'standard', label: 'Standard', description: 'Up to 1,000 pts based on speed', preview: <span className="pts-pill">1×</span> },
-  { value: 'double', label: 'Double', description: 'Up to 2,000 pts — high-stakes bonus', preview: <span className="pts-pill pts-pill-double">2×</span> },
+  { value: 'double', label: 'Double', description: 'Up to 2,000 pts, high-stakes bonus', preview: <span className="pts-pill pts-pill-double">2×</span> },
   { value: 'none', label: 'No points', description: 'Great for warm-ups or quick polls', preview: <span className="pts-pill pts-pill-none">0×</span> }
 ];
 
-const blankDraft: QuizDraft = { title: '', description: '', category: 'General Knowledge', difficulty: 'easy', visibility: 'private', background: 'orbit', questions: [] };
+const blankDraft: QuizDraft = { title: '', description: '', category: 'General Knowledge', difficulty: 'easy', visibility: 'private', background: 'orbit', language: 'en', questions: [] };
 const shapeOptions: QuestionOption['shape'][] = ['circle', 'diamond', 'triangle', 'square'];
 const labels = ['A', 'B', 'C', 'D'];
 function createQuestion(type: QuestionType = 'multiple_choice'): QuizQuestion {
@@ -189,6 +198,7 @@ export default function EditorPage() {
         difficulty: existing.difficulty,
         visibility: existing.visibility,
         background: existing.background ?? 'orbit',
+        language: normalizeQuizLanguage(existing.language),
         coverImageUrl: existing.coverImageUrl,
         coverThumbUrl: existing.coverThumbUrl,
         questions: existing.questions
@@ -392,7 +402,7 @@ export default function EditorPage() {
       </div>
     </div>
     <form onSubmit={(event) => void publish(event)}>
-      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time—or generate a full quiz with ChatGPT, Claude or Gemini and import the JSON." action={<div className="editor-title-actions"><Button type="button" variant="secondary" className="ai-prompt-button" onClick={() => setAiGuideTab('guide')}><Icon name="spark" size={16}/> AI Prompt &amp; Guide</Button><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
+      <PageTitle eyebrow={id ? 'QUIZ EDITOR · EDITING' : 'QUIZ EDITOR · NEW DRAFT'} title={id ? 'Tune the good stuff.' : 'Start with a spark.'} description="Shape your round, one question at a time, or generate a full quiz with ChatGPT, Claude or Gemini and import the JSON." action={<div className="editor-title-actions"><Button type="button" variant="secondary" className="ai-prompt-button" onClick={() => setAiGuideTab('guide')}><Icon name="spark" size={16}/> AI Prompt &amp; Guide</Button><label className="file-button"><Icon name="upload" size={16}/> Import <input type="file" accept=".json,.csv,application/json,text/csv" onChange={(event) => void importFile(event)}/></label><Button type="button" variant="secondary" onClick={exportDraft}><Icon name="share" size={16}/> Export</Button></div>}/>
       {importNotice && (
         <div className="import-notice" role="status">
           <Icon name="check" size={18} />
@@ -441,6 +451,14 @@ export default function EditorPage() {
                 onChange={(visibility) => setDraft({ ...draft, visibility })}
               />
               <CustomSelect
+                label="Quiz language"
+                value={normalizeQuizLanguage(draft.language)}
+                options={languageOptions}
+                onChange={(language) => setDraft({ ...draft, language })}
+                searchable
+                searchPlaceholder="Search quiz languages…"
+              />
+              <CustomSelect
                 label="Room theme"
                 value={draft.background ?? 'orbit'}
                 options={backgroundOptions}
@@ -478,7 +496,7 @@ export default function EditorPage() {
                     priority
                   />
                 ) : (
-                  <ThemeMotifSvg id={activeTheme.id} />
+                  <ThemeArt id={activeTheme.id} className="editor-theme-image" priority />
                 )}
                 {coverBusy && (
                   <div className="image-drop-overlay" role="status" aria-live="polite">
@@ -496,7 +514,7 @@ export default function EditorPage() {
                   <span className={`difficulty difficulty-${draft.difficulty}`}>{draft.difficulty}</span>
                 </div>
                 <strong>{draft.title.trim() || 'Untitled quiz'}</strong>
-                <span className="editor-theme-motif">{draft.coverImageUrl ? `Custom cover · ${activeTheme.name} theme` : `${activeTheme.name} — ${activeTheme.motif}`}</span>
+                <span className="editor-theme-motif">{draft.coverImageUrl ? `Custom cover · ${activeTheme.name} theme` : `${activeTheme.name} — ${activeTheme.tagline}`}</span>
               </div>
             </div>
             <div className="editor-cover-controls">
@@ -614,7 +632,7 @@ export default function EditorPage() {
               <div className="image-question-upload">
                 <ImageDropZone
                   label={current.type === 'image' ? 'Add a question image' : 'Add an image to this question'}
-                  hint="Drop an image (JPEG, PNG, WebP or AVIF — optimized automatically) or paste any open-source HTTPS URL below"
+                  hint="Drop an image (JPEG, PNG, WebP or AVIF, optimized automatically) or paste any open-source HTTPS URL below"
                   required={current.type === 'image'}
                   value={(questionUpload?.id === current.id ? questionUpload.preview : null) || current.imageUrl}
                   thumbSrc={current.imageThumbUrl}
@@ -700,7 +718,7 @@ export default function EditorPage() {
             <div className="editor-empty">
               <div className="empty-mark"><Icon name="plus"/></div>
               <h2>Your first question is a good place to start.</h2>
-              <p>Choose one of six answer styles—or copy our AI prompt for ChatGPT, Claude, or Gemini and import the finished JSON in seconds.</p>
+              <p>Choose one of six answer styles, or copy our AI prompt for ChatGPT, Claude, or Gemini and import the finished JSON in seconds.</p>
               <div className="editor-empty-actions">
                 <Button type="button" onClick={addQuestion}><Icon name="plus"/> Add your first question</Button>
                 <Button type="button" variant="secondary" onClick={() => setAiGuideTab('guide')}><Icon name="spark" size={16}/> Generate with AI (.md)</Button>
@@ -713,7 +731,7 @@ export default function EditorPage() {
               <span className="eyebrow">PHONE PREVIEW</span>
               <div className="phone-preview" style={{ background: `color-mix(in srgb, ${activeTheme.color} 22%, var(--phone-bg, #fffaf0))` }}>
                 <div className="phone-preview-banner" style={{ backgroundColor: activeTheme.color }} aria-hidden="true">
-                  <ThemeMotifSvg id={activeTheme.id} />
+                  <ThemeArt id={activeTheme.id} className="phone-preview-art" />
                 </div>
                 <div className="phone-preview-notch"/>
                 <div className="phone-preview-body">

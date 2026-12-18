@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 const paths: Record<string, string> = {
   menu: 'M4 7h16M4 12h16M4 17h16', close: 'm6 6 12 12M18 6 6 18', search: 'm20 20-4.2-4.2M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z',
@@ -32,7 +32,11 @@ const paths: Record<string, string> = {
   download: 'M12 4v12m-5-5 5 5 5-5M4 20h16',
   monitor: 'M3 5h18v12H3V5Zm5 15h8m-4-3v3',
   image: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm5 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-4 8 4.5-4.5a1.5 1.5 0 0 1 2.1 0L15 17m-2-2 1.8-1.8a1.5 1.5 0 0 1 2.1 0L20 16.3',
-  camera: 'M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'
+  camera: 'M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  qr: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 2h2v-2h2v2h2v2h-2v2h-2v2h-2v-4h2v-2Zm0-4h2v2h-2v-2Zm4 0h2v2h-2v-2Z',
+  book: 'M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4Zm0 13a3 3 0 0 1 3-3h9M9 8h5',
+  send: 'M21 3 3 10.5l7 3L13 21l8-18Zm-11 10.5L21 3',
+  timer: 'M12 8v4l3 2M9 2h6m-3 1v3m8 8a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'
 };
 
 export function Icon({ name, size = 20, strokeWidth = 1.8, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths; size?: number; strokeWidth?: number }) {
@@ -40,8 +44,21 @@ export function Icon({ name, size = 20, strokeWidth = 1.8, ...props }: SVGProps<
 }
 
 export function BrandMark({ size = 36 }: { size?: number }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 40 40" fill="none">
-    <path d="M20 2.8 38 20 20 37.2 2 20 20 2.8Z" fill="#f05a3a" stroke="#1f2926" strokeWidth="2.2" />
-    <path d="m21.5 8-9 13h7l-1 11 9-14h-7l1-10Z" fill="#fff8ec" stroke="#1f2926" strokeLinejoin="round" strokeWidth="1.4" />
+  const gradientId = useId();
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 64 64" fill="none">
+    <defs>
+      <linearGradient id={`${gradientId}-tile`} x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#ff8666" /><stop offset=".55" stopColor="#f05a3a" /><stop offset="1" stopColor="#cf452d" />
+      </linearGradient>
+      <linearGradient id={`${gradientId}-bolt`} x1="24" y1="14" x2="40" y2="52" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#fffaf0" /><stop offset="1" stopColor="#ffe6cf" />
+      </linearGradient>
+    </defs>
+    <path d="M32 5.4 60.8 34.2 32 63 3.2 34.2 32 5.4Z" fill="#1f2926" opacity=".14" />
+    <path d="M32 3.2 60.8 32 32 60.8 3.2 32 32 3.2Z" fill={`url(#${gradientId}-tile)`} stroke="#1f2926" strokeWidth="3" strokeLinejoin="round" />
+    <path d="M32 9.4 54.6 32 32 54.6 9.4 32 32 9.4Z" stroke="#fff8ec" strokeOpacity=".5" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="m35.6 12.6-15.2 21h11.4l-1.6 18 15.6-22.2h-11.2l1-16.8Z" fill={`url(#${gradientId}-bolt)`} stroke="#1f2926" strokeWidth="2" strokeLinejoin="round" />
+    <circle cx="53.4" cy="12.6" r="3.4" fill="#e8b654" stroke="#1f2926" strokeWidth="1.5" />
+    <path d="M10.6 49.2c5.4 4.2 11 5.6 17.2 5.2" stroke="#2c8e80" strokeWidth="2.2" strokeLinecap="round" />
   </svg>;
 }

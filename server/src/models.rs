@@ -18,6 +18,9 @@ pub struct QuizDraft {
     #[serde(default = "default_background")]
     #[validate(length(min = 2, max = 24))]
     pub background: String,
+    #[serde(default = "default_language")]
+    #[validate(length(min = 2, max = 5))]
+    pub language: String,
     #[serde(default)]
     pub cover_image_url: Option<String>,
     #[serde(default)]
@@ -27,6 +30,7 @@ pub struct QuizDraft {
 }
 
 fn default_background() -> String { "orbit".to_owned() }
+fn default_language() -> String { "en".to_owned() }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]#[serde(rename_all = "lowercase")]
 pub enum Difficulty { Easy, Medium, Hard, Expert }
@@ -124,6 +128,8 @@ pub struct Quiz {
     pub owner: QuizOwner,
     pub updated_at: DateTime<Utc>,
     pub background: String,
+    #[serde(default = "default_language")]
+    pub language: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cover_image_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -7,9 +7,11 @@ import { AudioControl } from './AudioControl';
 import { BrandMark, Icon } from './Icon';
 import { Avatar } from './Media';
 import { Button } from './UI';
+import { useI18n } from '../i18n/useI18n';
 
 export function AppShell() {
   const { user, signOut } = useAuth();
+  const { t } = useI18n();
   const resolvedTheme = usePreferences((state) => state.resolvedTheme);
   const toggleTheme = usePreferences((state) => state.toggleTheme);
   const dark = resolvedTheme === 'dark';
@@ -57,41 +59,41 @@ export function AppShell() {
   }, [menuOpen]);
 
   return <div className="app-shell">
-    <a className="skip-link" href="#main">Skip to content</a>
+    <a className="skip-link" href="#main">{t('nav.skip')}</a>
     <header className="topbar">
-      <Link className="brand" to="/" aria-label="QuizBlast home"><BrandMark/><span>quizblast<span className="brand-period">.</span></span></Link>
+      <Link className="brand" to="/" aria-label={t('nav.home')}><BrandMark/><span>quizblast<span className="brand-period">.</span></span></Link>
       <nav id="main-navigation" ref={navRef} className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
-        <NavLink to="/discover">Discover</NavLink>
-        <NavLink to="/create">Create</NavLink>
-        {user && <NavLink to="/me">My quizzes</NavLink>}
-        <NavLink to="/settings">Settings</NavLink>
-        {user && <NavLink to="/account" className="mobile-only-nav">Edit account</NavLink>}
+        <NavLink to="/discover">{t('nav.discover')}</NavLink>
+        <NavLink to="/create">{t('nav.create')}</NavLink>
+        {user && <NavLink to="/me">{t('nav.myQuizzes')}</NavLink>}
+        <NavLink to="/settings">{t('nav.settings')}</NavLink>
+        {user && <NavLink to="/account" className="mobile-only-nav">{t('nav.editAccount')}</NavLink>}
       </nav>
       <div className="topbar-actions">
         <AudioControl/>
-        <button type="button" className="icon-button theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}><Icon name={dark ? 'sun' : 'moon'} size={19}/></button>
+        <button type="button" className="icon-button theme-toggle" onClick={toggleTheme} aria-label={dark ? t('theme.toLight') : t('theme.toDark')}><Icon name={dark ? 'sun' : 'moon'} size={19}/></button>
         {user ? <>
-          <Link className="account-chip" to="/account" aria-label={`Account settings for ${user.displayName}`}><Avatar name={user.displayName} src={user.avatarUrl} className="account-avatar"/><span className="account-name">{user.displayName}</span></Link>
-          <button type="button" className="icon-button signout" onClick={() => void signOut()} aria-label="Sign out"><Icon name="logout" size={18}/></button>
-        </> : <Link className="login-link" to="/login">Log in <Icon name="arrow" size={17}/></Link>}
-        <button ref={menuButtonRef} type="button" className="mobile-menu icon-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-controls="main-navigation" aria-expanded={menuOpen}><Icon name={menuOpen ? 'close' : 'menu'}/></button>
+          <Link className="account-chip" to="/account" aria-label={t('nav.accountFor', { name: user.displayName })}><Avatar name={user.displayName} src={user.avatarUrl} className="account-avatar"/><span className="account-name">{user.displayName}</span></Link>
+          <button type="button" className="icon-button signout" onClick={() => void signOut()} aria-label={t('nav.signOut')}><Icon name="logout" size={18}/></button>
+        </> : <Link className="login-link" to="/login">{t('nav.login')} <Icon name="arrow" size={17}/></Link>}
+        <button ref={menuButtonRef} type="button" className="mobile-menu icon-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')} aria-controls="main-navigation" aria-expanded={menuOpen}><Icon name={menuOpen ? 'close' : 'menu'}/></button>
       </div>
     </header>
     <main id="main" className="main-content" tabIndex={-1}><Outlet/></main>
     <footer className="site-footer">
-      <Link className="footer-brand" to="/"><BrandMark size={25}/> QuizBlast</Link>
-      <span>Make the room think.</span>
+      <Link className="footer-brand" to="/" aria-label={t('nav.home')}><BrandMark size={25}/> QuizBlast</Link>
+      <span>{t('footer.tagline')}</span>
       <nav className="footer-links" aria-label="Footer navigation">
-        <Link to="/discover">Browse quizzes</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/cookies">Cookies</Link><Link to="/community-guidelines">Community guidelines</Link><Link to="/settings">Settings</Link>{user && <Link to="/account">Account</Link>}
+        <Link to="/discover">{t('footer.browse')}</Link><Link to="/terms">{t('footer.terms')}</Link><Link to="/privacy">{t('footer.privacy')}</Link><Link to="/cookies">{t('footer.cookies')}</Link><Link to="/community-guidelines">{t('footer.guidelines')}</Link><Link to="/settings">{t('nav.settings')}</Link>{user && <Link to="/account">{t('footer.account')}</Link>}
       </nav>
-      <a className="footer-vebox" href="https://vebox.uz" target="_blank" rel="noopener noreferrer" aria-label="By Vebox — opens in a new tab">By Vebox <Icon name="external" size={14}/></a>
+      <a className="footer-vebox" href="https://vebox.uz" target="_blank" rel="noopener noreferrer" aria-label={t('footer.byVebox')}>By Vebox <Icon name="external" size={14}/></a>
       <small>© {new Date().getFullYear()} QuizBlast</small>
     </footer>
-    {needRefresh && <div className="update-toast" role="status"><span>A better QuizBlast is ready.</span><Button onClick={() => void updateServiceWorker(true)}>Refresh</Button></div>}
+    {needRefresh && <div className="update-toast" role="status"><span>{t('footer.updateReady')}</span><Button onClick={() => void updateServiceWorker(true)}>{t('footer.refresh')}</Button></div>}
   </div>;
 }
 
 export function MinimalLayout() {
   useEffect(() => { initPreferences(); }, []);
-  return <main className="game-shell"><AudioControl/><Outlet/></main>;
+  return <main id="main" tabIndex={-1} className="game-shell"><AudioControl/><Outlet/></main>;
 }

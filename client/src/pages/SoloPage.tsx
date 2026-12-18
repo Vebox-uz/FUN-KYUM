@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { calculatePracticePoints, isCorrectAnswer, prepareRoundQuestions } from '../lib/gameRules';
 import { audio } from '../lib/audio';
 import useSWR from 'swr';
 import { api } from '../lib/api';
-import { seedQuizzes } from '../data/seed';
+import { loadSeedQuizzes } from '../data/seedLibrary';
 import { getQuizArtwork, isDemoQuiz } from '../data/demoArtwork';
 import { recordDemoQuizPlay, useDemoEngagement } from '../lib/demoEngagement';
 import type { AnswerValue, Quiz, QuizQuestion } from '../types';
@@ -16,7 +16,10 @@ import { Icon } from '../components/Icon';
 
 export default function SoloPage() {
   const { id = '' } = useParams();
-  const { data: loadedQuiz } = useSWR<Quiz>(`/quizzes/${id}`, async () => { try { return await api.quiz(id); } catch { const local = seedQuizzes.find((item) => item.id === id); if (!local) throw new Error('Quiz not found.'); return local; } });
+  const [searchParams] = useSearchParams();
+  const { pathname } = useLocation();
+  const isHomework = pathname.startsWith('/challenge') || searchParams.get('mode') === 'homework';
+  const { data: loadedQuiz } = useSWR<Quiz>(`/quizzes/${id}`, async () => { try { return await api.quiz(id); } catch { const local = (await loadSeedQuizzes()).find((item) => item.id === id); if (!local) throw new Error('Quiz not found.'); return local; } });
   const quiz = useDemoEngagement(loadedQuiz);
   const playCounted = useRef(false);
   const [phase, setPhase] = useState<'setup' | 'playing'>('setup');
@@ -139,7 +142,7 @@ export default function SoloPage() {
               {customCover && <ProgressiveImage src={customCover} alt="" fit="cover" className="quiz-art-cover"/>}
             </div>
             <div>
-              <span className="eyebrow">SOLO PRACTICE · NO TIMER</span>
+              <span className="eyebrow">{isHomework ? 'HOMEWORK MODE · NO TIMER' : 'SOLO PRACTICE · NO TIMER'}</span>
               <h1>{quiz.title}</h1>
               <p>{allQuestions.length} {allQuestions.length === 1 ? 'question' : 'questions'} · {quiz.category} · {quiz.difficulty}</p>
             </div>
@@ -151,8 +154,8 @@ export default function SoloPage() {
             onChange={({ count, shuffle: nextShuffle }) => { setRoundCount(count); setShuffle(nextShuffle); }}
           />
           <div className="solo-setup-actions">
-            <Button onClick={() => startRound()}>Start practice <Icon name="play"/></Button>
-            <span><Icon name="clock" size={15}/> Learn at your own pace</span>
+            <Button onClick={() => startRound()}>{isHomework ? 'Start homework' : 'Start practice'} <Icon name="play"/></Button>
+            <span><Icon name="clock" size={15}/> {isHomework ? 'Learn at your own pace. Explanations appear after each question' : 'Practice mode shows the answer after every question'}</span>
           </div>
         </div>
       </section>
@@ -202,7 +205,7 @@ export default function SoloPage() {
       })}</div>}
       {question.type === 'type_answer' && <label className="solo-input-label">Your answer<input autoFocus value={typeof answer === 'string' ? answer : ''} onChange={(event) => setAnswer(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submit(); }} disabled={checked} placeholder="Type it out…" maxLength={120}/></label>}
       {question.type === 'number_guess' && <label className="solo-input-label">Your number<input type="number" value={typeof answer === 'number' ? answer : ''} onChange={(event) => setAnswer(event.target.value === '' ? null : Number(event.target.value))} disabled={checked} placeholder="Make a guess"/></label>}
-      {checked && <div className={`solo-feedback ${correct ? 'feedback-correct' : 'feedback-wrong'}`} role="status"><Icon name={correct ? 'check' : 'info'}/><div><strong>{correct ? (streak >= 3 ? `On fire! ${streak} in a row.` : 'Nailed it.') : 'Not quite — now you know.'}</strong><span>{question.explanation || correctAnswer(question)}</span></div></div>}
+      {checked && <div className={`solo-feedback ${correct ? 'feedback-correct' : 'feedback-wrong'}`} role="status"><Icon name={correct ? 'check' : 'info'}/><div><strong>{correct ? (streak >= 3 ? `On fire! ${streak} in a row.` : 'Nailed it.') : 'Not quite, now you know.'}</strong><span>{question.explanation || correctAnswer(question)}</span></div></div>}
       <div className="solo-question-actions">{checked ? <Button onClick={next}>{index + 1 === questions.length ? 'See your score' : 'Next question'} <Icon name="arrow"/></Button> : <Button disabled={!selectionReady} onClick={submit}>Check answer <Icon name="arrow"/></Button>}<span><Icon name="clock" size={15}/> No timer in practice</span></div>
     </div>
   </section>;
