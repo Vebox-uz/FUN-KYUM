@@ -18,7 +18,7 @@ const STRIPPED_REQUEST_HEADERS = new Set([
 ]);
 
 const DOT_SEGMENT_RE = /(?:^|\/)\.{1,2}(?:\/|$)/;
-const STATIC_ASSET_PREFIXES = ['/assets/', '/audio/', '/icons/', '/images/'];
+const STATIC_ASSET_PREFIXES = ['/assets/', '/audio/', '/avatars/', '/fonts/', '/icons/', '/images/', '/og/'];
 const STATIC_ASSET_EXT_RE = /\.(?:css|js|mjs|cjs|map|json|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|mp3|ogg|wav|mp4|webm|pdf|txt|xml|webmanifest|wasm)$/i;
 const HTML_EXTENSION_RE = /\.html?$/i;
 

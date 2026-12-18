@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '../lib/api';
 import { audio } from '../lib/audio';
-import { seedQuizzes } from '../data/seed';
+import { loadSeedQuizzes } from '../data/seedLibrary';
 import { getQuizArtwork, isDemoQuiz } from '../data/demoArtwork';
 import { recordDemoQuizPlay, useDemoEngagement } from '../lib/demoEngagement';
 import { awardClassroomPoint, classroomResult, teamForTurn, type ClassroomScores, type ClassroomTeamIndex } from '../lib/classroomGame';
@@ -22,7 +22,7 @@ export default function ClassroomPage() {
   const { data: loadedQuiz, error } = useSWR<Quiz>(`/quizzes/${id}`, async () => {
     try { return await api.quiz(id); }
     catch {
-      const local = seedQuizzes.find((item) => item.id === id);
+      const local = (await loadSeedQuizzes()).find((item) => item.id === id);
       if (local) return local;
       throw new Error('This quiz could not be loaded.');
     }
@@ -172,7 +172,7 @@ export default function ClassroomPage() {
       <section className="classroom-setup-intro">
         <span className="eyebrow">CLASSROOM MODE · NO PLAYER DEVICES</span>
         <h1>Two teams.<br/><em>One teacher screen.</em></h1>
-        <p>Read each question aloud, listen to the team's answer, and enter it here. Teams take turns on this computer—there are no PINs, join links, or student logins.</p>
+        <p>Read each question aloud, listen to the team's answer, and enter it here. Teams take turns on this computer, with no PINs, join links, or student logins.</p>
         <div className="classroom-quiz-preview"><div className="classroom-quiz-art" style={artwork ? { backgroundImage: `url("${artwork}")` } : undefined} aria-hidden="true">{customCover && <ProgressiveImage src={customCover} thumbSrc={quiz.coverThumbUrl && quiz.coverThumbUrl !== customCover ? quiz.coverThumbUrl : undefined} alt="" fit="cover" className="quiz-art-cover"/>}</div><div><span className="eyebrow">YOUR QUIZ</span><strong>{quiz.title}</strong><span>{questions.length} questions · {quiz.category}</span></div></div>
       </section>
       <section className="classroom-setup-card">

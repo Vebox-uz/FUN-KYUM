@@ -5,7 +5,7 @@ import type { PlayerSummary, QuizQuestion } from '../types';
 const API_ORIGIN = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '');
 const SESSION_KEY = 'quizblast:live-session:v1';
 
-export type LiveSession = { role: 'host' | 'player'; pin: string; roomId: string; token: string; hostToken?: string; nickname?: string };
+export type LiveSession = { role: 'host' | 'player'; pin: string; roomId: string; token: string; hostToken?: string; nickname?: string; avatar?: string };
 export type LiveSocketOptions = {
   resume?: boolean;
   role?: 'host' | 'player';
@@ -85,6 +85,8 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     players?: PlayerSummary[];
     liveCount?: number;
     state?: string;
+    autoMode?: boolean;
+    autoAt?: number | null;
   }) => {
     const current = useGame.getState();
     // Never revert an active round, podium, or closed screen back to the lobby when
@@ -106,10 +108,12 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
       questionCount: typeof data.questionCount === 'number' ? data.questionCount : current.questionCount,
       coverImageUrl: data.coverImageUrl !== undefined ? data.coverImageUrl : current.coverImageUrl,
       coverThumbUrl: data.coverThumbUrl !== undefined ? data.coverThumbUrl : current.coverThumbUrl,
-      players: data.players ?? current.players
+      players: data.players ?? current.players,
+      autoMode: typeof data.autoMode === 'boolean' ? data.autoMode : current.autoMode,
+      autoAt: data.autoAt !== undefined ? data.autoAt : current.autoAt
     });
   };
-  const onCountdown = (data: { endsAt: number; serverNow: number; questionIndex?: number; questionCount?: number }) => {
+  const onCountdown = (data: { endsAt: number; serverNow: number; questionIndex?: number; questionCount?: number; autoMode?: boolean; autoAt?: number | null }) => {
     const current = useGame.getState();
     if (current.phase === 'closed') return;
     useGame.getState().set({
@@ -118,6 +122,8 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
       serverOffset: data.serverNow - Date.now(),
       ...(typeof data.questionIndex === 'number' ? { questionIndex: data.questionIndex } : {}),
       ...(typeof data.questionCount === 'number' ? { questionCount: data.questionCount } : {}),
+      ...(typeof data.autoMode === 'boolean' ? { autoMode: data.autoMode } : {}),
+      autoAt: null,
       answered: false,
       myAnswer: null,
       explanation: null,
@@ -139,10 +145,10 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     if (current.phase === 'closed' || current.phase === 'podium') return;
     useGame.getState().set({ phase: 'locked', explanation: data.explanation ?? null });
   };
-  const onResults = (data: { explanation?: string; leaderboard?: PlayerSummary[]; score?: number; rank?: number; streak?: number; wasCorrect?: boolean; correctAnswer?: string | string[] | number }) => {
+  const onResults = (data: { explanation?: string; leaderboard?: PlayerSummary[]; score?: number; rank?: number; streak?: number; wasCorrect?: boolean; correctAnswer?: string | string[] | number; autoMode?: boolean; autoAt?: number | null }) => {
     const current = useGame.getState();
     if (current.phase === 'closed' || current.phase === 'podium') return;
-    useGame.getState().set({ phase: 'results', explanation: data.explanation ?? null, leaderboard: data.leaderboard ?? current.leaderboard, score: data.score ?? current.score, rank: data.rank ?? current.rank, streak: data.streak ?? current.streak, wasCorrect: data.wasCorrect ?? false, correctAnswer: data.correctAnswer ?? current.correctAnswer });
+    useGame.getState().set({ phase: 'results', explanation: data.explanation ?? null, leaderboard: data.leaderboard ?? current.leaderboard, score: data.score ?? current.score, rank: data.rank ?? current.rank, streak: data.streak ?? current.streak, wasCorrect: data.wasCorrect ?? false, correctAnswer: data.correctAnswer ?? current.correctAnswer, autoMode: typeof data.autoMode === 'boolean' ? data.autoMode : current.autoMode, autoAt: data.autoAt !== undefined ? data.autoAt : current.autoAt });
   };
   const onLeaderboard = (data: { leaderboard: PlayerSummary[] }) => {
     const current = useGame.getState();
@@ -155,12 +161,26 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     const mine = data.leaderboard.find((player) => player.id === current.playerId);
     useGame.getState().set({ phase: 'podium', leaderboard: data.leaderboard, error: null, ...(mine ? { score: mine.score, rank: mine.rank } : {}) });
   };
-  const onResumed = (data: { endsAt?: number | null; serverNow?: number }) => {
+  const onResumed = (data: { endsAt?: number | null; serverNow?: number; autoMode?: boolean; autoAt?: number | null }) => {
     const current = useGame.getState();
     if (current.phase === 'closed' || current.phase === 'podium') return;
     if (typeof data.endsAt === 'number') {
       useGame.getState().set({ endsAt: data.endsAt, serverOffset: (data.serverNow ?? Date.now()) - Date.now() });
     }
+    if (typeof data.autoMode === 'boolean' || data.autoAt !== undefined) {
+      useGame.getState().set({
+        ...(typeof data.autoMode === 'boolean' ? { autoMode: data.autoMode } : {}),
+        ...(data.autoAt !== undefined ? { autoAt: data.autoAt } : {})
+      });
+    }
+  };
+  const onAuto = (data: { autoMode?: boolean; autoAt?: number | null }) => {
+    const current = useGame.getState();
+    if (current.phase === 'closed' || current.phase === 'podium') return;
+    useGame.getState().set({
+      autoMode: typeof data.autoMode === 'boolean' ? data.autoMode : current.autoMode,
+      autoAt: data.autoAt !== undefined ? data.autoAt : current.autoAt
+    });
   };
   const onClosed = (data: { reason?: string }) => {
     clearLiveSession();
@@ -180,6 +200,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
   socket.on('leaderboard:update', onLeaderboard);
   socket.on('game:podium', onPodium);
   socket.on('game:resumed', onResumed);
+  socket.on('game:auto', onAuto);
   socket.on('room:closed', onClosed);
   socket.on('error:event', onError);
   socket.on('session:replaced', onReplaced);
@@ -206,6 +227,8 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
       streak?: number;
       coverImageUrl?: string | null;
       coverThumbUrl?: string | null;
+      autoMode?: boolean;
+      autoAt?: number | null;
     }>(socket, 'session:resume', { roomId: session.roomId, token: session.token, role: session.role })
       .then((restored) => {
         if (seq !== resumeSeq) return;
@@ -231,6 +254,9 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
           questionCount: typeof restored.questionCount === 'number' ? restored.questionCount : latest.questionCount,
           coverImageUrl: restored.coverImageUrl !== undefined ? restored.coverImageUrl : latest.coverImageUrl,
           coverThumbUrl: restored.coverThumbUrl !== undefined ? restored.coverThumbUrl : latest.coverThumbUrl,
+          myAvatar: session.avatar ?? latest.myAvatar,
+          autoMode: typeof restored.autoMode === 'boolean' ? restored.autoMode : latest.autoMode,
+          autoAt: restored.autoAt !== undefined ? restored.autoAt : latest.autoAt,
           score: restored.score ?? latest.score,
           rank: restored.rank ?? latest.rank,
           streak: restored.streak ?? latest.streak,
@@ -272,7 +298,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     socket.off('disconnect', onDisconnect);
     socket.off('lobby:update', onLobby); socket.off('game:countdown', onCountdown); socket.off('question:show', onQuestion);
     socket.off('question:locked', onLocked); socket.off('question:results', onResults); socket.off('leaderboard:update', onLeaderboard);
-    socket.off('game:podium', onPodium); socket.off('game:resumed', onResumed); socket.off('room:closed', onClosed);
+    socket.off('game:podium', onPodium); socket.off('game:resumed', onResumed); socket.off('game:auto', onAuto); socket.off('room:closed', onClosed);
     socket.off('error:event', onError); socket.off('session:replaced', onReplaced);
   };
 }

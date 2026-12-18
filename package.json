@@ -2,7 +2,9 @@
   "name": "quizblast",
   "version": "0.1.0",
   "private": true,
-  "workspaces": ["client"],
+  "workspaces": [
+    "client"
+  ],
   "scripts": {
     "dev": "npm --workspace client run dev -- --host 0.0.0.0",
     "build": "npm --workspace client run build",
@@ -14,5 +16,7 @@
   "overrides": {
     "glob": "15.0.5"
   },
-  "engines": { "node": ">=20.19 <23" }
+  "engines": {
+    "node": ">=20.19 <23"
+  }
 }

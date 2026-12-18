@@ -50,6 +50,7 @@ QuizBlast validates imports strictly and **rejects unknown fields**. Output a si
 | `difficulty` | Yes | `string` | `"easy"`, `"medium"`, `"hard"`, or `"expert"` |
 | `visibility` | Yes | `string` | `"private"` *(recommended default for review)*, `"unlisted"`, or `"public"` |
 | `background` | No | `string` | One of the **20 exact room themes** below (default `"orbit"`) |
+| `language` | No | `string` | Content language code: `en`, `uz`, `ru`, `es`, `fr`, `de`, `pt`, `tr`, `ar`, or `hi` (default `"en"`) |
 | `coverImageUrl` | No | `string` | Optional direct public `https://` image URL (max `2048` chars). Omit if unused. |
 | `questions` | Yes | `array` | **1 to 50** question objects |
 

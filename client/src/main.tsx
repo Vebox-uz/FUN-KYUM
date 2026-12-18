@@ -91,6 +91,7 @@ const router = createBrowserRouter([
     { path: 'discover', element: routed(<DiscoverPage/>) },
     { path: 'quiz/:id', element: routed(<QuizPage/>) },
     { path: 'solo/:id', element: routed(<SoloPage/>) },
+    { path: 'challenge/:id', element: routed(<SoloPage/>) },
     { path: 'create', element: routed(<RequireAuth><EditorPage/></RequireAuth>) },
     { path: 'edit/:id', element: routed(<RequireAuth><EditorPage/></RequireAuth>) },
     { path: 'me', element: routed(<RequireAuth><DashboardPage/></RequireAuth>) },
@@ -115,3 +116,9 @@ const router = createBrowserRouter([
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><Root/></React.StrictMode>);
+
+if (typeof window !== 'undefined') {
+  void import('./lib/loading').then(({ scheduleIdle, warmSeedLibrary }) => {
+    scheduleIdle(() => { void warmSeedLibrary(); }, 1200);
+  });
+}

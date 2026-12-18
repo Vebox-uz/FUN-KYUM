@@ -41,7 +41,7 @@ export function SkeletonCard() {
 
 export function StatusBanner({ online, message }: { online: boolean; message?: string }) {
   if (online) return null;
-  return <div className="status-banner" role="status"><Icon name="wifi"/><span>{message ?? 'Connection interrupted — reconnecting automatically.'}</span></div>;
+  return <div className="status-banner" role="status"><Icon name="wifi"/><span>{message ?? 'Connection interrupted. Reconnecting automatically.'}</span></div>;
 }
 
 export function Countdown({ endsAt, serverOffset = 0 }: { endsAt: number | null; serverOffset?: number }) {

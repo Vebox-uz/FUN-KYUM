@@ -27,6 +27,9 @@ type GameState = {
   streak: number;
   wasCorrect: boolean;
   correctAnswer: string | string[] | number | null;
+  autoMode: boolean;
+  autoAt: number | null;
+  myAvatar: string | null;
   set: (values: Partial<Omit<GameState, 'set' | 'reset'>>) => void;
   reset: () => void;
 };
@@ -35,7 +38,8 @@ const initial = {
   phase: 'idle' as GamePhase, pin: null, roomId: null, title: '', coverImageUrl: null, coverThumbUrl: null, nickname: '', playerId: null,
   players: [], question: null, questionIndex: 0, questionCount: 0, endsAt: null,
   serverOffset: 0, answered: false, myAnswer: null, explanation: null, leaderboard: [], error: null,
-  score: 0, rank: 0, streak: 0, wasCorrect: false, correctAnswer: null
+  score: 0, rank: 0, streak: 0, wasCorrect: false, correctAnswer: null,
+  autoMode: false, autoAt: null, myAvatar: null
 };
 
 export const useGame = create<GameState>((set) => ({

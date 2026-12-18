@@ -13,6 +13,11 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/dm-mono": "^5.3.1",
+    "jsqr": "^1.4.0",
+    "ldrs": "^1.1.9",
     "qrcode.react": "4.2.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",

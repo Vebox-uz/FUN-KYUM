@@ -58,6 +58,7 @@ export interface Quiz {
   owner: QuizOwner;
   updatedAt: string;
   background?: string;
+  language?: string;
   coverImageUrl?: string;
   coverThumbUrl?: string;
 }
@@ -72,6 +73,7 @@ export interface User {
 export interface PlayerSummary {
   id: string;
   nickname: string;
+  avatar?: string | null;
   connected: boolean;
   score: number;
   answered: boolean;
@@ -100,6 +102,7 @@ export interface QuizDraft {
   difficulty: Difficulty;
   visibility: Visibility;
   background?: string;
+  language?: string;
   coverImageUrl?: string;
   coverThumbUrl?: string;
   questions: QuizQuestion[];

@@ -505,7 +505,7 @@ export default function AiQuizGuideModal({
                   <Icon name="check" size={18} />
                   <div>
                     <strong>Ready to import:</strong> {preview.importedCount} {preview.importedCount === 1 ? 'question' : 'questions'}
-                    {mode === 'replace' ? ` — “${preview.draft.title}”` : ' will be added to this quiz'}.
+                    {mode === 'replace' ? ` (“${preview.draft.title}”)` : ' will be added to this quiz'}.
                     {preview.warnings.length > 0 && (
                       <ul>
                         {preview.warnings.map((w, i) => <li key={i}>{w}</li>)}

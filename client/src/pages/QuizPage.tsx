@@ -3,12 +3,13 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../state/auth';
-import { seedQuizzes } from '../data/seed';
+import { loadSeedQuizzes } from '../data/seedLibrary';
 import { getQuizArtwork, isDemoQuiz } from '../data/demoArtwork';
 import { setDemoQuizLiked, useDemoEngagement } from '../lib/demoEngagement';
 import { Icon } from '../components/Icon';
 import { Avatar, ProgressiveImage } from '../components/Media';
 import { Button, PageTitle, formatCount } from '../components/UI';
+import { QUIZ_LANGUAGES } from '../i18n/locales';
 import type { Quiz } from '../types';
 
 export default function QuizPage() {
@@ -18,7 +19,7 @@ export default function QuizPage() {
   const { mutate: mutateCache } = useSWRConfig();
   const [notice, setNotice] = useState('');
   const { data: loadedQuiz, mutate } = useSWR<Quiz>(`/quizzes/${id}`, async () => {
-    const local = isDemoQuiz(id) ? seedQuizzes.find((item) => item.id === id) : undefined;
+    const local = isDemoQuiz(id) ? (await loadSeedQuizzes()).find((item) => item.id === id) : undefined;
     if (local) {
       try {
         const results = await api.quizzes(`?search=${encodeURIComponent(local.title)}&limit=5`);
@@ -27,7 +28,9 @@ export default function QuizPage() {
           const live = await api.quiz(match.id);
           await mutateCache(`/quizzes/${live.id}`, live, { revalidate: false });
           navigate(`/quiz/${encodeURIComponent(live.id)}`, { replace: true });
-          return live;
+          // Stay pending so the offline copy never flashes while the router
+          // swaps to the live quiz URL (the next key resolves from cache).
+          return new Promise<Quiz>(() => undefined);
         }
       } catch {
         // Fall back to the cached copy when the server is unreachable.
@@ -60,11 +63,14 @@ export default function QuizPage() {
   const host = () => navigate(`/host/new?quizId=${encodeURIComponent(quiz.id)}`);
   const solo = () => navigate(`/solo/${encodeURIComponent(quiz.id)}`);
   const classroom = () => navigate(`/classroom/${encodeURIComponent(quiz.id)}`);
+  const homework = () => navigate(`/challenge/${encodeURIComponent(quiz.id)}`);
+  const languageLabel = QUIZ_LANGUAGES.find((item) => item.id === (quiz.language ?? 'en'))?.label ?? 'English';
   return <article className="quiz-detail-page">
     <Link className="back-link" to="/discover"><Icon name="back" size={17}/> All quizzes</Link>
-    <div className={`quiz-detail-hero theme-${quiz.background ?? 'orbit'}`}><div className={`detail-art ${hasMedia ? 'has-artwork' : ''}`} style={artwork ? { backgroundImage: `url("${artwork}")` } : undefined}>{customCover && <ProgressiveImage src={customCover} thumbSrc={quiz.coverThumbUrl} alt="" fit="cover" className="quiz-art-cover" priority/>}<span className="art-orbit"/><span className="art-spark">✳</span><span className="detail-big-number">{String(quiz.questions.length).padStart(2, '0')}</span></div><div className="detail-headline"><div className="quiz-card-meta"><span>{quiz.category}</span><span className={`difficulty difficulty-${quiz.difficulty}`}>{quiz.difficulty} level</span></div><h1>{quiz.title}</h1><p>{quiz.description}</p><div className="detail-owner"><Avatar name={quiz.owner.name} src={quiz.owner.avatarUrl} className="owner-avatar"/><span>By <strong>{quiz.owner.name}</strong>{quiz.owner.verified && <span className="verified-mark" title="Verified publisher"> ✓</span>}</span></div></div></div>
-    <div className="detail-actions"><Button disabled={isOfflineCopy} title={isOfflineCopy ? 'Live hosting is available once you are connected to the server.' : undefined} onClick={host}><Icon name="users"/> Host a live game</Button><Button variant="secondary" onClick={classroom}><Icon name="users"/> Classroom teams</Button><Button variant="secondary" onClick={solo}><Icon name="play"/> Practice solo</Button><button className={`like-action ${quiz.liked ? 'is-liked' : ''}`} onClick={() => void like()} aria-pressed={!!quiz.liked}><Icon name="heart"/>{formatCount(quiz.likeCount)} <span>{quiz.liked ? 'Liked' : 'Like round'}</span></button><div className="quiz-stats"><span><Icon name="play"/>{formatCount(quiz.playCount)} plays</span><span><Icon name="clock"/>{Math.max(2, Math.round(quiz.questions.length * 0.4))} min</span></div></div>
+    <div className={`quiz-detail-hero theme-${quiz.background ?? 'orbit'}`}><div className={`detail-art ${hasMedia ? 'has-artwork' : ''}`} style={artwork ? { backgroundImage: `url("${artwork}")` } : undefined}>{customCover && <ProgressiveImage src={customCover} thumbSrc={quiz.coverThumbUrl} alt="" fit="cover" className="quiz-art-cover" priority/>}<span className="art-orbit"/><span className="art-spark">✳</span><span className="detail-big-number">{String(quiz.questions.length).padStart(2, '0')}</span></div><div className="detail-headline"><div className="quiz-card-meta"><span>{quiz.category}</span><span className={`difficulty difficulty-${quiz.difficulty}`}>{quiz.difficulty} level</span><span className="lang-chip" title="Quiz language">{languageLabel}</span></div><h1>{quiz.title}</h1><p>{quiz.description}</p><div className="detail-owner"><Avatar name={quiz.owner.name} src={quiz.owner.avatarUrl} className="owner-avatar"/><span>By <strong>{quiz.owner.name}</strong>{quiz.owner.verified && <span className="verified-mark" title="Verified publisher"> ✓</span>}</span></div></div></div>
+    <div className="detail-actions"><Button disabled={isOfflineCopy} title={isOfflineCopy ? 'Live hosting is available once you are connected to the server.' : undefined} onClick={host}><Icon name="users"/> Host a live game</Button><Button variant="secondary" onClick={classroom}><Icon name="users"/> Classroom teams</Button><Button variant="secondary" onClick={homework}><Icon name="book"/> Assign as homework</Button><Button variant="secondary" onClick={solo}><Icon name="play"/> Practice solo</Button><button className={`like-action ${quiz.liked ? 'is-liked' : ''}`} onClick={() => void like()} aria-pressed={!!quiz.liked}><Icon name="heart"/>{formatCount(quiz.likeCount)} <span>{quiz.liked ? 'Liked' : 'Like round'}</span></button><div className="quiz-stats"><span><Icon name="play"/>{formatCount(quiz.playCount)} plays</span><span><Icon name="clock"/>{Math.max(2, Math.round(quiz.questions.length * 0.4))} min</span></div></div>
     <p className="classroom-mode-note" role="note"><Icon name="users" size={16}/> Classroom mode is controlled from the teacher’s computer: two teams take turns on one screen. No student devices, PINs, or join flow.</p>
+    <p className="homework-mode-note" role="note"><Icon name="book" size={16}/> Homework mode is a self-paced round with no timer. Share the quiz link; students answer on their own time and see explanations as they go. <Link to={`/challenge/${encodeURIComponent(quiz.id)}`}>Open in homework mode</Link></p>
     {isOfflineCopy && <p className="offline-availability-note" role="note"><Icon name="info" size={16}/> You are currently viewing a cached copy of this quiz offline. Solo practice and classroom teams are ready; live hosting requires a connection.</p>}
     {notice && <p className="inline-error" role="alert">{notice}</p>}
     <div className="detail-columns"><section><p className="eyebrow">A LOOK INSIDE</p><h2>Question preview</h2><div className="question-preview-list">{introQuestions.map((question, index) => <div className="question-preview" key={question.id}><span className="question-number">{String(index + 1).padStart(2, '0')}</span><div><strong>{question.prompt}</strong><span>{question.type.replaceAll('_', ' ')} · {question.timerSeconds}s{question.imageUrl ? ' · image' : ''}</span></div>{question.imageUrl && <ProgressiveImage src={question.imageThumbUrl || question.imageUrl} alt="" fit="cover" className="question-preview-thumb"/>}<Icon name="chevron" size={18}/></div>)}</div><p className="detail-note"><Icon name="lock" size={16}/> Answers stay hidden until each live question closes.</p></section>

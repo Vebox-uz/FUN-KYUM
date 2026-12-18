@@ -1,5 +1,6 @@
 import { backgrounds } from '../data/backgrounds';
-import { categories } from '../data/seed';
+import { normalizeQuizLanguage } from '../i18n/locales';
+import { categories } from '../data/categories';
 import { isValidPublicImageUrl } from './images';
 import type { AnswerValue, Difficulty, QuestionOption, QuestionType, QuizDraft, QuizQuestion, Visibility } from '../types';
 
@@ -276,7 +277,7 @@ function normalizeQuestion(raw: unknown, index: number, warnings: string[]): Qui
     throw new Error(`${label} (${type}) needs at least 2 answer options.`);
   }
   if (type === 'image' && !imageUrl) {
-    warnings.push(`${label} is an image question without a valid imageUrl — upload or paste one before saving.`);
+    warnings.push(`${label} is an image question without a valid imageUrl. Upload or paste one before saving.`);
   }
 
   if (type === 'multi_select') {
@@ -388,6 +389,8 @@ export function parseImportedQuizJson(rawText: string, current: QuizDraft, mode:
 
   const rawBg = asString(obj?.background).toLowerCase();
   const background = BACKGROUND_SET.has(rawBg) ? rawBg : 'orbit';
+  const rawLanguage = asString(obj?.language).toLowerCase();
+  const language = normalizeQuizLanguage(rawLanguage);
   if (obj?.background && !BACKGROUND_SET.has(rawBg)) {
     warnings.push(`Unknown room theme “${String(obj.background)}” was changed to “orbit”.`);
   }
@@ -403,6 +406,7 @@ export function parseImportedQuizJson(rawText: string, current: QuizDraft, mode:
       difficulty,
       visibility,
       background,
+      language,
       ...(coverImageUrl ? { coverImageUrl } : {}),
       ...(coverThumbUrl ? { coverThumbUrl } : {}),
       questions: normalized
@@ -458,6 +462,7 @@ export function sanitizeDraftForApi(draft: QuizDraft): QuizDraft {
     difficulty: draft.difficulty,
     visibility: draft.visibility,
     background: draft.background || 'orbit',
+    language: normalizeQuizLanguage(draft.language),
     ...(coverImageUrl ? { coverImageUrl } : {}),
     ...(coverThumbUrl ? { coverThumbUrl } : {}),
     questions
@@ -471,6 +476,7 @@ export const SAMPLE_IMPORT_QUIZ = {
   difficulty: 'medium',
   visibility: 'private',
   background: 'orbit',
+  language: 'en',
   coverImageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg',
   questions: [
     {

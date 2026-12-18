@@ -47,6 +47,7 @@ QuizBlast import paytida **ortiqcha (noma’lum) maydonlarni rad etadi**. Faqat 
   `General Knowledge`, `Science`, `Nature & Animals`, `Geography`, `History`, `Technology & Coding`, `Math & Logic`, `Movies & Music`, `Sports`, `Food & Cooking`, `Language & Words`, `Riddles & Brain Teasers`, `Fun Facts`, `Space`, `Art & Culture`, `Internet & Memes`
 - `difficulty` *(majburiy, string)*: `"easy"`, `"medium"`, `"hard"` yoki `"expert"`
 - `visibility` *(majburiy, string)*: `"private"` *(tekshirib olish uchun tavsiya etiladi)*, `"unlisted"` yoki `"public"`
+- `language` *(ixtiyoriy, string)*: savollar tili kodi: `en`, `uz`, `ru`, `es`, `fr`, `de`, `pt`, `tr`, `ar`, yoki `hi` (sukut bo‘yicha `"en"`).
 - `background` *(ixtiyoriy, string)*: quyidagi **20 ta mavzudan** biri:
   `orbit`, `garden`, `wave`, `arcade`, `candy`, `jungle`, `sunset`, `science`, `city`, `sports`, `doodle`, `citrus`, `rainbow`, `crystal`, `desert`, `lava`, `clouds`, `music`, `ocean`, `blueprint`
 - `coverImageUrl` *(ixtiyoriy, string)*: to‘g‘ridan-to‘g‘ri ochiq `https://` rasm URL (maks. `2048` belgi).
