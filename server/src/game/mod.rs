@@ -5,7 +5,7 @@ use rand::{rngs::OsRng, seq::SliceRandom, Rng, RngCore};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
-use socketioxide::SocketIo;
+use socketioxide::{extract::SocketRef, socket::Sid, SocketIo};
 use sqlx::PgPool;
 use std::{collections::{HashMap, HashSet}, sync::Arc, time::Duration};
 use subtle::ConstantTimeEq;
@@ -119,6 +119,8 @@ impl RoomManager {
             host_disconnected_at: None, paused_at: None, resume_phase: None, ends_at_ms: None, locked: false, history_saved: false, question_index: 0, round_token: 0,
             players: HashMap::new(), blocked_names: HashSet::new(), blocked_ip_hashes: HashSet::new()
         };
+        let socket = self.socket_by_sid(sid).ok_or(AppError::Unavailable)?;
+        socket.join(id.to_string()).map_err(|_| AppError::Unavailable)?;
         self.inner.rooms.insert(id, Arc::new(Mutex::new(state)));
         self.inner.pins.insert(pin.clone(), id);
         self.inner.host_key_rooms.insert(host_key_hash.to_owned(), id);
@@ -146,6 +148,7 @@ impl RoomManager {
         let normalized = clean.to_lowercase();
         if room.blocked_names.contains(&normalized) || room.blocked_ip_hashes.contains(ip_hash) { return Err(AppError::Forbidden); }
         if room.players.values().any(|player| player.nickname.to_lowercase() == normalized) { return Err(AppError::Conflict("That nickname is already in this room. Try a small variation.".into())); }
+        let socket = self.socket_by_sid(sid).ok_or(AppError::Unavailable)?;
         let id = Uuid::new_v4().to_string();
         let rejoin_token = random_token();
         let player = Player { id: id.clone(), nickname: clean, sid: sid.to_owned(), rejoin_hash: token_hash(&rejoin_token), ip_hash: ip_hash.to_owned(), connected: true, score: 0, streak: 0, answered: false, answer: None, answer_at_ms: None };
@@ -153,8 +156,10 @@ impl RoomManager {
         room.players.insert(id.clone(), player);
         let result = JoinRoomResult { room_id: room.id.to_string(), player_id: id.clone(), rejoin_token, title: room.quiz.title.clone(), cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() };
         self.inner.socket_sessions.insert(sid.to_owned(), (room_id, id, SessionRole::Player));
+        // Join the room while holding the room lock and before broadcasting so the
+        // player receives the initial lobby snapshot and cannot miss a concurrent start.
+        socket.join(room.id.to_string()).map_err(|_| AppError::Unavailable)?;
         self.broadcast_lobby(&room);
-        self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
         tracing::info!(room_id=%room_id, player_id=%result.player_id, nickname_len=nickname.chars().count(), "guest joined room");
         Ok(result)
     }
@@ -164,12 +169,14 @@ impl RoomManager {
         let handle = self.inner.rooms.get(&id).map(|entry| entry.value().clone()).ok_or(AppError::NotFound)?;
         let mut room = handle.lock().await;
         if room.phase == Phase::Closed { return Err(AppError::NotFound); }
+        let socket = self.socket_by_sid(sid).ok_or(AppError::Unavailable)?;
         let provided = token_hash(raw_token);
         let (player_id, score, streak) = match role {
             SessionRole::Host => {
                 if provided.ct_eq(&room.host_rejoin_hash).unwrap_u8() != 1 { return Err(AppError::Unauthorized); }
                 if !room.host_sid.is_empty() && room.host_sid != sid {
                     self.emit_to(&room.host_sid, "session:replaced", &json!({}));
+                    self.leave_room_socket(&room.host_sid, id);
                     self.inner.host_sockets.remove(&room.host_sid);
                     self.inner.socket_sessions.remove(&room.host_sid);
                 }
@@ -192,6 +199,7 @@ impl RoomManager {
                 let player = room.players.values_mut().find(|player| provided.ct_eq(&player.rejoin_hash).unwrap_u8() == 1).ok_or(AppError::Unauthorized)?;
                 if player.sid != sid {
                     self.emit_to(&player.sid, "session:replaced", &json!({}));
+                    self.leave_room_socket(&player.sid, id);
                     self.inner.socket_sessions.remove(&player.sid);
                 }
                 player.sid = sid.to_owned(); player.connected = true;
@@ -200,6 +208,7 @@ impl RoomManager {
         };
         let player_key = player_id.clone().unwrap_or_else(|| "host".into());
         self.inner.socket_sessions.insert(sid.to_owned(), (id, player_key, role));
+        socket.join(id.to_string()).map_err(|_| AppError::Unavailable)?;
         let rank = player_id.as_deref().and_then(|player_id| leaderboard(&room).iter().position(|entry| entry.id == player_id).map(|index| index + 1)).unwrap_or(0);
         let phase = room.phase;
         let result = ResumeResult {
@@ -216,8 +225,9 @@ impl RoomManager {
         };
         if role == SessionRole::Player && phase != Phase::Podium {
             self.broadcast_lobby(&room);
+        } else {
+            self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
         }
-        self.emit_to(sid, "lobby:update", &self.lobby_payload(&room));
         if phase == Phase::Countdown {
             self.emit_to(sid, "game:countdown", &json!({"endsAt":room.ends_at_ms.unwrap_or_else(now_ms),"serverNow":now_ms(),"questionIndex":room.question_index,"questionCount":room.quiz.questions.len()}));
         } else if matches!(phase, Phase::Question | Phase::Locked | Phase::Results) {
@@ -284,6 +294,7 @@ impl RoomManager {
                     let player = room.players.remove(&player_id).ok_or(AppError::NotFound)?;
                     if ban { room.blocked_names.insert(player.nickname.to_lowercase()); room.blocked_ip_hashes.insert(player.ip_hash.clone()); }
                     self.emit_to(&player.sid, "room:closed", &json!({"reason":"The host removed you from this room."}));
+                    self.leave_room_socket(&player.sid, room.id);
                     self.inner.socket_sessions.remove(&player.sid);
                     self.broadcast_lobby(&room);
                     if room.phase == Phase::Question { self.maybe_lock_when_all_answered(&mut room); }
@@ -433,8 +444,10 @@ impl RoomManager {
     }
     fn broadcast_lobby(&self, room: &RoomState) { self.emit_room(room.id,"lobby:update",&self.lobby_payload(room)); }
     fn lobby_payload(&self, room:&RoomState)->Value { let players=leaderboard(room);json!({"pin":room.pin,"roomId":room.id.to_string(),"title":room.quiz.title,"questionCount":room.quiz.questions.len(),"coverImageUrl":room.quiz.cover_image_url,"coverThumbUrl":room.quiz.cover_thumb_url,"players":players,"liveCount":room.players.values().filter(|player|player.connected).count(),"answeredCount":room.players.values().filter(|player|player.connected&&player.answered).count(),"locked":room.locked,"state":room.phase.as_str()}) }
+    fn socket_by_sid(&self, sid: &str) -> Option<SocketRef> { socket_by_sid(&self.inner.io, sid) }
+    fn leave_room_socket(&self, sid: &str, id: Uuid) { if let Some(socket) = self.socket_by_sid(sid) { let _ = socket.leave(id.to_string()); } }
     fn emit_room<T:Serialize>(&self,id:Uuid,event:&str,payload:&T){let target=id.to_string();if let Err(error)=self.inner.io.to(target).emit(event,payload){tracing::debug!(%error,event,"room broadcast failed");}}
-    fn emit_to<T:Serialize>(&self,sid:&str,event:&str,payload:&T){if let Err(error)=self.inner.io.to(sid.to_owned()).emit(event,payload){tracing::debug!(%error,event,"socket emit failed");}}
+    fn emit_to<T:Serialize>(&self,sid:&str,event:&str,payload:&T){emit_to_socket(&self.inner.io,sid,event,payload);}
 
     fn maybe_lock_when_all_answered(&self, room: &mut RoomState) {
         let active = room.players.values().filter(|player| player.connected).count();
@@ -524,6 +537,24 @@ fn increment_distribution(distribution:&mut[i64],options:&[crate::models::Questi
 
 impl RoomManager { pub async fn sweeper_once(&self){let now=Utc::now();let rooms:Vec<(Uuid,Arc<Mutex<RoomState>>)>=self.inner.rooms.iter().map(|entry|(*entry.key(),entry.value().clone())).collect();for(id,handle)in rooms{let mut room=handle.lock().await;let age=now-room.created_at;if room.players.is_empty()&&age.to_std().unwrap_or_default()>=LOBBY_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: no players joined within 60 seconds."}));drop(room);self.remove_room(id);}else if room.started_at.is_none()&&age.to_std().unwrap_or_default()>=START_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: the game was not started within five minutes."}));drop(room);self.remove_room(id);}}} }
 
+// Unlike Node.js socket.io, socketioxide does not auto-join sockets to a room
+// named after their socket.id, so io.to(sid).emit(...) silently drops events.
+// Look up the SocketRef directly on the root namespace instead.
+fn socket_by_sid(io: &SocketIo, sid: &str) -> Option<SocketRef> {
+    let parsed: Sid = sid.parse().ok()?;
+    io.get_socket(parsed)
+}
+
+fn emit_to_socket<T: Serialize>(io: &SocketIo, sid: &str, event: &str, payload: &T) {
+    let Some(socket) = socket_by_sid(io, sid) else {
+        tracing::debug!(event, "socket not found for direct emit");
+        return;
+    };
+    if let Err(error) = socket.emit(event, payload) {
+        tracing::debug!(%error, event, "socket emit failed");
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -533,4 +564,73 @@ mod tests {
     #[test] fn multi_select_requires_exact_set(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"multi_select".into(),prompt:"Pick".into(),options:vec![QuestionOption{id:"a".into(),text:"A".into(),shape:None}],answer:json!(["a","b"]),accepted_answers:vec![],tolerance:0.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None,image_thumb_url:None};assert!(is_answer_correct(&question,&json!(["b","a"])));assert!(!is_answer_correct(&question,&json!(["a"])));}
     #[test] fn number_guess_respects_tolerance(){let question=QuizQuestion{id:Uuid::new_v4(),kind:"number_guess".into(),prompt:"Guess".into(),options:vec![],answer:json!(42),accepted_answers:vec![],tolerance:2.0,timer_seconds:20,points:"standard".into(),explanation:String::new(),image_url:None,image_thumb_url:None};assert!(is_answer_correct(&question,&json!(43)));assert!(!is_answer_correct(&question,&json!(45)));}
     #[test] fn nickname_is_unicode_aware_and_blocks_host(){assert!(normalize_nickname("Zoë").is_ok());assert!(normalize_nickname("Host").is_err());assert!(normalize_nickname("x").is_err());}
+
+    #[tokio::test]
+    async fn emit_to_socket_delivers_directly_without_sid_room_and_room_membership_controls_broadcasts() {
+        use axum::{routing::get, Router};
+        use tokio::net::TcpListener;
+        use tokio::time::timeout;
+
+        let (layer, io) = SocketIo::new_layer();
+        let (sid_tx, sid_rx) = tokio::sync::oneshot::channel::<String>();
+        let sid_tx = Arc::new(std::sync::Mutex::new(Some(sid_tx)));
+        io.ns("/", move |socket: SocketRef| {
+            if let Some(tx) = sid_tx.lock().unwrap().take() {
+                let _ = tx.send(socket.id.to_string());
+            }
+        });
+
+        let app = Router::new().route("/health", get(|| async { "ok" })).layer(layer);
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, app).await.unwrap(); });
+
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let base = format!("http://{addr}/socket.io/?EIO=4&transport=polling");
+        let open = client.get(&base).send().await.unwrap().text().await.unwrap();
+        assert!(open.starts_with('0'), "unexpected open packet: {open}");
+        let open_json: Value = serde_json::from_str(&open[1..]).unwrap();
+        let sid = open_json["sid"].as_str().unwrap().to_owned();
+
+        let poll_url = format!("{base}&sid={sid}");
+        let post = client
+            .post(&poll_url)
+            .header("content-type", "text/plain; charset=UTF-8")
+            .body("40")
+            .send()
+            .await
+            .unwrap();
+        assert!(post.status().is_success());
+        let connect_pkt = timeout(Duration::from_secs(3), client.get(&poll_url).send())
+            .await.unwrap().unwrap().text().await.unwrap();
+        assert!(connect_pkt.starts_with("40"), "unexpected connect packet: {connect_pkt}");
+        assert_eq!(timeout(Duration::from_secs(3), sid_rx).await.unwrap().unwrap(), sid);
+
+        // Unicast via io.to(sid) is ignored in socketioxide; emit_to_socket must deliver.
+        let _ = io.to(sid.clone()).emit("dropped:by_room", &json!({"ok": false}));
+        emit_to_socket(&io, &sid, "question:results", &json!({"score": 950}));
+        let body = timeout(Duration::from_secs(3), client.get(&poll_url).send())
+            .await.unwrap().unwrap().text().await.unwrap();
+        assert_eq!(body, r#"42["question:results",{"score":950}]"#);
+
+        // Room join enables room broadcasts and leave stops them.
+        let room = Uuid::new_v4().to_string();
+        let sock = socket_by_sid(&io, &sid).expect("connected socket");
+        sock.join(room.clone()).unwrap();
+        let _ = io.to(room.clone()).emit("lobby:update", &json!({"count": 1}));
+        let body = timeout(Duration::from_secs(3), client.get(&poll_url).send())
+            .await.unwrap().unwrap().text().await.unwrap();
+        assert_eq!(body, r#"42["lobby:update",{"count":1}]"#);
+
+        sock.leave(room.clone()).unwrap();
+        let _ = io.to(room).emit("lobby:update", &json!({"count": 2}));
+        emit_to_socket(&io, &sid, "room:closed", &json!({"reason": "kicked"}));
+        let body = timeout(Duration::from_secs(3), client.get(&poll_url).send())
+            .await.unwrap().unwrap().text().await.unwrap();
+        assert_eq!(body, r#"42["room:closed",{"reason":"kicked"}]"#);
+
+        // Unknown or malformed sids are ignored without panicking.
+        emit_to_socket(&io, "not-a-valid-sid", "noop", &json!({}));
+        server.abort();
+    }
 }

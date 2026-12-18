@@ -181,7 +181,7 @@ def _stop_rust_api(process: subprocess.Popen[bytes] | None) -> None:
         process.wait(timeout=5)
 
 
-async def _proxy_http(request: Request) -> StreamingResponse | JSONResponse:
+async def _proxy_http(request: Request, *, no_buffer: bool = False) -> StreamingResponse | JSONResponse:
     client: httpx.AsyncClient = request.app.state.http_client
     backend_url: str = request.app.state.backend_url
     target = f"{backend_url}{request.url.path}"
@@ -212,7 +212,21 @@ async def _proxy_http(request: Request) -> StreamingResponse | JSONResponse:
         status_code=upstream_response.status_code,
         background=BackgroundTask(upstream_response.aclose),
     )
-    response.raw_headers = _filtered_response_headers(upstream_response.headers.raw)
+    response_headers = _filtered_response_headers(upstream_response.headers.raw)
+    if no_buffer:
+        response_headers = [
+            (name, value)
+            for name, value in response_headers
+            if name.lower() not in {b"cache-control", b"pragma", b"x-accel-buffering"}
+        ]
+        response_headers.extend(
+            [
+                (b"cache-control", b"no-store, no-transform"),
+                (b"pragma", b"no-cache"),
+                (b"x-accel-buffering", b"no"),
+            ]
+        )
+    response.raw_headers = response_headers
     return response
 
 
@@ -305,7 +319,8 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
         application.state.backend_process = process
         application.state.backend_url = normalized_backend_url
         application.state.websocket_url = websocket_url
-        async with httpx.AsyncClient(timeout=None, trust_env=False) as http_client:
+        limits = httpx.Limits(max_connections=500, max_keepalive_connections=100)
+        async with httpx.AsyncClient(timeout=None, trust_env=False, limits=limits) as http_client:
             application.state.http_client = http_client
             try:
                 yield
@@ -354,7 +369,7 @@ def create_app(*, start_backend: bool = True, backend_url: str = RUST_HTTP_ORIGI
         include_in_schema=False,
     )
     async def proxy_socket_polling(request: Request):
-        return await _proxy_http(request)
+        return await _proxy_http(request, no_buffer=True)
 
     @application.websocket("/socket.io")
     @application.websocket("/socket.io/")

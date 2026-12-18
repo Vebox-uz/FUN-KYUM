@@ -26,7 +26,6 @@ pub fn register(io: SocketIo, state: AppState) {
                     state.limits.check(&format!("host-create:{ip_hash}"), 30, std::time::Duration::from_secs(3600)).await?;
                     let host_key = crate::client_ip::hash_session_id(&sid, &state.config.jwt_secret);
                     let room = state.rooms.create_room(&sid, &payload.quiz_id, &host_key, payload.question_count, payload.shuffle).await?;
-                    socket.join(room.room_id.clone()).map_err(|_| AppError::Unavailable)?;
                     Ok::<_, AppError>(room)
                 }.await;
                 send_ack(ack, result);
@@ -44,7 +43,6 @@ pub fn register(io: SocketIo, state: AppState) {
                     state.limits.check(&format!("join-ip:{ip_hash}"), 25, std::time::Duration::from_secs(60)).await?;
                     state.limits.check(&format!("join-pin:{}", payload.pin), 25, std::time::Duration::from_secs(60)).await?;
                     let joined = state.rooms.join_player(&sid, &payload.pin, &payload.nickname, &ip_hash).await?;
-                    socket.join(joined.room_id.clone()).map_err(|_| AppError::Unavailable)?;
                     Ok::<_, AppError>(joined)
                 }.await;
                 send_ack(ack, result);
@@ -57,9 +55,7 @@ pub fn register(io: SocketIo, state: AppState) {
             async move {
                 let sid = socket.id.to_string();
                 let result = async {
-                    let room_id = payload.room_id.clone();
-                    let data = state.rooms.resume(&sid, &room_id, &payload.token, payload.role).await?;
-                    socket.join(room_id).map_err(|_| AppError::Unavailable)?;
+                    let data = state.rooms.resume(&sid, &payload.room_id, &payload.token, payload.role).await?;
                     Ok::<_, AppError>(data)
                 }.await;
                 send_ack(ack, result);

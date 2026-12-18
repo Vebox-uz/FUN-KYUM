@@ -268,4 +268,33 @@ describe('live socket lifecycle fixes', () => {
     expect(readLiveSession()).toBeNull();
     detach();
   });
+
+  it('retries session:resume immediately after disconnecting mid-resume and ignores the superseded ack', async () => {
+    saveLiveSession({ role: 'player', pin: '778899', roomId: 'r-778', token: 'tok-778', nickname: 'Lola' });
+    const acks: Array<(err: Error | null, res?: unknown) => void> = [];
+    const { socket, emit, trigger } = createFakeSocket();
+    emit.mockImplementation((event: string, _payload: unknown, ack?: (err: Error | null, res?: unknown) => void) => {
+      if (event === 'session:resume' && ack) acks.push(ack);
+    });
+
+    const detach = attachGameEvents(socket, { resume: true, role: 'player', pin: '778899' });
+    trigger('connect');
+    expect(acks).toHaveLength(1);
+
+    // Drop before the first ack returns and reconnect immediately.
+    trigger('disconnect');
+    trigger('connect');
+    expect(acks).toHaveLength(2);
+
+    // Stale failure from the dropped connection must not overwrite the restored session.
+    acks[0](null, { ok: false, error: { code: 'room_not_found', message: 'Stale error' } });
+    await Promise.resolve();
+    expect(useGame.getState().phase).not.toBe('closed');
+    expect(readLiveSession()?.pin).toBe('778899');
+
+    acks[1](null, { ok: true, data: { playerId: 'p9', pin: '778899', title: 'Science', state: 'results', questionCount: 4, score: 1200, rank: 1, streak: 2 } });
+    await waitFor(() => expect(useGame.getState().phase).toBe('results'));
+    expect(useGame.getState().score).toBe(1200);
+    detach();
+  });
 });
