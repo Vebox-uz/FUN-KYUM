@@ -7,6 +7,7 @@ import { isCorrectAnswer } from '../lib/gameRules';
 import { useI18n } from '../i18n/useI18n';
 import type { AnswerValue, QuizQuestion } from '../types';
 import { Button, OptionBadge } from '../components/UI';
+import { CustomSelect } from '../components/CustomSelect';
 import { BrandMark, Icon } from '../components/Icon';
 import { ProgressiveImage } from '../components/Media';
 import { Loader3D } from '../components/Loader';
@@ -119,12 +120,13 @@ export default function ClassworkPage() {
           {data.assignment.instructions && <p className="classwork-instructions">{data.assignment.instructions}</p>}
           {data.assignment.dueAt && <p className="classwork-due"><Icon name="clock" size={15}/> {t('Due {date}', { date: new Date(data.assignment.dueAt).toLocaleString() })}</p>}
           {data.teacherName && <p className="classwork-teacher">{t('Assigned by {name}', { name: data.teacherName })}</p>}
-          <label>{t('Pick your name')}
-            <select value={studentId} onChange={(event) => { setStudentId(event.target.value); setPickError(''); }}>
-              <option value="">{t('Choose your name…')}</option>
-              {data.students.map((student) => <option key={student.id} value={student.id}>{student.displayName}</option>)}
-            </select>
-          </label>
+          <CustomSelect
+            label={t('Pick your name')}
+            value={studentId}
+            onChange={(value) => { setStudentId(value); setPickError(''); }}
+            placeholder={t('Choose your name…')}
+            options={data.students.map((student) => ({ value: student.id, label: student.displayName }))}
+          />
           {pickError && <p className="form-error" role="alert">{pickError}</p>}
           {data.students.length === 0 && <p className="field-hint">{t('Your teacher has not added students to this assignment yet.')}</p>}
           <Button onClick={start} disabled={!studentId}>{t('Start homework')} <Icon name="play"/></Button>

@@ -31,6 +31,7 @@ const paths: Record<string, string> = {
   type: 'M4 7V4h16v3M9 20h6M12 4v16',
   download: 'M12 4v12m-5-5 5 5 5-5M4 20h16',
   monitor: 'M3 5h18v12H3V5Zm5 15h8m-4-3v3',
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4',
   image: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Zm5 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-4 8 4.5-4.5a1.5 1.5 0 0 1 2.1 0L15 17m-2-2 1.8-1.8a1.5 1.5 0 0 1 2.1 0L20 16.3',
   camera: 'M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
   qr: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 2h2v-2h2v2h2v2h-2v2h-2v2h-2v-4h2v-2Zm0-4h2v2h-2v-2Zm4 0h2v2h-2v-2Z',

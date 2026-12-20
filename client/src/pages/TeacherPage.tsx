@@ -9,6 +9,7 @@ import type { ApiList, HomeworkAssignment, Quiz, Student, StudentEvent } from '.
 import { Avatar } from '../components/Media';
 import { Icon } from '../components/Icon';
 import { Button, EmptyState, PageTitle } from '../components/UI';
+import { CustomSelect } from '../components/CustomSelect';
 
 type Tab = 'students' | 'homework';
 
@@ -256,7 +257,9 @@ function HomeworkPanel({ students, assignments, mutateAssignments }: {
 }) {
   const { t } = useI18n();
   const { data: quizData } = useSWR<ApiList<Quiz>>('/me/quizzes/teacher', api.myQuizzes, { fallbackData: { items: [], nextCursor: null } });
+  const { data: publicQuizData } = useSWR<ApiList<Quiz>>('/quizzes?limit=100', () => api.quizzes('?limit=100'), { fallbackData: { items: [], nextCursor: null } });
   const quizzes = quizData?.items ?? [];
+  const publicQuizzes = (publicQuizData?.items ?? []).filter((quiz) => !quizzes.some((owned) => owned.id === quiz.id));
   const [quizId, setQuizId] = useState('');
   const [title, setTitle] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -297,12 +300,19 @@ function HomeworkPanel({ students, assignments, mutateAssignments }: {
           <span className="eyebrow">{t('ASSIGN HOMEWORK')}</span>
           <h2>{t('Send a quiz home')}</h2>
         </div>
-        <label>{t('Quiz')}
-          <select value={quizId} onChange={(event) => setQuizId(event.target.value)} required>
-            <option value="">{t('Choose a quiz')}</option>
-            {quizzes.map((quiz) => <option key={quiz.id} value={quiz.id}>{quiz.title}</option>)}
-          </select>
-        </label>
+        <CustomSelect
+          label={t('Quiz')}
+          value={quizId}
+          onChange={setQuizId}
+          placeholder={t('Choose a quiz')}
+          searchable
+          searchPlaceholder={t('Search')}
+          options={[
+            ...quizzes.map((quiz) => ({ value: quiz.id, label: quiz.title, description: t('My quizzes') })),
+            ...publicQuizzes.map((quiz) => ({ value: quiz.id, label: quiz.title, description: t('Public') }))
+          ]}
+        />
+
         <label>{t('Assignment title')}<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={90} placeholder={t('e.g. Chapter 4 review')} /></label>
         <label>{t('Instructions (optional)')}<textarea value={instructions} onChange={(event) => setInstructions(event.target.value)} maxLength={500} rows={2} placeholder={t('Read the chapter first, then answer at your own pace.')} /></label>
         <label>{t('Due date (optional)')}<input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} /></label>

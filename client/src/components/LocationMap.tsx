@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import { useI18n } from '../i18n/useI18n';
+import { usePreferences } from '../state/preferences';
 
 function Recenter({ latitude, longitude }: { latitude: number; longitude: number }) {
   const map = useMap();
@@ -15,6 +16,7 @@ function Recenter({ latitude, longitude }: { latitude: number; longitude: number
  */
 export function LocationMap({ latitude, longitude, label, height = 190 }: { latitude: number; longitude: number; label?: string; height?: number }) {
   const { t } = useI18n();
+  const dark = usePreferences((state) => state.resolvedTheme === 'dark');
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   if (!mounted || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
@@ -22,7 +24,7 @@ export function LocationMap({ latitude, longitude, label, height = 190 }: { lati
     <div className="location-map" style={{ height }}>
       <MapContainer center={[latitude, longitude]} zoom={11} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }} attributionControl={false}>
         <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url={dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'}
           attribution={t('Map data © OpenStreetMap contributors')}
         />
         <Recenter latitude={latitude} longitude={longitude} />

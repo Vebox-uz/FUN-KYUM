@@ -91,6 +91,10 @@ fn device_info(headers: &HeaderMap) -> Option<Value> {
     serde_json::from_str::<Value>(raw).ok().filter(Value::is_object)
 }
 
+fn header_text<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
+    headers.get(name).and_then(|value| value.to_str().ok()).map(str::trim).filter(|value| !value.is_empty())
+}
+
 fn text_field(payload: Option<&Value>, key: &str, max: usize) -> Option<String> {
     payload
         .and_then(|value| value.get(key))
@@ -135,16 +139,29 @@ struct DeviceDescription {
     location_source: String,
 }
 
-fn describe_device(headers: &HeaderMap, ip: String) -> DeviceDescription {
+fn describe_device(headers: &HeaderMap, ip: String, trust_proxy_geo: bool) -> DeviceDescription {
     let ua: String = user_agent(headers).chars().take(400).collect();
     let payload = device_info(headers);
     let platform = text_field(payload.as_ref(), "platform", 60).unwrap_or_else(|| detect_platform(&ua));
     let browser = text_field(payload.as_ref(), "browser", 60).unwrap_or_else(|| detect_browser(&ua));
     let geo = payload.as_ref().and_then(|value| value.get("geo"));
-    let latitude = geo.and_then(|value| value.get("latitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 90.0);
-    let longitude = geo.and_then(|value| value.get("longitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 180.0);
-    let location_label = text_field(geo, "label", 160).unwrap_or_default();
-    let location_source = if latitude.is_some() && longitude.is_some() { "gps".to_owned() } else if !location_label.is_empty() { "manual".to_owned() } else { String::new() };
+    let mut latitude = geo.and_then(|value| value.get("latitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 90.0);
+    let mut longitude = geo.and_then(|value| value.get("longitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 180.0);
+    let mut location_label = text_field(geo, "label", 160).unwrap_or_default();
+    let mut location_source = if latitude.is_some() && longitude.is_some() { "gps".to_owned() } else if !location_label.is_empty() { "manual".to_owned() } else { String::new() };
+    // Only trust geo headers when the deployment has explicitly enabled trusted
+    // proxy headers and the API is private behind that proxy. Cloudflare's edge
+    // can supply an approximate city/country and coordinates without exposing
+    // the visitor's IP to a third-party lookup service.
+    if trust_proxy_geo && location_source.is_empty() {
+        let city = header_text(headers, "cf-ipcity");
+        let region = header_text(headers, "cf-region");
+        let country = header_text(headers, "cf-ipcountry");
+        location_label = [city, region, country].into_iter().flatten().collect::<Vec<_>>().join(", ");
+        latitude = header_text(headers, "cf-latitude").and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite() && value.abs() <= 90.0);
+        longitude = header_text(headers, "cf-longitude").and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite() && value.abs() <= 180.0);
+        if !location_label.is_empty() || (latitude.is_some() && longitude.is_some()) { location_source = "ip".to_owned(); }
+    }
     let label = text_field(payload.as_ref(), "label", 80).unwrap_or_else(|| format!("{platform} · {browser}"));
     DeviceDescription { label, platform, browser, user_agent: ua, ip, location_label, latitude, longitude, location_source }
 }
@@ -153,7 +170,7 @@ fn describe_device(headers: &HeaderMap, ip: String) -> DeviceDescription {
 /// when the device has never been seen (or had been signed out before).
 pub async fn record_device(state: &AppState, user_id: Uuid, headers: &HeaderMap, ip: String) -> AppResult<(Uuid, bool)> {
     let key = request_device_hash(state, user_id, headers);
-    let info = describe_device(headers, ip);
+    let info = describe_device(headers, ip, state.config.trust_proxy_headers);
     let existing = sqlx::query("SELECT id,revoked_at FROM user_devices WHERE user_id=$1 AND device_key_hash=$2")
         .bind(user_id).bind(&key).fetch_optional(&state.pool).await.map_err(|_| AppError::Unavailable)?;
     let now = Utc::now();
@@ -356,6 +373,24 @@ mod tests {
         assert!(sanitize_device_key("device-key_0123456789.abcdef").is_some());
         assert!(sanitize_device_key(&"a".repeat(200)).is_none());
     }
+    #[test]
+    fn trusted_edge_geo_headers_add_ip_approximate_location_only_when_enabled() {
+        let mut headers = HeaderMap::new();
+        headers.insert("cf-ipcity", "Tashkent".parse().unwrap());
+        headers.insert("cf-region", "Tashkent".parse().unwrap());
+        headers.insert("cf-ipcountry", "UZ".parse().unwrap());
+        headers.insert("cf-latitude", "41.3111".parse().unwrap());
+        headers.insert("cf-longitude", "69.2401".parse().unwrap());
+        let ignored = describe_device(&headers, "203.0.113.1".into(), false);
+        assert!(ignored.location_label.is_empty());
+        assert!(ignored.latitude.is_none());
+        let trusted = describe_device(&headers, "203.0.113.1".into(), true);
+        assert_eq!(trusted.location_label, "Tashkent, Tashkent, UZ");
+        assert_eq!(trusted.location_source, "ip");
+        assert_eq!(trusted.latitude, Some(41.3111));
+        assert_eq!(trusted.longitude, Some(69.2401));
+    }
+
     #[test]
     fn user_agent_fallbacks_detect_platform_and_browser() {
         assert_eq!(detect_browser("Mozilla/5.0 Chrome/126.0 Safari/537.36"), "Chrome");

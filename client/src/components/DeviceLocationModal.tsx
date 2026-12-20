@@ -4,6 +4,7 @@ import L from 'leaflet';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n/useI18n';
 import { Icon } from './Icon';
+import { usePreferences } from '../state/preferences';
 import { Button } from './UI';
 
 const pinIcon = L.divIcon({
@@ -39,6 +40,7 @@ export function DeviceLocationModal({
   onSaved?: () => void;
 }) {
   const { t } = useI18n();
+  const dark = usePreferences((state) => state.resolvedTheme === 'dark');
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<Array<{ label: string; latitude: number; longitude: number }>>([]);
@@ -123,7 +125,7 @@ export function DeviceLocationModal({
         )}
         <div className="location-map">
           <MapContainer center={center} zoom={picked ? 11 : 5} scrollWheelZoom style={{ height: 220, width: '100%' }} attributionControl={false}>
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution={t('Map data © OpenStreetMap contributors')} />
+            <TileLayer url={dark ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'} attribution={t('Map data © OpenStreetMap contributors')} />
             <ClickPicker onPick={(value) => setPicked({ ...value, label: t('Pinned on map') })} />
             {picked && <Marker position={[picked.latitude, picked.longitude]} icon={pinIcon} />}
           </MapContainer>

@@ -67,6 +67,8 @@ export function AppShell() {
         <NavLink to="/create">{t('nav.create')}</NavLink>
         {user && <NavLink to="/me">{t('nav.myQuizzes')}</NavLink>}
         {user && <NavLink to="/teacher">{t('nav.teacher')}</NavLink>}
+        {user && <NavLink to="/devices"><Icon name="monitor" size={16}/>{t('Devices')}</NavLink>}
+        {user && <NavLink to="/notifications"><Icon name="bell" size={16}/>{t('Notifications')}</NavLink>}
         <NavLink to="/settings">{t('nav.settings')}</NavLink>
         {user && <NavLink to="/account" className="mobile-only-nav">{t('nav.editAccount')}</NavLink>}
       </nav>

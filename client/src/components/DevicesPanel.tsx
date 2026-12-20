@@ -94,7 +94,7 @@ export function DevicesPanel() {
               </strong>
               <span>{device.platform} · {device.browser}</span>
               {device.ipAddress && <span>{t('IP')} {device.ipAddress}</span>}
-              {device.approximateLocation && <span>{device.approximateLocation}</span>}
+              {device.approximateLocation && <span className="device-location-label"><Icon name="globe" size={13}/>{device.approximateLocation}{device.locationSource === 'ip' ? ` · ${t('IP')}` : ''}</span>}
               <span>{t('Last sign-in: {when}', { when: formatWhen(device.lastLoginAt ?? device.lastSeenAt) })}</span>
             </div>
             <div className="device-actions">
