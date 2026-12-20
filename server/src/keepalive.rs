@@ -8,7 +8,10 @@
 use std::time::Duration;
 use crate::config::Config;
 
-pub pub fn target_url(config: &Config) -> Option<String> {
+/// Default ping interval for the self keep-alive loop (4 minutes).
+pub const DEFAULT_INTERVAL_SECONDS: u64 = 240;
+
+pub fn target_url(config: &Config) -> Option<String> {
     if let Some(url) = config.self_url.as_ref() {
         let trimmed = url.trim_end_matches('/');
         if !trimmed.is_empty() { return Some(format!("{trimmed}/health")); }
