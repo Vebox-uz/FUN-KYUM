@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '../i18n/locales';
+import { activateLocale, clearLocalePack, loadLocalePackList } from '../i18n/localePack';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -86,6 +87,7 @@ interface PreferencesState {
   resolvedTheme: ResolvedTheme;
   textSize: TextSize;
   locale: Locale;
+  /** Switches the interface language and starts downloading its pack. */
   setLocale: (locale: Locale) => void;
   setTheme: (theme: ThemePreference) => void;
   toggleTheme: () => void;
@@ -107,6 +109,11 @@ export const usePreferences = create<PreferencesState>((set, get) => ({
     try { localStorage.setItem(LOCALE_STORAGE_KEY, locale); } catch { /* ignore */ }
     const resolvedTheme = applyPreferencesToDocument(get().theme, get().textSize, locale);
     set({ locale, resolvedTheme });
+    // English is already in the bundle; every other language is a pack the
+    // device caches after the first download. An error here is shown by the
+    // language picker, never thrown into the click handler.
+    if (locale === 'en') clearLocalePack();
+    else void activateLocale(locale).catch(() => undefined);
   },
   setTheme: (theme) => {
     try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* ignore */ }
@@ -142,6 +149,12 @@ let systemListenerBound = false;
 export function initPreferences() {
   const { theme, textSize, locale, syncFromSystem } = usePreferences.getState();
   applyPreferencesToDocument(theme, textSize, locale);
+  // Boot: English needs nothing; a chosen language loads its device-cached
+  // pack first (instant) and revalidates from the API in the background.
+  if (locale !== 'en') {
+    void activateLocale(locale, { preferredCached: true }).catch(() => undefined);
+    void loadLocalePackList();
+  }
   if (systemListenerBound || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
   systemListenerBound = true;
   const media = window.matchMedia('(prefers-color-scheme: dark)');

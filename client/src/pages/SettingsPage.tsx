@@ -4,6 +4,7 @@ import { useAuth } from '../state/auth';
 import { TEXT_SIZE_OPTIONS, usePreferences, type ThemePreference } from '../state/preferences';
 import { LOCALES } from '../i18n/locales';
 import { useI18n, type Translate } from '../i18n/useI18n';
+import { getLocalePackState, loadLocalePackList, refreshLocalePack, subscribeLocalePack } from '../i18n/localePack';
 import { audio, AUDIO_ASSETS, MUSIC_KEYS, SFX_KEYS, type MusicMood } from '../lib/audio';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Media';
@@ -30,7 +31,12 @@ export default function SettingsPage() {
   const { t } = useI18n();
   const themeChoices = buildThemeChoices(t);
   const sound = useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
+  const packState = useSyncExternalStore(subscribeLocalePack, getLocalePackState, getLocalePackState);
   const previewingHere = useRef(false);
+
+  useEffect(() => {
+    if (!packState.availableLoaded) void loadLocalePackList();
+  }, [packState.availableLoaded]);
 
   useEffect(() => () => {
     if (previewingHere.current) {
@@ -159,28 +165,57 @@ export default function SettingsPage() {
           </span>
         </div>
         <p className="settings-card-lede">{t('settings.languageHint')}</p>
+        <p className="field-hint language-pack-note">
+          <Icon name="globe" size={14} /> {t('English is built in. Every other language is downloaded once from the server and cached on this device, so the app starts lighter.')}
+        </p>
         <div className="language-choice-grid" role="radiogroup" aria-labelledby="language-heading">
           {LOCALES.map((option) => {
             const active = locale === option.id;
+            const packStatus = option.id === 'en' ? 'ready' : packState.status[option.id] ?? 'idle';
+            const loadingThis = packStatus === 'loading' || (active && packState.loading);
+            const failed = packStatus === 'error' && active;
+            const note = option.id === 'en'
+              ? t('Built into the app')
+              : loadingThis
+                ? t('Downloading language…')
+                : packStatus === 'cached'
+                  ? t('Saved on this device')
+                  : packStatus === 'ready'
+                    ? t('Downloaded and saved on this device')
+                    : failed
+                      ? t('Could not download. Check your connection.')
+                      : t('Downloaded on demand from the server');
             return (
               <button
                 key={option.id}
                 type="button"
                 role="radio"
                 aria-checked={active}
-                className={`language-choice ${active ? 'is-selected' : ''}`}
+                aria-busy={loadingThis}
+                className={`language-choice ${active ? 'is-selected' : ''} ${loadingThis ? 'is-loading' : ''} ${failed ? 'is-error' : ''}`}
                 onClick={() => { setLocale(option.id); audio.play('click'); }}
               >
                 <span className="language-code" aria-hidden="true">{option.short}</span>
                 <span className="language-copy">
                   <strong>{t(option.label)}</strong>
                   <span>{option.english} · {option.region}</span>
+                  <span className="language-pack-status">{note}</span>
                 </span>
-                {active && <span className="choice-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>}
+                {loadingThis
+                  ? <span className="language-pack-spinner" aria-hidden="true" />
+                  : active && <span className="choice-check" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.5} /></span>}
               </button>
             );
           })}
         </div>
+        {packState.error && (
+          <p className="form-error language-pack-error" role="alert">
+            {t('That language could not be downloaded right now. English is shown until it arrives.')}{' '}
+            <button type="button" className="link-button" onClick={() => { void refreshLocalePack(locale).then((ok) => { if (!ok) void loadLocalePackList(); }); }}>
+              {t('Try again')}
+            </button>
+          </p>
+        )}
       </section>
 
       {/* Text size */}

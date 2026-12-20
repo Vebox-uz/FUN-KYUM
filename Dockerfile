@@ -5,6 +5,7 @@ WORKDIR /workspace
 COPY server/Cargo.toml server/Cargo.toml
 COPY server/src/ server/src/
 COPY server/migrations/ server/migrations/
+COPY server/locales/ server/locales/
 COPY scripts/seed/quizzes.json scripts/seed/quizzes.json
 
 ENV CARGO_TARGET_DIR=/workspace/target

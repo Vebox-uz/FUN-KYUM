@@ -3,7 +3,7 @@ mod auth;
 mod images;
 pub mod quizzes;
 mod rooms;
-use crate::{classroom, devices};
+use crate::{classroom, devices, locales};
 
 use axum::{extract::DefaultBodyLimit, routing::{get, post}, Json, Router};
 use serde_json::json;
@@ -13,6 +13,8 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/health", get(|| async { Json(json!({"status":"ok"})) }))
         .route("/categories", get(quizzes::categories))
+        .route("/locales", get(locales::list_locales))
+        .route("/locales/:locale", get(locales::get_locale))
         .route("/auth/register", post(auth::register))
         .route("/auth/login", post(auth::login))
         .route("/auth/refresh", post(auth::refresh))

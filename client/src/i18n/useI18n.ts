@@ -1,16 +1,16 @@
-import { useCallback } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { usePreferences } from '../state/preferences';
 import type { Locale } from './locales';
-import { en, type Dictionary, type MessageKey } from './en';
-import { uz } from './uz';
-import { ru } from './ru';
-import { es } from './es';
-import { fr } from './fr';
-import { de } from './de';
-import { pt } from './pt';
-import { fillTemplate, STRING_CATALOGS, type StringCatalog } from './strings';
+import { en, type MessageKey } from './en';
+import { fillTemplate, type LocalePack } from './strings';
+import { activeLocalePack, getLocalePackState, subscribeLocalePack } from './localePack';
 
-export const DICTIONARIES: Record<Locale, Dictionary> = { en, uz, ru, es, fr, de, pt };
+/** The pack currently applied to the interface, or `null` for English. */
+function currentPack(locale: Locale): LocalePack | null {
+  return activeLocalePack(locale);
+}
+
+export { getLocalePackState, subscribeLocalePack };
 
 /**
  * `t()` accepts either a typed message key (`'nav.discover'`) or an English
@@ -29,7 +29,7 @@ function interpolate(template: string, vars?: Record<string, string | number>): 
 
 export function lookupSourceText(locale: Locale, text: string): string {
   if (locale === 'en') return text;
-  const catalog: StringCatalog | undefined = STRING_CATALOGS[locale];
+  const catalog = currentPack(locale)?.strings;
   if (!catalog) return text;
   if (text in catalog) return catalog[text];
   const decoded = decodeEntities(text);
@@ -50,22 +50,25 @@ export function decodeEntities(text: string): string {
 }
 
 export function translate(locale: Locale, key: string, vars?: Record<string, string | number>): string {
-  const dict = DICTIONARIES[locale] as Record<string, string> | undefined;
+  const pack = currentPack(locale);
+  if (pack && key in pack.messages) return interpolate(pack.messages[key], vars);
   const english = en as Record<string, string>;
-  if (dict && key in dict) return interpolate(dict[key], vars);
   if (key in english) return interpolate(english[key], vars);
   return interpolate(decodeEntities(lookupSourceText(locale, key)), vars);
 }
 
 export function useI18n(): { locale: Locale; t: Translate } {
   const locale = usePreferences((state) => state.locale);
-  const t = useCallback<Translate>(((key: string, vars?: Record<string, string | number>) => translate(locale, key, vars)) as Translate, [locale]);
+  // Re-render when a language pack finishes downloading or is swapped in.
+  const packState = useSyncExternalStore(subscribeLocalePack, getLocalePackState, getLocalePackState);
+  const packId = packState.active && packState.active.id === locale ? packState.active.id : null;
+  const t = useCallback<Translate>(((key: string, vars?: Record<string, string | number>) => translate(locale, key, vars)) as Translate, [locale, packId]);
   return { locale, t };
 }
 
 /** Translates arbitrary server text outside React components (for example in lib helpers). */
 export function translateServerText(locale: Locale, text: string): string {
-  const dict = DICTIONARIES[locale] as Record<string, string> | undefined;
-  if (dict && text in dict) return dict[text];
+  const pack = currentPack(locale);
+  if (pack && text in pack.messages) return pack.messages[text];
   return lookupSourceText(locale, text);
 }

@@ -4895,6 +4895,41 @@ html, body, * {
 .language-copy strong { font-size: 0.9375rem; font-weight: 800; }
 .language-copy span { font-size: 0.75rem; color: var(--muted); }
 .language-choice .choice-check { position: absolute; top: 8px; right: 8px; }
+.language-choice.is-loading { border-color: var(--teal); }
+.language-choice.is-error { border-color: #dcb4ab; }
+.language-pack-note { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 14px; }
+.language-pack-note svg { flex: 0 0 auto; margin-top: 2px; }
+.language-pack-status { font-size: 0.6875rem; color: var(--muted); }
+.language-choice.is-loading .language-pack-status { color: var(--teal); }
+.language-choice.is-error .language-pack-status { color: #b43d32; }
+:root[data-theme='dark'] .language-choice.is-error { border-color: #8a4b43; }
+:root[data-theme='dark'] .language-choice.is-error .language-pack-status { color: #ff9b87; }
+.language-pack-spinner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--teal) 30%, transparent);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: language-pack-spin .8s linear infinite;
+}
+@keyframes language-pack-spin { to { transform: rotate(360deg); } }
+.language-pack-error { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.link-button:hover { color: var(--tomato); }
+@media (prefers-reduced-motion: reduce) { .language-pack-spinner { animation: none; } }
 
 /* ==========================================================================
    Landing: homework mode banner

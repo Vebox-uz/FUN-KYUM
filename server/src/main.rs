@@ -7,6 +7,7 @@ mod devices;
 mod error;
 mod game;
 mod keepalive;
+mod locales;
 mod middleware;
 mod models;
 mod routes;
