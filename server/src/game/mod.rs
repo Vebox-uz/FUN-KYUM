@@ -15,8 +15,11 @@ use uuid::Uuid;
 use crate::{error::{AppError, AppResult}, models::{Quiz, QuizQuestion}, routes::quizzes};
 
 const MAX_PLAYERS: usize = 200;
-const LOBBY_TTL: Duration = Duration::from_secs(60);
-const START_TTL: Duration = Duration::from_secs(300);
+// A classroom host often sets up the room before students start joining, so an
+// empty lobby stays open for 15 minutes and an unstarted room for 30 minutes.
+const LOBBY_TTL: Duration = Duration::from_secs(900);
+const START_TTL: Duration = Duration::from_secs(1800);
+const STALE_PLAYER_GRACE: Duration = Duration::from_secs(45);
 const HOST_GRACE: Duration = Duration::from_secs(90);
 const HOST_CLOSE_TTL: Duration = Duration::from_secs(300);
 const PODIUM_TTL: Duration = Duration::from_secs(600);
@@ -80,6 +83,7 @@ struct Player {
     answered: bool,
     answer: Option<Value>,
     answer_at_ms: Option<i64>,
+    disconnected_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]
@@ -150,23 +154,69 @@ impl RoomManager {
         let avatar = normalize_avatar(avatar)?;
         let mut room = room_handle.lock().await;
         if room.phase != Phase::Lobby || room.locked { return Err(AppError::Conflict("This room is no longer accepting players.".into())); }
-        if room.players.len() >= MAX_PLAYERS { return Err(AppError::Conflict("This room has reached its 200-player limit.".into())); }
         let normalized = clean.to_lowercase();
         if room.blocked_names.contains(&normalized) || room.blocked_ip_hashes.contains(ip_hash) { return Err(AppError::Forbidden); }
-        if room.players.values().any(|player| player.nickname.to_lowercase() == normalized) { return Err(AppError::Conflict("That nickname is already in this room. Try a small variation.".into())); }
         let socket = self.socket_by_sid(sid).ok_or(AppError::Unavailable)?;
-        let id = Uuid::new_v4().to_string();
-        let rejoin_token = random_token();
-        let player = Player { id: id.clone(), nickname: clean, avatar: avatar.clone(), sid: sid.to_owned(), rejoin_hash: token_hash(&rejoin_token), ip_hash: ip_hash.to_owned(), connected: true, score: 0, streak: 0, answered: false, answer: None, answer_at_ms: None };
-        let nickname = player.nickname.clone();
-        room.players.insert(id.clone(), player);
-        let result = JoinRoomResult { room_id: room.id.to_string(), player_id: id.clone(), rejoin_token, title: room.quiz.title.clone(), cover_image_url: room.quiz.cover_image_url.clone(), cover_thumb_url: room.quiz.cover_thumb_url.clone() };
+        let title = room.quiz.title.clone();
+        let cover_image_url = room.quiz.cover_image_url.clone();
+        let cover_thumb_url = room.quiz.cover_thumb_url.clone();
+
+        // A retried join from a socket that already owns this nickname in the room
+        // returns the existing seat instead of failing with "nickname taken".
+        if let Some((existing_room, player_id, role)) = self.inner.socket_sessions.get(sid).map(|entry| entry.value().clone()) {
+            if existing_room == room.id && role == SessionRole::Player {
+                if let Some(existing) = room.players.get_mut(&player_id) {
+                    if existing.nickname.to_lowercase() == normalized {
+                        let rejoin_token = random_token();
+                        existing.sid = sid.to_owned();
+                        existing.rejoin_hash = token_hash(&rejoin_token);
+                        existing.avatar = avatar.clone();
+                        existing.connected = true;
+                        existing.disconnected_at = None;
+                        let _ = socket.join(room.id.to_string());
+                        self.broadcast_lobby(&room);
+                        return Ok(JoinRoomResult { room_id: room.id.to_string(), player_id, rejoin_token, title, cover_image_url, cover_thumb_url });
+                    }
+                }
+            }
+        }
+
+        let same_name = room.players.iter().find(|(_, player)| player.nickname.to_lowercase() == normalized).map(|(key, player)| (key.clone(), player.connected));
+        if let Some((_, true)) = same_name {
+            return Err(AppError::Conflict("That nickname is already in this room. Try a small variation.".into()));
+        }
+        if same_name.is_none() && room.players.len() >= MAX_PLAYERS {
+            return Err(AppError::Conflict("This room has reached its 200-player limit.".into()));
+        }
+
+        // A seat left behind by a dropped connection (for example a phone that
+        // woke up after the network flickered) can be reclaimed by the same name,
+        // keeping the score that was already earned.
+        let (id, rejoin_token, reclaimed) = match same_name {
+            Some((existing_id, false)) => {
+                let token = random_token();
+                if let Some(player) = room.players.get_mut(&existing_id) {
+                    player.sid = sid.to_owned();
+                    player.rejoin_hash = token_hash(&token);
+                    player.avatar = avatar.clone();
+                    player.connected = true;
+                    player.disconnected_at = None;
+                }
+                (existing_id, token, true)
+            }
+            _ => (Uuid::new_v4().to_string(), random_token(), false),
+        };
+        if !reclaimed {
+            let player = Player { id: id.clone(), nickname: clean.clone(), avatar: avatar.clone(), sid: sid.to_owned(), rejoin_hash: token_hash(&rejoin_token), ip_hash: ip_hash.to_owned(), connected: true, score: 0, streak: 0, answered: false, answer: None, answer_at_ms: None, disconnected_at: None };
+            room.players.insert(id.clone(), player);
+        }
+        let result = JoinRoomResult { room_id: room.id.to_string(), player_id: id.clone(), rejoin_token, title, cover_image_url, cover_thumb_url };
         self.inner.socket_sessions.insert(sid.to_owned(), (room_id, id, SessionRole::Player));
         // Join the room while holding the room lock and before broadcasting so the
         // player receives the initial lobby snapshot and cannot miss a concurrent start.
         socket.join(room.id.to_string()).map_err(|_| AppError::Unavailable)?;
         self.broadcast_lobby(&room);
-        tracing::info!(room_id=%room_id, player_id=%result.player_id, nickname_len=nickname.chars().count(), has_avatar=avatar.is_some(), "guest joined room");
+        tracing::info!(room_id=%room_id, player_id=%result.player_id, reclaimed, has_avatar=avatar.is_some(), "guest joined room");
         Ok(result)
     }
 
@@ -209,7 +259,7 @@ impl RoomManager {
                     self.leave_room_socket(&player.sid, id);
                     self.inner.socket_sessions.remove(&player.sid);
                 }
-                player.sid = sid.to_owned(); player.connected = true;
+                player.sid = sid.to_owned(); player.connected = true; player.disconnected_at = None;
                 (Some(player.id.clone()), player.score, player.streak)
             }
         };
@@ -319,8 +369,10 @@ impl RoomManager {
                 HostCommand::Lock(lock) => { room.locked = lock; self.broadcast_lobby(&room); }
                 HostCommand::Kick { player_id, ban } => {
                     let player = room.players.remove(&player_id).ok_or(AppError::NotFound)?;
-                    if ban { room.blocked_names.insert(player.nickname.to_lowercase()); room.blocked_ip_hashes.insert(player.ip_hash.clone()); }
-                    self.emit_to(&player.sid, "room:closed", &json!({"reason":"The host removed you from this room."}));
+                    // Only the nickname is blocked. A classroom shares one NAT
+                    // address, so an IP ban would lock out every other student.
+                    if ban { room.blocked_names.insert(player.nickname.to_lowercase()); }
+                    self.emit_to(&player.sid, "room:closed", &json!({"reason":"The host removed you from this room.","code":"removed_by_host"}));
                     self.leave_room_socket(&player.sid, room.id);
                     self.inner.socket_sessions.remove(&player.sid);
                     self.broadcast_lobby(&room);
@@ -332,7 +384,7 @@ impl RoomManager {
                         self.show_podium(&mut room);
                     } else {
                         room.phase = Phase::Closed;
-                        self.emit_room(room.id, "room:closed", &json!({"reason":"The host ended this game."}));
+                        self.emit_room(room.id, "room:closed", &json!({"reason":"The host ended this game.","code":"host_ended_game"}));
                     }
                     remove = true;
                 }
@@ -396,7 +448,7 @@ impl RoomManager {
                 }
                 SessionRole::Player => {
                     if let Some(player) = room.players.get_mut(&identity) {
-                        if player.sid == sid { player.connected = false; }
+                        if player.sid == sid { player.connected = false; player.disconnected_at = Some(Utc::now()); }
                     }
                 }
                 _ => {}
@@ -437,22 +489,29 @@ impl RoomManager {
                 let mut room = handle.lock().await;
                 let age = now - room.created_at;
                 let players_joined = !room.players.is_empty();
-                let auto_reason = if room.phase == Phase::Lobby && !players_joined && age.to_std().unwrap_or_default() >= LOBBY_TTL { Some("Room closed: no players joined within 60 seconds.".to_owned()) }
-                    else if room.phase == Phase::Lobby && room.started_at.is_none() && age.to_std().unwrap_or_default() >= START_TTL { Some("Room closed: the game was not started within five minutes.".to_owned()) }
+                let auto_reason = if room.phase == Phase::Lobby && !players_joined && age.to_std().unwrap_or_default() >= LOBBY_TTL { Some("Room closed: no players joined in time.".to_owned()) }
+                    else if room.phase == Phase::Lobby && room.started_at.is_none() && age.to_std().unwrap_or_default() >= START_TTL { Some("Room closed: the game was not started in time.".to_owned()) }
                     else if room.phase != Phase::Podium && room.host_disconnected_at.is_some_and(|at| now-at >= chrono::Duration::from_std(HOST_CLOSE_TTL).unwrap_or_default()) { Some("Room closed: the host did not reconnect.".to_owned()) }
                     else { None };
                 if let Some(reason) = auto_reason {
                     room.round_token = room.round_token.wrapping_add(1);
                     room.phase = Phase::Closed;
-                    self.emit_room(id, "room:closed", &json!({"reason":reason}));
+                    let code = crate::error::code_for_message(&reason).unwrap_or("room_closed");
+                    self.emit_room(id, "room:closed", &json!({"reason":reason,"code":code}));
                     drop(room); self.remove_room(id); continue;
                 }
                 if let Some(disconnected_at) = room.host_disconnected_at {
                     if now - disconnected_at >= chrono::Duration::from_std(HOST_GRACE).unwrap_or_default() && !matches!(room.phase, Phase::Paused | Phase::Closed | Phase::Podium) {
                         room.round_token = room.round_token.wrapping_add(1);
                         room.resume_phase = Some(room.phase); room.phase = Phase::Paused; room.paused_at = Some(now);
-                        self.emit_room(id, "game:paused", &json!({"reason":"Host disconnected","serverNow":now_ms()}));
+                        self.emit_room(id, "game:paused", &json!({"reason":"Host disconnected","code":"host_disconnected","serverNow":now_ms()}));
                     }
+                }
+                if room.phase == Phase::Lobby {
+                    let grace = chrono::Duration::from_std(STALE_PLAYER_GRACE).unwrap_or_default();
+                    let before = room.players.len();
+                    room.players.retain(|_, player| player.connected || player.disconnected_at.is_none_or(|at| now - at < grace));
+                    if room.players.len() != before { self.broadcast_lobby(&room); }
                 }
                 if room.phase == Phase::Podium && room.podium_at.is_some_and(|at| now-at >= chrono::Duration::from_std(PODIUM_TTL).unwrap_or_default()) {
                     drop(room); self.remove_room(id);
@@ -628,10 +687,11 @@ fn normalize_avatar(input: Option<&str>) -> AppResult<Option<String>> {
 fn contains_profanity(value:&str)->bool{let normalized=value.to_lowercase();["fuck","shit","bitch","asshole","bastard","cunt","nigger","faggot"].iter().any(|word|normalized.split(|character:char|!character.is_alphanumeric()).any(|part|part==*word))}
 fn validate_answer_payload(answer:&Value)->AppResult<()>{fn check(value:&Value)->bool{match value{Value::String(value)=>value.chars().count()<=120,Value::Number(number)=>number.as_f64().is_some_and(f64::is_finite),Value::Array(values)=>values.len()<=4&&values.iter().all(|item|item.as_str().is_some_and(|value|value.len()<=12)),_=>false}}if !check(answer){return Err(AppError::Validation("Answer must be a short text, number, or list of option IDs.".into()));}Ok(())}
 fn is_answer_correct(question:&QuizQuestion,answer:&Value)->bool{match question.kind.as_str(){"multiple_choice"|"image"|"true_false"=>answer==&question.answer,"multi_select"=>{let Some(expected)=question.answer.as_array()else{return false};let Some(given)=answer.as_array()else{return false};let expected:HashSet<String>=expected.iter().filter_map(Value::as_str).map(str::to_owned).collect();let given:HashSet<String>=given.iter().filter_map(Value::as_str).map(str::to_owned).collect();!expected.is_empty()&&expected==given},"type_answer"=>{let Some(given)=answer.as_str()else{return false};let expected=if question.accepted_answers.is_empty(){vec![question.answer.as_str().unwrap_or_default()]}else{question.accepted_answers.iter().map(String::as_str).collect()};expected.iter().any(|item|normalize_answer(item)==normalize_answer(given))},"number_guess"=>answer.as_f64().zip(question.answer.as_f64()).is_some_and(|(given,correct)|(given-correct).abs()<=question.tolerance),_=>false}}
+pub fn is_correct_answer_public(question: &QuizQuestion, answer: &Value) -> bool { is_answer_correct(question, answer) }
 fn normalize_answer(value:&str)->String{value.nfkd().filter(|character|!matches!(*character,'\u{0300}'..='\u{036f}')).filter(|character|character.is_alphanumeric()).flat_map(char::to_lowercase).collect()}
 fn increment_distribution(distribution:&mut[i64],options:&[crate::models::QuestionOption],answer:&Value){if let Some(id)=answer.as_str(){if let Some(index)=options.iter().position(|option|option.id==id){if let Some(count)=distribution.get_mut(index){*count+=1;}}}else if let Some(ids)=answer.as_array(){for id in ids.iter().filter_map(Value::as_str){if let Some(index)=options.iter().position(|option|option.id==id){if let Some(count)=distribution.get_mut(index){*count+=1;}}}}}
 
-impl RoomManager { pub async fn sweeper_once(&self){let now=Utc::now();let rooms:Vec<(Uuid,Arc<Mutex<RoomState>>)>=self.inner.rooms.iter().map(|entry|(*entry.key(),entry.value().clone())).collect();for(id,handle)in rooms{let mut room=handle.lock().await;let age=now-room.created_at;if room.players.is_empty()&&age.to_std().unwrap_or_default()>=LOBBY_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: no players joined within 60 seconds."}));drop(room);self.remove_room(id);}else if room.started_at.is_none()&&age.to_std().unwrap_or_default()>=START_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: the game was not started within five minutes."}));drop(room);self.remove_room(id);}}} }
+impl RoomManager { pub async fn sweeper_once(&self){let now=Utc::now();let rooms:Vec<(Uuid,Arc<Mutex<RoomState>>)>=self.inner.rooms.iter().map(|entry|(*entry.key(),entry.value().clone())).collect();for(id,handle)in rooms{let mut room=handle.lock().await;let age=now-room.created_at;if room.players.is_empty()&&age.to_std().unwrap_or_default()>=LOBBY_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: no players joined in time.","code":"room_closed_no_players"}));drop(room);self.remove_room(id);}else if room.started_at.is_none()&&age.to_std().unwrap_or_default()>=START_TTL{room.phase=Phase::Closed;self.emit_room(id,"room:closed",&json!({"reason":"Room closed: the game was not started in time.","code":"room_closed_not_started"}));drop(room);self.remove_room(id);}}} }
 
 // Unlike Node.js socket.io, socketioxide does not auto-join sockets to a room
 // named after their socket.id, so io.to(sid).emit(...) silently drops events.

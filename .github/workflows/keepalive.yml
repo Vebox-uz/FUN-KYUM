@@ -1,0 +1,25 @@
+# Keeps the Hugging Face Space and the Cloudflare Worker warm.
+#
+# The Rust server also pings its own /health endpoint while it is running
+# (see server/src/keepalive.rs). This workflow is the outside heartbeat that
+# wakes the Space again if it ever does go to sleep.
+name: Keep QuizBlast awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping API health endpoint
+        run: |
+          for url in "https://johny7d-kyum.hf.space/health" "https://quizblast-client.pages.dev/health"; do
+            echo "→ $url"
+            curl --silent --show-error --max-time 30 --retry 2 --retry-delay 5 --output /dev/null --write-out "  HTTP %{http_code} in %{time_total}s\n" "$url" || echo "  ping failed (the service may be starting)"
+          done

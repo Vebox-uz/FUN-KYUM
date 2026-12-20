@@ -1,6 +1,14 @@
 import { io, type Socket } from 'socket.io-client';
 import { useGame, type GamePhase } from '../state/game';
 import type { PlayerSummary, QuizQuestion } from '../types';
+import { usePreferences } from '../state/preferences';
+import { translate } from '../i18n/useI18n';
+import { serverErrorMessage } from '../i18n/serverErrors';
+
+const tr = (text: string, vars?: Record<string, string | number>) => {
+  try { return translate(usePreferences.getState().locale, text, vars); } catch { return text; }
+};
+const serverText = (code: string | undefined, fallback: string) => tr(serverErrorMessage(code, fallback) ?? fallback);
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || window.location.origin).replace(/\/$/, '');
 const SESSION_KEY = 'quizblast:live-session:v1';
@@ -51,11 +59,14 @@ export class SocketAckError extends Error {
 
 export function emitAck<T>(socket: Socket, event: string, payload: unknown): Promise<T> {
   return new Promise((resolve, reject) => {
-    const timeout = window.setTimeout(() => reject(new SocketAckError('timeout', 'The server took too long to respond. Please try again.')), 12000);
+    const timeout = window.setTimeout(() => reject(new SocketAckError('timeout', tr('The server took too long to respond. Please try again.'))), 12000);
     socket.timeout(10000).emit(event, payload, (err: Error | null, response: Ack<T>) => {
       window.clearTimeout(timeout);
-      if (err) return reject(new SocketAckError('interrupted', 'The server is waking up or the connection was interrupted.'));
-      if (!response?.ok) return reject(new SocketAckError(response?.error?.code ?? 'request_failed', response?.error?.message ?? 'The request could not be completed.'));
+      if (err) return reject(new SocketAckError('interrupted', tr('The server is waking up or the connection was interrupted.')));
+      if (!response?.ok) {
+        const code = response?.error?.code;
+        return reject(new SocketAckError(code ?? 'request_failed', serverText(code, response?.error?.message ?? tr('The request could not be completed.'))));
+      }
       resolve(response.data as T);
     });
   });
@@ -94,7 +105,7 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
     if (current.phase === 'closed' || current.phase === 'podium') return;
     if (data.state === 'closed') {
       clearLiveSession();
-      useGame.getState().set({ phase: 'closed', error: current.error ?? 'This game has ended.' });
+      useGame.getState().set({ phase: 'closed', error: current.error ?? tr('This game has ended.') });
       return;
     }
     const nextPhase: GamePhase = current.phase === 'idle' && (!data.state || data.state === 'lobby')
@@ -182,14 +193,15 @@ export function attachGameEvents(socket: Socket, options: LiveSocketOptions = {}
       autoAt: data.autoAt !== undefined ? data.autoAt : current.autoAt
     });
   };
-  const onClosed = (data: { reason?: string }) => {
+  const onClosed = (data: { reason?: string; code?: string }) => {
     clearLiveSession();
-    useGame.getState().set({ phase: 'closed', error: data.reason ?? 'This game has ended.' });
+    const message = data.code ? serverText(data.code, data.reason ?? 'The game ended.') : tr(data.reason ?? 'This game has ended.');
+    useGame.getState().set({ phase: 'closed', error: message });
   };
-  const onError = (data: { message?: string }) => useGame.getState().set({ error: data.message ?? 'Something went wrong.' });
+  const onError = (data: { message?: string; code?: string }) => useGame.getState().set({ error: data.code ? serverText(data.code, data.message ?? 'Something went wrong.') : tr(data.message ?? 'Something went wrong.') });
   const onReplaced = () => {
     clearLiveSession();
-    useGame.getState().set({ phase: 'closed', error: 'This session was resumed in another tab.' });
+    useGame.getState().set({ phase: 'closed', error: tr('This session was resumed in another tab.') });
   };
 
   socket.on('lobby:update', onLobby);

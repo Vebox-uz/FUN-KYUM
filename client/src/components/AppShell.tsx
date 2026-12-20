@@ -61,11 +61,12 @@ export function AppShell() {
   return <div className="app-shell">
     <a className="skip-link" href="#main">{t('nav.skip')}</a>
     <header className="topbar">
-      <Link className="brand" to="/" aria-label={t('nav.home')}><BrandMark/><span>quizblast<span className="brand-period">.</span></span></Link>
-      <nav id="main-navigation" ref={navRef} className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+      <Link className="brand" to="/" aria-label={t('nav.home')}><BrandMark/><span>{t('quizblast')}<span className="brand-period">.</span></span></Link>
+      <nav id="main-navigation" ref={navRef} className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label={t('Main navigation')}>
         <NavLink to="/discover">{t('nav.discover')}</NavLink>
         <NavLink to="/create">{t('nav.create')}</NavLink>
         {user && <NavLink to="/me">{t('nav.myQuizzes')}</NavLink>}
+        {user && <NavLink to="/teacher">{t('nav.teacher')}</NavLink>}
         <NavLink to="/settings">{t('nav.settings')}</NavLink>
         {user && <NavLink to="/account" className="mobile-only-nav">{t('nav.editAccount')}</NavLink>}
       </nav>
@@ -81,13 +82,13 @@ export function AppShell() {
     </header>
     <main id="main" className="main-content" tabIndex={-1}><Outlet/></main>
     <footer className="site-footer">
-      <Link className="footer-brand" to="/" aria-label={t('nav.home')}><BrandMark size={25}/> QuizBlast</Link>
+      <Link className="footer-brand" to="/" aria-label={t('nav.home')}><BrandMark size={25}/> {t('QuizBlast')}</Link>
       <span>{t('footer.tagline')}</span>
-      <nav className="footer-links" aria-label="Footer navigation">
+      <nav className="footer-links" aria-label={t('Footer navigation')}>
         <Link to="/discover">{t('footer.browse')}</Link><Link to="/terms">{t('footer.terms')}</Link><Link to="/privacy">{t('footer.privacy')}</Link><Link to="/cookies">{t('footer.cookies')}</Link><Link to="/community-guidelines">{t('footer.guidelines')}</Link><Link to="/settings">{t('nav.settings')}</Link>{user && <Link to="/account">{t('footer.account')}</Link>}
       </nav>
-      <a className="footer-vebox" href="https://vebox.uz" target="_blank" rel="noopener noreferrer" aria-label={t('footer.byVebox')}>By Vebox <Icon name="external" size={14}/></a>
-      <small>© {new Date().getFullYear()} QuizBlast</small>
+      <a className="footer-vebox" href="https://vebox.uz" target="_blank" rel="noopener noreferrer" aria-label={t('footer.byVebox')}>{t('By Vebox')} <Icon name="external" size={14}/></a>
+      <small>© {new Date().getFullYear()} {t('QuizBlast')}</small>
     </footer>
     {needRefresh && <div className="update-toast" role="status"><span>{t('footer.updateReady')}</span><Button onClick={() => void updateServiceWorker(true)}>{t('footer.refresh')}</Button></div>}
   </div>;

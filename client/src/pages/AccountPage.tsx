@@ -6,6 +6,8 @@ import { useAuth } from '../state/auth';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Media';
 import { Button, PageTitle } from '../components/UI';
+import { DevicesPanel, NotificationsPanel } from '../components/DevicesPanel';
+import { useI18n } from '../i18n/useI18n';
 
 const COMMON_PASSWORDS = new Set([
   'password123',
@@ -18,6 +20,7 @@ const COMMON_PASSWORDS = new Set([
 ]);
 
 export default function AccountPage() {
+  const { t } = useI18n();
   const { user, setSession, updateUser, clearSession } = useAuth();
   const navigate = useNavigate();
 
@@ -80,14 +83,14 @@ export default function AccountPage() {
     setAvatarBusy(true);
     try {
       const uploaded = await uploadImage(file, 'avatar', (stage) => {
-        setAvatarStatus(stage === 'preparing' ? 'Preparing photo…' : 'Optimizing on server…');
+        setAvatarStatus(stage === 'preparing' ? t('Preparing photo…') : t('Optimizing on server…'));
       });
-      setAvatarStatus('Saving profile…');
+      setAvatarStatus(t('Saving profile…'));
       const updated = await api.patchMe({ avatarUrl: uploaded.url });
       updateUser(updated);
       setAvatarMessage(`Profile photo updated (${uploaded.width}×${uploaded.height} · ${formatBytes(uploaded.bytes)}).`);
     } catch (cause) {
-      setAvatarError(cause instanceof Error ? cause.message : 'Could not upload profile photo.');
+      setAvatarError(cause instanceof Error ? cause.message : t('Could not upload profile photo.'));
     } finally {
       revokePreviewUrl(preview);
       setAvatarPreview(null);
@@ -102,13 +105,13 @@ export default function AccountPage() {
     setAvatarError('');
     setAvatarMessage('');
     setAvatarBusy(true);
-    setAvatarStatus('Removing photo…');
+    setAvatarStatus(t('Removing photo…'));
     try {
       const updated = await api.patchMe({ avatarUrl: null });
       updateUser(updated);
-      setAvatarMessage('Profile photo removed.');
+      setAvatarMessage(t('Profile photo removed.'));
     } catch (cause) {
-      setAvatarError(cause instanceof Error ? cause.message : 'Could not remove profile photo.');
+      setAvatarError(cause instanceof Error ? cause.message : t('Could not remove profile photo.'));
     } finally {
       setAvatarBusy(false);
       setAvatarStatus('');
@@ -130,16 +133,16 @@ export default function AccountPage() {
     setProfileError('');
     setProfileMessage('');
     if (trimmedName.length < 2 || trimmedName.length > 40) {
-      setProfileError('Display name must be between 2 and 40 characters.');
+      setProfileError(t('Display name must be between 2 and 40 characters.'));
       return;
     }
     setProfileBusy(true);
     try {
       const updated = await api.patchMe({ displayName: trimmedName });
       updateUser(updated);
-      setProfileMessage('Display name updated.');
+      setProfileMessage(t('Display name updated.'));
     } catch (cause) {
-      setProfileError(cause instanceof Error ? cause.message : 'Could not update display name.');
+      setProfileError(cause instanceof Error ? cause.message : t('Could not update display name.'));
     } finally {
       setProfileBusy(false);
     }
@@ -150,15 +153,15 @@ export default function AccountPage() {
     setEmailError('');
     setEmailMessage('');
     if (!emailChanged) {
-      setEmailError('Enter a different email address to update.');
+      setEmailError(t('Enter a different email address to update.'));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setEmailError('Enter a valid email address.');
+      setEmailError(t('Enter a valid email address.'));
       return;
     }
     if (!emailPassword) {
-      setEmailError('Enter your current password to confirm the email change.');
+      setEmailError(t('Enter your current password to confirm the email change.'));
       return;
     }
     setEmailBusy(true);
@@ -166,9 +169,9 @@ export default function AccountPage() {
       const updated = await api.patchMe({ email: normalizedEmail, currentPassword: emailPassword });
       updateUser(updated);
       setEmailPassword('');
-      setEmailMessage('Email address updated.');
+      setEmailMessage(t('Email address updated.'));
     } catch (cause) {
-      setEmailError(cause instanceof Error ? cause.message : 'Could not update email address.');
+      setEmailError(cause instanceof Error ? cause.message : t('Could not update email address.'));
     } finally {
       setEmailBusy(false);
     }
@@ -179,19 +182,19 @@ export default function AccountPage() {
     setPasswordError('');
     setPasswordMessage('');
     if (!currentPassword) {
-      setPasswordError('Enter your current password.');
+      setPasswordError(t('Enter your current password.'));
       return;
     }
     if (!passwordLongEnough || !passwordNotCommon) {
-      setPasswordError('Choose a password with at least 10 characters that is not commonly used.');
+      setPasswordError(t('Choose a password with at least 10 characters that is not commonly used.'));
       return;
     }
     if (!passwordDifferent) {
-      setPasswordError('Your new password must be different from your current one.');
+      setPasswordError(t('Your new password must be different from your current one.'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError('New password and confirmation do not match.');
+      setPasswordError(t('New password and confirmation do not match.'));
       return;
     }
     setPasswordBusy(true);
@@ -201,9 +204,9 @@ export default function AccountPage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setPasswordMessage('Password updated. All other signed-in devices were signed out.');
+      setPasswordMessage(t('Password updated. All other signed-in devices were signed out.'));
     } catch (cause) {
-      setPasswordError(cause instanceof Error ? cause.message : 'Could not update password.');
+      setPasswordError(cause instanceof Error ? cause.message : t('Could not update password.'));
     } finally {
       setPasswordBusy(false);
     }
@@ -217,7 +220,7 @@ export default function AccountPage() {
       clearSession();
       navigate('/login');
     } catch (cause) {
-      setDangerError(cause instanceof Error ? cause.message : 'Could not sign out other sessions.');
+      setDangerError(cause instanceof Error ? cause.message : t('Could not sign out other sessions.'));
       setLogoutAllOpen(false);
     } finally {
       setDangerBusy(false);
@@ -234,7 +237,7 @@ export default function AccountPage() {
       clearSession();
       navigate('/');
     } catch (cause) {
-      setDangerError(cause instanceof Error ? cause.message : 'Could not delete your account.');
+      setDangerError(cause instanceof Error ? cause.message : t('Could not delete your account.'));
       setDeleteOpen(false);
     } finally {
       setDangerBusy(false);
@@ -245,17 +248,17 @@ export default function AccountPage() {
     <section className="settings-page account-page">
       <PageTitle
         eyebrow="YOUR ACCOUNT"
-        title="Edit account."
-        description="Update your profile name, email address, password, and active sessions."
-        action={<Link to="/me"><Button variant="secondary">My quizzes</Button></Link>}
+        title={t('Edit account.')}
+        description={t('Update your profile name, email address, password, and active sessions.')}
+        action={<Link to="/me"><Button variant="secondary">{t('My quizzes')}</Button></Link>}
       />
 
-      <nav className="settings-subnav" aria-label="Settings sections">
+      <nav className="settings-subnav" aria-label={t('Settings sections')}>
         <NavLink to="/settings" end>
-          <Icon name="settings" size={16} /> App settings
+          <Icon name="settings" size={16} /> {t('App settings')}
         </NavLink>
         <NavLink to="/account">
-          <Icon name="user" size={16} /> Edit account
+          <Icon name="user" size={16} /> {t('Edit account')}
         </NavLink>
       </nav>
 
@@ -277,9 +280,9 @@ export default function AccountPage() {
             />
           </div>
           <div className="avatar-upload-copy">
-            <span className="eyebrow">PROFILE PHOTO</span>
-            <h2 id="avatar-heading">Avatar</h2>
-            <p className="field-hint">Shown in the top bar, on quizzes you publish, and in your dashboard. Automatically cropped square and compressed on the server (max 384×384) for fast loading.</p>
+            <span className="eyebrow">{t('PROFILE PHOTO')}</span>
+            <h2 id="avatar-heading">{t('Avatar')}</h2>
+            <p className="field-hint">{t('Shown in the top bar, on quizzes you publish, and in your dashboard. Automatically cropped square and compressed on the server (max 384×384) for fast loading.')}</p>
             <div className="avatar-upload-actions">
               <input
                 ref={avatarInputRef}
@@ -288,16 +291,16 @@ export default function AccountPage() {
                 accept={ACCEPTED_IMAGE_ATTR}
                 disabled={avatarBusy}
                 className="sr-only-input"
-                aria-label="Upload profile photo"
+                aria-label={t('Upload profile photo')}
                 onChange={(event) => void handleAvatarFile(event.target.files?.[0])}
               />
               <label htmlFor={avatarInputId} className={`button button-secondary ${avatarBusy ? 'is-disabled' : ''}`}>
                 <Icon name="camera" size={16} />
-                {avatarBusy ? (avatarStatus || 'Uploading…') : user?.avatarUrl ? 'Change photo' : 'Upload photo'}
+                {avatarBusy ? (avatarStatus || 'Uploading…') : user?.avatarUrl ? t('Change photo') : t('Upload photo')}
               </label>
               {user?.avatarUrl && (
                 <Button type="button" variant="quiet" disabled={avatarBusy} onClick={() => void removeAvatar()}>
-                  <Icon name="trash" size={15} /> Remove
+                  <Icon name="trash" size={15} /> {t('Remove')}
                 </Button>
               )}
             </div>
@@ -311,14 +314,14 @@ export default function AccountPage() {
       <form className="settings-card stacked-form" onSubmit={(event) => void saveProfile(event)}>
         <div className="settings-card-head">
           <div>
-            <span className="eyebrow">PROFILE</span>
-            <h2>Display name</h2>
+            <span className="eyebrow">{t('PROFILE')}</span>
+            <h2>{t('Display name')}</h2>
           </div>
           <Avatar name={trimmedName || user?.displayName || 'Q'} src={user?.avatarUrl} className="settings-avatar settings-avatar-lg" />
         </div>
         <label>
           <span className="label-row">
-            <span>Public display name</span>
+            <span>{t('Public display name')}</span>
             <span className="char-counter">{trimmedName.length} / 40</span>
           </span>
           <input
@@ -329,17 +332,17 @@ export default function AccountPage() {
             autoComplete="name"
             required
           />
-          <span className="field-hint">Shown on quizzes you publish and on live game host screens.</span>
+          <span className="field-hint">{t('Shown on quizzes you publish and on live game host screens.')}</span>
         </label>
         {profileError && <p className="form-error" role="alert">{profileError}</p>}
         {profileMessage && <p className="success-message" role="status">{profileMessage}</p>}
         <div className="form-actions-row">
           <Button disabled={profileBusy || !nameChanged}>
-            {profileBusy ? 'Saving…' : 'Save display name'}
+            {profileBusy ? t('Saving…') : t('Save display name')}
           </Button>
           {nameChanged && (
             <Button type="button" variant="quiet" onClick={() => { setDisplayName(user?.displayName ?? ''); setProfileError(''); setProfileMessage(''); }}>
-              Reset
+              {t('Reset')}
             </Button>
           )}
         </div>
@@ -349,13 +352,13 @@ export default function AccountPage() {
       <form className="settings-card stacked-form" onSubmit={(event) => void saveEmail(event)}>
         <div className="settings-card-head">
           <div>
-            <span className="eyebrow">SIGN-IN EMAIL</span>
-            <h2>Email address</h2>
+            <span className="eyebrow">{t('SIGN-IN EMAIL')}</span>
+            <h2>{t('Email address')}</h2>
           </div>
           <Icon name="user" size={20} className="card-head-icon" />
         </div>
         <label>
-          Email address
+          {t('Email address')}
           <input
             type="email"
             value={email}
@@ -364,27 +367,27 @@ export default function AccountPage() {
             autoComplete="email"
             required
           />
-          <span className="field-hint">Used to log in. Never shown publicly on your quizzes.</span>
+          <span className="field-hint">{t('Used to log in. Never shown publicly on your quizzes.')}</span>
         </label>
         <label>
-          Current password (required to change email)
+          {t('Current password (required to change email)')}
           <div className="password-input-wrap">
             <input
               type={showEmailPassword ? 'text' : 'password'}
               value={emailPassword}
               onChange={(event) => setEmailPassword(event.target.value)}
               autoComplete="current-password"
-              placeholder={emailChanged ? 'Enter your current password' : 'Only needed when changing email'}
+              placeholder={emailChanged ? t('Enter your current password') : t('Only needed when changing email')}
               disabled={!emailChanged}
             />
             <button
               type="button"
               className="password-reveal-btn"
               onClick={() => setShowEmailPassword((value) => !value)}
-              aria-label={showEmailPassword ? 'Hide password' : 'Show password'}
+              aria-label={showEmailPassword ? t('Hide password') : t('Show password')}
               disabled={!emailChanged}
             >
-              <Icon name={showEmailPassword ? 'eyeOff' : 'eye'} size={17} />
+              <Icon name={showEmailPassword ? t('eyeOff') : 'eye'} size={17} />
             </button>
           </div>
         </label>
@@ -392,11 +395,11 @@ export default function AccountPage() {
         {emailMessage && <p className="success-message" role="status">{emailMessage}</p>}
         <div className="form-actions-row">
           <Button disabled={emailBusy || !emailChanged}>
-            {emailBusy ? 'Updating…' : 'Update email'}
+            {emailBusy ? t('Updating…') : t('Update email')}
           </Button>
           {emailChanged && (
             <Button type="button" variant="quiet" onClick={() => { setEmail(user?.email ?? ''); setEmailPassword(''); setEmailError(''); setEmailMessage(''); }}>
-              Cancel
+              {t('Cancel')}
             </Button>
           )}
         </div>
@@ -406,20 +409,20 @@ export default function AccountPage() {
       <form className="settings-card stacked-form" onSubmit={(event) => void savePassword(event)}>
         <div className="settings-card-head">
           <div>
-            <span className="eyebrow">SECURITY</span>
-            <h2>Change password</h2>
+            <span className="eyebrow">{t('SECURITY')}</span>
+            <h2>{t('Change password')}</h2>
           </div>
           <button
             type="button"
             className="text-toggle-btn"
             onClick={() => setShowPasswords((value) => !value)}
           >
-            <Icon name={showPasswords ? 'eyeOff' : 'eye'} size={15} />
-            {showPasswords ? 'Hide' : 'Show'}
+            <Icon name={showPasswords ? t('eyeOff') : 'eye'} size={15} />
+            {showPasswords ? t('Hide') : t('Show')}
           </button>
         </div>
         <label>
-          Current password
+          {t('Current password')}
           <input
             type={showPasswords ? 'text' : 'password'}
             value={currentPassword}
@@ -430,7 +433,7 @@ export default function AccountPage() {
         </label>
         <div className="two-col-fields">
           <label>
-            New password
+            {t('New password')}
             <input
               type={showPasswords ? 'text' : 'password'}
               value={newPassword}
@@ -442,7 +445,7 @@ export default function AccountPage() {
             />
           </label>
           <label>
-            Confirm new password
+            {t('Confirm new password')}
             <input
               type={showPasswords ? 'text' : 'password'}
               value={confirmPassword}
@@ -454,65 +457,68 @@ export default function AccountPage() {
             />
           </label>
         </div>
-        <ul className="password-rules" aria-label="Password requirements">
+        <ul className="password-rules" aria-label={t('Password requirements')}>
           <li className={passwordLongEnough ? 'is-met' : ''}>
-            <Icon name="check" size={14} /> 10–128 characters
+            <Icon name="check" size={14} /> {t('10–128 characters')}
           </li>
           <li className={newPassword.length > 0 && passwordNotCommon ? 'is-met' : ''}>
-            <Icon name="check" size={14} /> Not a commonly used password
+            <Icon name="check" size={14} /> {t('Not a commonly used password')}
           </li>
           <li className={newPassword.length > 0 && currentPassword.length > 0 && passwordDifferent ? 'is-met' : ''}>
-            <Icon name="check" size={14} /> Different from current password
+            <Icon name="check" size={14} /> {t('Different from current password')}
           </li>
           <li className={passwordMatches ? 'is-met' : ''}>
-            <Icon name="check" size={14} /> Matches confirmation
+            <Icon name="check" size={14} /> {t('Matches confirmation')}
           </li>
         </ul>
         {passwordError && <p className="form-error" role="alert">{passwordError}</p>}
         {passwordMessage && <p className="success-message" role="status">{passwordMessage}</p>}
         <div className="form-actions-row">
           <Button disabled={passwordBusy || !currentPassword || !newPassword || !confirmPassword}>
-            {passwordBusy ? 'Updating…' : 'Update password'}
+            {passwordBusy ? t('Updating…') : t('Update password')}
           </Button>
-          <span className="field-hint">This keeps you signed in here and signs out all other devices.</span>
+          <span className="field-hint">{t('This keeps you signed in here and signs out all other devices.')}</span>
         </div>
       </form>
+
+      <DevicesPanel />
+      <NotificationsPanel />
 
       {/* Privacy & sessions */}
       <section className="settings-card privacy-card">
         <div>
-          <span className="eyebrow">SESSIONS & PRIVACY</span>
-          <h2>Sign out everywhere</h2>
-          <p>We keep only your email, hashed password, display name, and quizzes you save. Players join live rounds with a temporary nickname, no account needed. If you used QuizBlast on a shared computer, end all active sessions right away.</p>
+          <span className="eyebrow">{t('SESSIONS & PRIVACY')}</span>
+          <h2>{t('Sign out everywhere')}</h2>
+          <p>{t('We keep only your email, hashed password, display name, and quizzes you save. Players join live rounds with a temporary nickname, no account needed. If you used QuizBlast on a shared computer, end all active sessions right away.')}</p>
           {dangerError && <p className="form-error" role="alert" style={{ marginTop: 10 }}>{dangerError}</p>}
         </div>
         <Button type="button" variant="secondary" onClick={() => { setDangerError(''); setLogoutAllOpen(true); }} disabled={dangerBusy}>
-          <Icon name="logout" size={16} /> Sign out all devices
+          <Icon name="logout" size={16} /> {t('Sign out all devices')}
         </Button>
       </section>
 
       {/* Danger zone */}
       <section className="danger-zone">
         <div>
-          <span className="eyebrow">DANGER ZONE</span>
-          <h2>Delete account</h2>
-          <p>Permanently removes your account, likes, uploaded images, and personal quizzes. This cannot be undone.</p>
+          <span className="eyebrow">{t('DANGER ZONE')}</span>
+          <h2>{t('Delete account')}</h2>
+          <p>{t('Permanently removes your account, likes, uploaded images, and personal quizzes. This cannot be undone.')}</p>
         </div>
         <Button type="button" variant="danger" onClick={() => { setDeleteConfirm(''); setDangerError(''); setDeleteOpen(true); }} disabled={dangerBusy}>
-          Delete account
+          {t('Delete account')}
         </Button>
       </section>
 
       {logoutAllOpen && (
         <div className="modal-backdrop" role="presentation" onClick={() => !dangerBusy && setLogoutAllOpen(false)}>
           <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-all-title" onClick={(event) => event.stopPropagation()}>
-            <span className="eyebrow">ACTIVE SESSIONS</span>
-            <h2 id="logout-all-title">Sign out on every device?</h2>
-            <p>All browsers and phones signed into <strong>{user?.email}</strong> (including this one) will need to log in again.</p>
+            <span className="eyebrow">{t('ACTIVE SESSIONS')}</span>
+            <h2 id="logout-all-title">{t('Sign out on every device?')}</h2>
+            <p>{t('All browsers and phones signed into')} <strong>{user?.email}</strong> {t('(including this one) will need to log in again.')}</p>
             <div>
-              <Button type="button" variant="secondary" onClick={() => setLogoutAllOpen(false)} disabled={dangerBusy}>Cancel</Button>
+              <Button type="button" variant="secondary" onClick={() => setLogoutAllOpen(false)} disabled={dangerBusy}>{t('Cancel')}</Button>
               <Button type="button" onClick={() => void confirmLogoutAll()} disabled={dangerBusy}>
-                {dangerBusy ? 'Signing out…' : 'Sign out everywhere'}
+                {dangerBusy ? t('Signing out…') : t('Sign out everywhere')}
               </Button>
             </div>
           </section>
@@ -523,24 +529,24 @@ export default function AccountPage() {
         <div className="modal-backdrop" role="presentation" onClick={() => !dangerBusy && setDeleteOpen(false)}>
           <form className="confirm-modal stacked-form" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={(event) => event.stopPropagation()} onSubmit={(event) => void confirmDeleteAccount(event)}>
             <div>
-              <span className="eyebrow">PERMANENT ACTION</span>
-              <h2 id="delete-account-title">Delete your account?</h2>
-              <p>This permanently deletes <strong>{user?.email}</strong>, your likes, and all personal quizzes you created. Type <strong>DELETE</strong> below to confirm.</p>
+              <span className="eyebrow">{t('PERMANENT ACTION')}</span>
+              <h2 id="delete-account-title">{t('Delete your account?')}</h2>
+              <p>{t('This permanently deletes')} <strong>{user?.email}</strong>{t(', your likes, and all personal quizzes you created. Type')} <strong>{t('DELETE')}</strong> {t('below to confirm.')}</p>
             </div>
             <label>
-              Type DELETE to confirm
+              {t('Type DELETE to confirm')}
               <input
                 value={deleteConfirm}
                 onChange={(event) => setDeleteConfirm(event.target.value)}
-                placeholder="DELETE"
+                placeholder={t('DELETE')}
                 autoFocus
                 autoComplete="off"
               />
             </label>
             <div className="modal-actions">
-              <Button type="button" variant="secondary" onClick={() => setDeleteOpen(false)} disabled={dangerBusy}>Keep account</Button>
+              <Button type="button" variant="secondary" onClick={() => setDeleteOpen(false)} disabled={dangerBusy}>{t('Keep account')}</Button>
               <Button type="submit" variant="danger" disabled={dangerBusy || deleteConfirm.trim().toUpperCase() !== 'DELETE'}>
-                {dangerBusy ? 'Deleting…' : 'Delete permanently'}
+                {dangerBusy ? t('Deleting…') : t('Delete permanently')}
               </Button>
             </div>
           </form>

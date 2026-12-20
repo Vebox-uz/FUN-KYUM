@@ -62,7 +62,9 @@ pub async fn register(State(state): State<AppState>, ConnectInfo(peer): ConnectI
     let password_hash = hash_password(&input.password)?;
     let user = sqlx::query_as::<_, UserRow>("INSERT INTO users(email,display_name,password_hash) VALUES($1,$2,$3) RETURNING id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version")
         .bind(email).bind(display_name).bind(password_hash).fetch_one(&state.pool).await.map_err(|error| if is_unique_violation(&error) { AppError::Conflict("An account with this email already exists.".into()) } else { AppError::Unavailable })?;
-    issue_session(&state, user, StatusCode::CREATED).await
+    let ip = client_ip_string(&headers, peer.0, &state);
+    let device_id = crate::devices::record_device(&state, user.id, &headers, ip).await.ok().map(|(id, _)| id);
+    issue_session(&state, user, StatusCode::CREATED, device_id).await
 }
 
 pub async fn login(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo<SocketAddr>, headers: HeaderMap, Json(input): Json<LoginInput>) -> AppResult<(StatusCode, HeaderMap, Json<SessionResponse>)> {
@@ -83,7 +85,10 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo
         return Err(AppError::Unauthorized);
     }
     let _ = sqlx::query("UPDATE users SET failed_login_attempts=0,locked_until=NULL WHERE id=$1").bind(user.id).execute(&state.pool).await;
-    issue_session(&state, user, StatusCode::OK).await
+    let ip = client_ip_string(&headers, peer.0, &state);
+    let device_id = crate::devices::record_device(&state, user.id, &headers, ip).await.ok().map(|(id, _)| id);
+    crate::classroom::record_account_login(&state.pool, user.id, &user.display_name).await;
+    issue_session(&state, user, StatusCode::OK, device_id).await
 }
 
 pub async fn refresh(State(state): State<AppState>, headers: HeaderMap) -> AppResult<(HeaderMap, Json<SessionResponse>)> {
@@ -91,13 +96,14 @@ pub async fn refresh(State(state): State<AppState>, headers: HeaderMap) -> AppRe
     let token = read_cookie(&headers, "qb_refresh").ok_or(AppError::Unauthorized)?;
     let token_hash = Sha256::digest(token.as_bytes()).to_vec();
     let mut tx = state.pool.begin().await.map_err(|_| AppError::Unavailable)?;
-    let row = sqlx::query("SELECT id,user_id,family_id,expires_at,revoked_at FROM refresh_tokens WHERE token_hash=$1 FOR UPDATE")
+    let row = sqlx::query("SELECT id,user_id,family_id,expires_at,revoked_at,device_id FROM refresh_tokens WHERE token_hash=$1 FOR UPDATE")
         .bind(&token_hash).fetch_optional(&mut *tx).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
     let token_id: Uuid = row.try_get("id").map_err(|_| AppError::Unavailable)?;
     let user_id: Uuid = row.try_get("user_id").map_err(|_| AppError::Unavailable)?;
     let family_id: Uuid = row.try_get("family_id").map_err(|_| AppError::Unavailable)?;
     let expires_at: chrono::DateTime<Utc> = row.try_get("expires_at").map_err(|_| AppError::Unavailable)?;
     let revoked_at: Option<chrono::DateTime<Utc>> = row.try_get("revoked_at").map_err(|_| AppError::Unavailable)?;
+    let device_id: Option<Uuid> = row.try_get("device_id").ok().flatten();
     if revoked_at.is_some() {
         let _ = sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE family_id=$1").bind(family_id).execute(&mut *tx).await;
         tx.commit().await.map_err(|_| AppError::Unavailable)?;
@@ -108,8 +114,8 @@ pub async fn refresh(State(state): State<AppState>, headers: HeaderMap) -> AppRe
         .bind(user_id).fetch_optional(&mut *tx).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
     let (refresh, refresh_hash) = new_refresh_token();
     let replacement = Uuid::new_v4();
-    sqlx::query("INSERT INTO refresh_tokens(id,user_id,family_id,token_hash,expires_at) VALUES($1,$2,$3,$4,$5)")
-        .bind(replacement).bind(user.id).bind(family_id).bind(refresh_hash).bind(Utc::now() + Duration::days(30)).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    sqlx::query("INSERT INTO refresh_tokens(id,user_id,family_id,token_hash,expires_at,device_id) VALUES($1,$2,$3,$4,$5,$6)")
+        .bind(replacement).bind(user.id).bind(family_id).bind(refresh_hash).bind(Utc::now() + Duration::days(30)).bind(device_id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
     sqlx::query("UPDATE refresh_tokens SET revoked_at=now(),replaced_by=$2 WHERE id=$1").bind(token_id).bind(replacement).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
     tx.commit().await.map_err(|_| AppError::Unavailable)?;
     let token = make_access_token(&state, &user)?;
@@ -122,9 +128,24 @@ pub async fn logout(State(state): State<AppState>, headers: HeaderMap) -> AppRes
     check_origin(&state, &headers)?;
     if let Some(token) = read_cookie(&headers, "qb_refresh") {
         let hash = Sha256::digest(token.as_bytes()).to_vec();
-        let _ = sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1").bind(hash).execute(&state.pool).await;
+        let mut device_id: Option<Uuid> = None;
+        if let Ok(Some(row)) = sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE token_hash=$1 RETURNING device_id")
+            .bind(&hash).fetch_optional(&state.pool).await {
+            device_id = row.try_get("device_id").ok().flatten();
+        }
+        if let Some(device_id) = device_id {
+            // Signing out ends the session on that device, so it is no longer
+            // an active device; a later login from it counts as a new device.
+            let _ = sqlx::query("UPDATE user_devices SET revoked_at=COALESCE(revoked_at,now()) WHERE id=$1").bind(device_id).execute(&state.pool).await;
+        }
     }
     Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
+}
+
+fn client_ip_string(headers: &HeaderMap, peer: SocketAddr, state: &AppState) -> String {
+    crate::client_ip::request_address(headers, Some(peer.ip()), state.config.trust_proxy_headers)
+        .map(|address| address.to_string())
+        .unwrap_or_default()
 }
 
 pub async fn me(user: AuthUser) -> Json<User> { Json(User { id: user.id, display_name: user.display_name, email: user.email, avatar_url: user.avatar_url }) }
@@ -218,8 +239,12 @@ pub async fn change_password(State(state): State<AppState>, user: AuthUser, head
         .bind(user.id).bind(&new_hash).fetch_optional(&mut *tx).await.map_err(|_| AppError::Unavailable)?.ok_or(AppError::Unauthorized)?;
     sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1 AND revoked_at IS NULL")
         .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    let _ = sqlx::query("UPDATE user_devices SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL AND device_key_hash<>$2")
+        .bind(user.id).bind(crate::devices::request_device_hash(&state, user.id, &headers))
+        .execute(&mut *tx).await;
     tx.commit().await.map_err(|_| AppError::Unavailable)?;
-    issue_session(&state, updated, StatusCode::OK).await
+    let device_id = crate::devices::record_device(&state, user.id, &headers, String::new()).await.ok().map(|(id, _)| id);
+    issue_session(&state, updated, StatusCode::OK, device_id).await
 }
 pub async fn logout_all(State(state): State<AppState>, user: AuthUser, headers: HeaderMap) -> AppResult<(StatusCode, HeaderMap)> {
     check_origin_if_present(&state, &headers)?;
@@ -227,6 +252,8 @@ pub async fn logout_all(State(state): State<AppState>, user: AuthUser, headers: 
     sqlx::query("UPDATE users SET token_version=token_version+1,updated_at=now() WHERE id=$1 AND deleted_at IS NULL")
         .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
     sqlx::query("UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1 AND revoked_at IS NULL")
+        .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
+    sqlx::query("UPDATE user_devices SET revoked_at=COALESCE(revoked_at,now()) WHERE user_id=$1 AND revoked_at IS NULL")
         .bind(user.id).execute(&mut *tx).await.map_err(|_| AppError::Unavailable)?;
     tx.commit().await.map_err(|_| AppError::Unavailable)?;
     Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
@@ -243,10 +270,10 @@ pub async fn delete_me(State(state): State<AppState>, user: AuthUser) -> AppResu
     Ok((StatusCode::NO_CONTENT, clear_refresh_cookie()))
 }
 
-async fn issue_session(state: &AppState, user: UserRow, status: StatusCode) -> AppResult<(StatusCode, HeaderMap, Json<SessionResponse>)> {
+async fn issue_session(state: &AppState, user: UserRow, status: StatusCode, device_id: Option<Uuid>) -> AppResult<(StatusCode, HeaderMap, Json<SessionResponse>)> {
     let (refresh, hash) = new_refresh_token(); let family = Uuid::new_v4();
-    sqlx::query("INSERT INTO refresh_tokens(user_id,family_id,token_hash,expires_at) VALUES($1,$2,$3,$4)")
-        .bind(user.id).bind(family).bind(hash).bind(Utc::now() + Duration::days(30)).execute(&state.pool).await?;
+    sqlx::query("INSERT INTO refresh_tokens(user_id,family_id,token_hash,expires_at,device_id) VALUES($1,$2,$3,$4,$5)")
+        .bind(user.id).bind(family).bind(hash).bind(Utc::now() + Duration::days(30)).bind(device_id).execute(&state.pool).await?;
     let access = make_access_token(state, &user)?;
     let mut headers = HeaderMap::new(); set_refresh_cookie(&mut headers, &refresh, state.config.production);
     Ok((status, headers, Json(SessionResponse { user: user.into(), access_token: access })))

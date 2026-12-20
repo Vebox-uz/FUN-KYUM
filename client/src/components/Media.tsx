@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { ACCEPTED_IMAGE_ATTR, isImageLoaded, isValidPublicImageUrl, markImageLoaded } from '../lib/images';
+import { useI18n } from '../i18n/useI18n';
 
 export function Avatar({
   name,
@@ -140,6 +141,7 @@ export function ImageDropZone({
   onRemove?: () => void;
   emptyAlt?: string;
 }) {
+  const { t } = useI18n();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -156,11 +158,11 @@ export function ImageDropZone({
     if (!onSetUrl) return;
     const trimmed = urlDraft.trim();
     if (!trimmed) {
-      setUrlError('Paste a direct public https:// image URL.');
+      setUrlError(t('Paste a direct public https:// image URL.'));
       return;
     }
     if (!isValidPublicImageUrl(trimmed)) {
-      setUrlError('Use a valid public https:// image URL (no http:// or localhost).');
+      setUrlError(t('Use a valid public https:// image URL (no http:// or localhost).'));
       return;
     }
     setUrlError('');
@@ -220,11 +222,11 @@ export function ImageDropZone({
           )}
           <div className="image-drop-toolbar">
             <label htmlFor={inputId} className={`button button-secondary small ${busy ? 'is-disabled' : ''}`.trim()}>
-              <Icon name="upload" size={14} /> Replace
+              <Icon name="upload" size={14} /> {t('Replace')}
             </label>
             {onRemove && (
               <button type="button" className="button button-quiet small danger-text" disabled={busy} onClick={onRemove}>
-                <Icon name="trash" size={14} /> Remove
+                <Icon name="trash" size={14} /> {t('Remove')}
               </button>
             )}
             {metaText && !busy && <span className="image-drop-meta">{metaText}</span>}
@@ -240,7 +242,7 @@ export function ImageDropZone({
               {busy ? (statusText || 'Optimizing & uploading…') : label}
               {!busy && (
                 <em className={`image-drop-tag ${required ? 'is-required' : ''}`}>
-                  {required ? 'Required' : 'Optional'}
+                  {required ? t('Required') : t('Optional')}
                 </em>
               )}
             </strong>
@@ -260,12 +262,12 @@ export function ImageDropZone({
                 onChange={(event) => { setUrlDraft(event.target.value); setUrlError(''); }}
                 onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); applyUrl(); } }}
               />
-              <button type="button" className="button button-secondary small" onClick={applyUrl}>Use URL</button>
-              <button type="button" className="button button-quiet small" onClick={() => { setUrlOpen(false); setUrlError(''); }}>Cancel</button>
+              <button type="button" className="button button-secondary small" onClick={applyUrl}>{t('Use URL')}</button>
+              <button type="button" className="button button-quiet small" onClick={() => { setUrlOpen(false); setUrlError(''); }}>{t('Cancel')}</button>
             </div>
           ) : (
             <button type="button" className="image-url-toggle" onClick={() => setUrlOpen(true)}>
-              <Icon name="link" size={13} /> {value ? 'Change image URL' : 'Or paste an open-source HTTPS image URL'}
+              <Icon name="link" size={13} /> {value ? t('Change image URL') : t('Or paste an open-source HTTPS image URL')}
             </button>
           )}
           {urlError && <p className="image-drop-error" role="alert">{urlError}</p>}

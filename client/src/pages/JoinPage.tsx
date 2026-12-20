@@ -42,7 +42,7 @@ export default function JoinPage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       <span className="join-privacy"><Icon name="lock" size={15}/> {t('join.privacy')}</span>
     </form>
-    <div className="join-aside"><div className="join-aside-shape" aria-hidden="true">◆</div><p>Fast thumbs are optional.<br/><strong>Curiosity is not.</strong></p><span>QuizBlast rules of play</span></div>
+    <div className="join-aside"><div className="join-aside-shape" aria-hidden="true">◆</div><p>{t('Fast thumbs are optional.')}<br/><strong>{t('Curiosity is not.')}</strong></p><span>{t('QuizBlast rules of play')}</span></div>
     <ScanModal
       open={scanOpen}
       onClose={() => setScanOpen(false)}

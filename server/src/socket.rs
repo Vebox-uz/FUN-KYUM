@@ -40,9 +40,9 @@ pub fn register(io: SocketIo, state: AppState) {
                 let sid = socket.id.to_string();
                 let result = async {
                     let ip_hash = client_ip_hash(&socket, &state);
-                    state.limits.check(&format!("join-socket:{sid}"), 6, std::time::Duration::from_secs(60)).await?;
-                    state.limits.check(&format!("join-ip:{ip_hash}"), 25, std::time::Duration::from_secs(60)).await?;
-                    state.limits.check(&format!("join-pin:{}", payload.pin), 25, std::time::Duration::from_secs(60)).await?;
+                    state.limits.check(&format!("join-socket:{sid}"), 20, std::time::Duration::from_secs(60)).await?;
+                    state.limits.check(&format!("join-ip:{ip_hash}"), 120, std::time::Duration::from_secs(60)).await?;
+                    state.limits.check(&format!("join-pin:{}", payload.pin), 120, std::time::Duration::from_secs(60)).await?;
                     let joined = state.rooms.join_player(&sid, &payload.pin, &payload.nickname, payload.avatar.as_deref(), &ip_hash).await?;
                     Ok::<_, AppError>(joined)
                 }.await;
@@ -176,17 +176,7 @@ fn send_ack<T: Serialize>(ack: AckSender, result: Result<T, AppError>) {
     let response = match result {
         Ok(data) => AckResponse { ok: true, data: serde_json::to_value(data).ok(), error: None },
         Err(error) => {
-            let (code, message) = match error {
-                AppError::Validation(message) => ("validation_error", message),
-                AppError::Conflict(message) => ("conflict", message),
-                AppError::Unauthorized => ("unauthorized", "Your session could not be verified.".into()),
-                AppError::Forbidden => ("forbidden", "You do not have permission to do that.".into()),
-                AppError::NotFound => ("room_not_found", "That room is no longer active.".into()),
-                AppError::RateLimited => ("rate_limited", "Too many attempts. Please wait a moment.".into()),
-                AppError::Unavailable => ("unavailable", "The game server is temporarily unavailable.".into()),
-                AppError::ServiceUnavailable(message) => ("unavailable", message),
-                AppError::Internal(_) | AppError::Database(_) => ("internal_error", "The request could not be completed.".into()),
-            };
+            let (_, code, message) = error.parts();
             AckResponse { ok: false, data: None, error: Some(SocketError { code, message }) }
         }
     };
