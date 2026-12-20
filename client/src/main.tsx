@@ -77,6 +77,8 @@ const HostPage = lazy(() => import('./pages/HostPage'));
 const SoloPage = lazy(() => import('./pages/SoloPage'));
 const ClassroomPage = lazy(() => import('./pages/ClassroomPage'));
 const TeacherPage = lazy(() => import('./pages/TeacherPage'));
+const DevicesPage = lazy(() => import('./pages/SecurityPages').then((module) => ({ default: module.DevicesPage })));
+const NotificationsPage = lazy(() => import('./pages/SecurityPages').then((module) => ({ default: module.NotificationsPage })));
 const ClassworkPage = lazy(() => import('./pages/ClassworkPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage').then((module) => ({ default: module.LegalPage })));
 
@@ -99,6 +101,8 @@ const router = createBrowserRouter([
     { path: 'me', element: routed(<RequireAuth><DashboardPage/></RequireAuth>) },
     { path: 'settings', element: routed(<SettingsPage/>) },
     { path: 'account', element: routed(<RequireAuth><AccountPage/></RequireAuth>) },
+    { path: 'devices', element: routed(<RequireAuth><DevicesPage/></RequireAuth>) },
+    { path: 'notifications', element: routed(<RequireAuth><NotificationsPage/></RequireAuth>) },
     { path: 'teacher', element: routed(<RequireAuth><TeacherPage/></RequireAuth>) },
     { path: 'terms', element: routed(<LegalPage kind="terms"/>) },
     { path: 'privacy', element: routed(<LegalPage kind="privacy"/>) },
