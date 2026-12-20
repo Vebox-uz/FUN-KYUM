@@ -574,6 +574,10 @@ mod tests {
         assert!(parse_due(&None).unwrap().is_none());
         assert!(parse_due(&Some("not-a-date".into())).is_err());
         assert!(parse_due(&Some("2999-01-01T00:00:00Z".into())).is_err());
-        assert!(parse_due(&Some("2030-01-01T09:00:00Z".into())).is_ok());
+        // Relative to now: the accepted date must stay inside the one-year window.
+        let soon = (Utc::now() + Duration::days(30)).to_rfc3339();
+        assert!(parse_due(&Some(soon)).is_ok());
+        let too_far = (Utc::now() + Duration::days(400)).to_rfc3339();
+        assert!(parse_due(&Some(too_far)).is_err());
     }
 }

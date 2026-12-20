@@ -62,7 +62,7 @@ pub async fn register(State(state): State<AppState>, ConnectInfo(peer): ConnectI
     let password_hash = hash_password(&input.password)?;
     let user = sqlx::query_as::<_, UserRow>("INSERT INTO users(email,display_name,password_hash) VALUES($1,$2,$3) RETURNING id,display_name,email::text AS email,avatar_url,password_hash,verified,failed_login_attempts,locked_until,token_version")
         .bind(email).bind(display_name).bind(password_hash).fetch_one(&state.pool).await.map_err(|error| if is_unique_violation(&error) { AppError::Conflict("An account with this email already exists.".into()) } else { AppError::Unavailable })?;
-    let ip = client_ip_string(&headers, peer.0, &state);
+    let ip = client_ip_string(&headers, peer, &state);
     let device_id = crate::devices::record_device(&state, user.id, &headers, ip).await.ok().map(|(id, _)| id);
     issue_session(&state, user, StatusCode::CREATED, device_id).await
 }
@@ -85,7 +85,7 @@ pub async fn login(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo
         return Err(AppError::Unauthorized);
     }
     let _ = sqlx::query("UPDATE users SET failed_login_attempts=0,locked_until=NULL WHERE id=$1").bind(user.id).execute(&state.pool).await;
-    let ip = client_ip_string(&headers, peer.0, &state);
+    let ip = client_ip_string(&headers, peer, &state);
     let device_id = crate::devices::record_device(&state, user.id, &headers, ip).await.ok().map(|(id, _)| id);
     crate::classroom::record_account_login(&state.pool, user.id, &user.display_name).await;
     issue_session(&state, user, StatusCode::OK, device_id).await
