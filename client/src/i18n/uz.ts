@@ -5,6 +5,7 @@ type Mask = Partial<Record<MessageKey, string>>;
 export const uz: Mask = {
   'nav.discover': 'Kashf qilish',
   'nav.create': 'Yaratish',
+  'nav.teacher': 'O‘qituvchi',
   'nav.myQuizzes': 'Viktorinalarim',
   'nav.homework': 'Uyga vazifa',
   'nav.settings': 'Sozlamalar',

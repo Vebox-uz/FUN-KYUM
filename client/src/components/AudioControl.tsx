@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { audio, MUSIC_KEYS, AUDIO_ASSETS } from '../lib/audio';
 import { Icon } from './Icon';
+import { useI18n } from '../i18n/useI18n';
 
 export function AudioControl() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const settings = useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
@@ -52,7 +54,7 @@ export function AudioControl() {
         type="button"
         className={`icon-button audio-toggle ${settings.enabled ? '' : 'audio-muted'}`}
         onClick={() => { void toggleMaster(); }}
-        aria-label={settings.enabled ? 'Mute audio' : 'Enable audio'}
+        aria-label={settings.enabled ? t('Mute audio') : t('Enable audio')}
         aria-pressed={settings.enabled}
       >
         <Icon name="volume" size={18} />
@@ -62,42 +64,42 @@ export function AudioControl() {
         type="button"
         className="audio-settings-link"
         onClick={() => setOpen((value) => !value)}
-        aria-label="Audio settings"
+        aria-label={t('Audio settings')}
         aria-expanded={open}
       >
-        <span>Sound</span>
+        <span>{t('Sound')}</span>
       </button>
       {open && (
-        <section className="audio-popover" aria-label="Sound settings">
+        <section className="audio-popover" aria-label={t('Sound settings')}>
           <div className="audio-popover-head">
             <div>
-              <span className="eyebrow">SOUND CHECK</span>
-              <strong>Make it feel right.</strong>
+              <span className="eyebrow">{t('SOUND CHECK')}</span>
+              <strong>{t('Make it feel right.')}</strong>
             </div>
-            <button type="button" className="icon-button" onClick={() => setOpen(false)} aria-label="Close audio settings">
+            <button type="button" className="icon-button" onClick={() => setOpen(false)} aria-label={t('Close audio settings')}>
               <Icon name="close" size={17} />
             </button>
           </div>
 
           <div className="audio-popover-channel">
             <div className="audio-channel-top">
-              <span>Effects</span>
+              <span>{t('Effects')}</span>
               <div className="audio-channel-actions">
-                <button type="button" className="audio-chip-btn" onClick={() => void audio.previewEffect('correct')}>Test</button>
+                <button type="button" className="audio-chip-btn" onClick={() => void audio.previewEffect('correct')}>{t('Test')}</button>
                 <button
                   type="button"
                   className={`audio-chip-btn ${settings.sfxEnabled && settings.enabled ? 'is-on' : ''}`}
                   aria-pressed={settings.sfxEnabled}
                   onClick={() => audio.setSfxEnabled(!settings.sfxEnabled)}
                 >
-                  {settings.sfxEnabled ? 'On' : 'Off'}
+                  {settings.sfxEnabled ? t('On') : t('Off')}
                 </button>
               </div>
             </div>
             <label className="audio-slider-row">
               <input
                 type="range"
-                aria-label="Effects volume"
+                aria-label={t('Effects volume')}
                 min="0"
                 max="1"
                 step="0.05"
@@ -110,20 +112,20 @@ export function AudioControl() {
 
           <div className="audio-popover-channel">
             <div className="audio-channel-top">
-              <span>Music</span>
+              <span>{t('Music')}</span>
               <button
                 type="button"
                 className={`audio-chip-btn ${settings.musicEnabled && settings.enabled ? 'is-on' : ''}`}
                 aria-pressed={settings.musicEnabled}
                 onClick={() => audio.setMusicEnabled(!settings.musicEnabled)}
               >
-                {settings.musicEnabled ? 'On' : 'Off'}
+                {settings.musicEnabled ? t('On') : t('Off')}
               </button>
             </div>
             <label className="audio-slider-row">
               <input
                 type="range"
-                aria-label="Music volume"
+                aria-label={t('Music volume')}
                 min="0"
                 max="1"
                 step="0.02"
@@ -144,7 +146,7 @@ export function AudioControl() {
                     onClick={() => void audio.toggleMusicPreview(mood)}
                   >
                     <Icon name={playing ? 'pause' : 'play'} size={13} />
-                    <span>{loading ? 'Loading…' : AUDIO_ASSETS[mood].label}</span>
+                    <span>{loading ? t('Loading…') : AUDIO_ASSETS[mood].label}</span>
                   </button>
                 );
               })}
@@ -152,12 +154,12 @@ export function AudioControl() {
           </div>
 
           <button type="button" className="audio-popover-toggle" onClick={() => void toggleMaster()}>
-            {settings.enabled ? 'Mute all sound' : 'Turn sound on'}
+            {settings.enabled ? t('Mute all sound') : t('Turn sound on')}
           </button>
 
           <div className="audio-popover-foot">
-            <small>Loaded once & cached ({settings.cachedCount}/{settings.totalCount}).</small>
-            <Link to="/settings" onClick={() => setOpen(false)}>All settings →</Link>
+            <small>{t('Loaded once & cached (')}{settings.cachedCount}/{settings.totalCount}).</small>
+            <Link to="/settings" onClick={() => setOpen(false)}>{t('All settings →')}</Link>
           </div>
         </section>
       )}

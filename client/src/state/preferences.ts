@@ -9,14 +9,17 @@ export const THEME_STORAGE_KEY = 'quizblast:theme';
 export const TEXT_SIZE_STORAGE_KEY = 'quizblast:text-size';
 export const LOCALE_STORAGE_KEY = 'quizblast:locale';
 
-export const TEXT_SIZE_OPTIONS: ReadonlyArray<{
+export interface TextSizeOption {
   id: TextSize;
   label: string;
   short: string;
   scale: number;
   percent: string;
   hint: string;
-}> = [
+}
+
+/** Labels are English source text; translate with `t()` where they are rendered. */
+export const TEXT_SIZE_OPTIONS: ReadonlyArray<TextSizeOption> = [
   { id: 'sm', label: 'Compact', short: 'S', scale: 0.875, percent: '88%', hint: 'Fits more on screen' },
   { id: 'md', label: 'Default', short: 'M', scale: 1, percent: '100%', hint: 'Balanced and crisp' },
   { id: 'lg', label: 'Large', short: 'L', scale: 1.125, percent: '113%', hint: 'Easier to read at a glance' },

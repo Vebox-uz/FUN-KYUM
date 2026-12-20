@@ -1,3 +1,8 @@
+import { translate } from '../i18n/useI18n';
+import { usePreferences } from '../state/preferences';
+
+const t = (text: string) => translate(usePreferences.getState().locale, text);
+
 export type Effect = 'click' | 'tick' | 'correct' | 'wrong' | 'streak' | 'podium';
 export type MusicMood = 'lobby' | 'question';
 export type AudioKey = Effect | MusicMood;
@@ -14,14 +19,14 @@ interface AudioAsset {
 export const AUDIO_CACHE_NAME = 'quizblast-audio-v1';
 
 export const AUDIO_ASSETS: Record<AudioKey, AudioAsset> = {
-  click: { key: 'click', kind: 'sfx', url: '/audio/v1/click.mp3', gain: 0.72, label: 'Click', detail: 'Button tap' },
-  tick: { key: 'tick', kind: 'sfx', url: '/audio/v1/tick.mp3', gain: 0.48, label: 'Tick', detail: 'Countdown' },
-  correct: { key: 'correct', kind: 'sfx', url: '/audio/v1/correct.mp3', gain: 0.68, label: 'Correct', detail: 'Right answer chime' },
-  wrong: { key: 'wrong', kind: 'sfx', url: '/audio/v1/wrong.mp3', gain: 0.62, label: 'Wrong', detail: 'Gentle miss tone' },
-  streak: { key: 'streak', kind: 'sfx', url: '/audio/v1/streak.mp3', gain: 0.58, label: 'Streak', detail: 'Combo bonus' },
-  podium: { key: 'podium', kind: 'sfx', url: '/audio/v1/podium.mp3', gain: 0.64, label: 'Podium', detail: 'Winner fanfare' },
-  lobby: { key: 'lobby', kind: 'music', url: '/audio/v1/music-lobby.mp3', gain: 0.52, label: 'Lobby', detail: 'Calm loop · waiting room' },
-  question: { key: 'question', kind: 'music', url: '/audio/v1/music-question.mp3', gain: 0.42, label: 'Round', detail: 'Upbeat loop · playing' }
+  click: { key: 'click', kind: 'sfx', url: '/audio/v1/click.mp3', gain: 0.72, label: t('Click'), detail: 'Button tap' },
+  tick: { key: 'tick', kind: 'sfx', url: '/audio/v1/tick.mp3', gain: 0.48, label: t('Tick'), detail: 'Countdown' },
+  correct: { key: 'correct', kind: 'sfx', url: '/audio/v1/correct.mp3', gain: 0.68, label: t('Correct'), detail: 'Right answer chime' },
+  wrong: { key: 'wrong', kind: 'sfx', url: '/audio/v1/wrong.mp3', gain: 0.62, label: t('Wrong'), detail: 'Gentle miss tone' },
+  streak: { key: 'streak', kind: 'sfx', url: '/audio/v1/streak.mp3', gain: 0.58, label: t('Streak'), detail: 'Combo bonus' },
+  podium: { key: 'podium', kind: 'sfx', url: '/audio/v1/podium.mp3', gain: 0.64, label: t('Podium'), detail: 'Winner fanfare' },
+  lobby: { key: 'lobby', kind: 'music', url: '/audio/v1/music-lobby.mp3', gain: 0.52, label: t('Lobby'), detail: 'Calm loop · waiting room' },
+  question: { key: 'question', kind: 'music', url: '/audio/v1/music-question.mp3', gain: 0.42, label: t('Round'), detail: 'Upbeat loop · playing' }
 };
 
 export const SFX_KEYS: Effect[] = ['click', 'tick', 'correct', 'wrong', 'streak', 'podium'];

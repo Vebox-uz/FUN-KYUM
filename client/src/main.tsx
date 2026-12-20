@@ -76,6 +76,8 @@ const PlayerPage = lazy(() => import('./pages/PlayerPage'));
 const HostPage = lazy(() => import('./pages/HostPage'));
 const SoloPage = lazy(() => import('./pages/SoloPage'));
 const ClassroomPage = lazy(() => import('./pages/ClassroomPage'));
+const TeacherPage = lazy(() => import('./pages/TeacherPage'));
+const ClassworkPage = lazy(() => import('./pages/ClassworkPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage').then((module) => ({ default: module.LegalPage })));
 
 function RouteLoading() { return <PageLoading/>; }
@@ -97,6 +99,7 @@ const router = createBrowserRouter([
     { path: 'me', element: routed(<RequireAuth><DashboardPage/></RequireAuth>) },
     { path: 'settings', element: routed(<SettingsPage/>) },
     { path: 'account', element: routed(<RequireAuth><AccountPage/></RequireAuth>) },
+    { path: 'teacher', element: routed(<RequireAuth><TeacherPage/></RequireAuth>) },
     { path: 'terms', element: routed(<LegalPage kind="terms"/>) },
     { path: 'privacy', element: routed(<LegalPage kind="privacy"/>) },
     { path: 'cookies', element: routed(<LegalPage kind="cookies"/>) },
@@ -111,6 +114,7 @@ const router = createBrowserRouter([
   { element: <MinimalLayout/>, errorElement: <ErrorPage/>, children: [
     { path: 'classroom/:id', element: routed(<ClassroomPage/>) },
     { path: 'play/:pin', element: routed(<PlayerPage/>) },
+    { path: 'classwork/:token', element: routed(<ClassworkPage/>) },
     { path: 'host/:roomId', element: routed(<HostPage/>) }
   ]}
 ]);

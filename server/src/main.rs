@@ -1,9 +1,12 @@
 mod auth;
+mod classroom;
 mod client_ip;
 mod config;
 mod db;
+mod devices;
 mod error;
 mod game;
+mod keepalive;
 mod middleware;
 mod models;
 mod routes;
@@ -61,7 +64,8 @@ async fn main() -> anyhow::Result<()> {
         .timeout(Duration::from_secs(22))
         .user_agent("QuizBlast-API/0.1")
         .build()?;
-    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default(), http };
+    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default(), http: http.clone() };
+    keepalive::spawn(config.clone(), http.clone());
     socket::register(io, state.clone());
     let cors = build_cors_layer(&config.allowed_origins);
     let app = Router::new()
@@ -115,6 +119,8 @@ fn build_cors_layer(allowed_origins: &[String]) -> CorsLayer {
             header::CONTENT_TYPE,
             header::IF_NONE_MATCH,
             header::PRAGMA,
+            header::HeaderName::from_static("x-device-key"),
+            header::HeaderName::from_static("x-device-info"),
         ]))
         .expose_headers([header::ETAG])
 }

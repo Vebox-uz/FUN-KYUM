@@ -5,6 +5,7 @@ type Mask = Partial<Record<MessageKey, string>>;
 export const es: Mask = {
   'nav.discover': 'Descubrir',
   'nav.create': 'Crear',
+  'nav.teacher': 'Docente',
   'nav.myQuizzes': 'Mis quizzes',
   'nav.homework': 'Deberes',
   'nav.settings': 'Ajustes',

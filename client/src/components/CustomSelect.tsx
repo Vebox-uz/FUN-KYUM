@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { audio } from '../lib/audio';
 import { Icon } from './Icon';
+import { useI18n } from '../i18n/useI18n';
 
 export interface SelectOption<T extends string | number> {
   value: T;
@@ -47,6 +48,7 @@ export function CustomSelect<T extends string | number>({
   hint,
   renderValue
 }: CustomSelectProps<T>) {
+  const { t } = useI18n();
   const reactId = useId();
   const triggerId = id ?? `select-${reactId}`;
   const labelId = `select-label-${reactId}`;
@@ -310,7 +312,7 @@ export function CustomSelect<T extends string | number>({
                     type="button"
                     className="custom-select-search-clear"
                     onClick={() => { setQuery(''); setActiveIndex(0); searchRef.current?.focus(); }}
-                    aria-label="Clear filter"
+                    aria-label={t('Clear filter')}
                   >
                     <Icon name="close" size={14} />
                   </button>
@@ -361,7 +363,7 @@ export function CustomSelect<T extends string | number>({
                   );
                 })
               ) : (
-                <div className="custom-select-empty">No matching options.</div>
+                <div className="custom-select-empty">{t('No matching options.')}</div>
               )}
             </div>
           </div>

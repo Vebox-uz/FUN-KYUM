@@ -10,7 +10,7 @@ use uuid::Uuid;
 use validator::Validate;
 use crate::{auth::AuthUser, error::{AppError, AppResult}, models::{clean_opt_url, is_safe_image_url, Difficulty, Points, QuestionDraft, Quiz, QuizDraft, QuizOwner, QuizQuestion, Visibility}, AppState};
 
-#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase")]pub struct ListQuery { search: Option<String>, category: Option<String>, difficulty: Option<String>, sort: Option<String>, cursor: Option<String>, limit: Option<i64> }
+#[derive(Debug, Deserialize)]#[serde(rename_all="camelCase")]pub struct ListQuery { search: Option<String>, category: Option<String>, difficulty: Option<String>, language: Option<String>, sort: Option<String>, cursor: Option<String>, limit: Option<i64> }
 #[derive(Debug, Serialize)]#[serde(rename_all="camelCase")]pub struct QuizList { items: Vec<Quiz>, next_cursor: Option<String> }
 #[derive(Debug, Serialize)]pub struct Categories { items: Vec<String> }
 #[derive(Debug)]struct Cursor { time: DateTime<Utc>, id: Uuid, like_count: i64, play_count: i64 }
@@ -32,13 +32,14 @@ pub async fn list(State(state): State<AppState>, Query(query): Query<ListQuery>,
         return Err(AppError::Validation("Category filter is too long.".into()));
     }
     let difficulty = query.difficulty.as_deref().filter(|value| matches!(*value, "easy" | "medium" | "hard" | "expert"));
+    let language = query.language.as_deref().map(str::trim).filter(|value| !value.is_empty()).filter(|value| is_valid_language(value));
     let order = match query.sort.as_deref().unwrap_or("new") {
         "popular" | "liked" => "popular",
         _ => "new",
     };
     let user_id = crate::auth::user_id_from_header(&state, &headers).await;
     let rows = sqlx::query(
-        "SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.created_at AS created_cursor,q.background,q.language,q.cover_image_url,q.cover_thumb_url,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,u.avatar_url AS owner_avatar_url,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count,($4::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$4)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.visibility='public' AND q.deleted_at IS NULL AND NOT q.is_moderated AND ($1::text IS NULL OR q.search_document @@ websearch_to_tsquery('english',$1) OR q.title ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR c.name=$2) AND ($3::text IS NULL OR q.difficulty=$3) AND ($6::uuid IS NULL OR (($5::text='popular' AND (q.like_count,q.play_count,q.id)<($8::bigint,$9::bigint,$6::uuid)) OR ($5::text='new' AND (q.created_at,q.id)<($7::timestamptz,$6::uuid)))) ORDER BY CASE WHEN $5='popular' THEN q.like_count END DESC NULLS LAST,CASE WHEN $5='popular' THEN q.play_count END DESC NULLS LAST,CASE WHEN $5='new' THEN q.created_at END DESC NULLS LAST,q.id DESC LIMIT $10"
+        "SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.created_at AS created_cursor,q.background,q.language,q.cover_image_url,q.cover_thumb_url,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,u.avatar_url AS owner_avatar_url,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count,($4::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$4)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.visibility='public' AND q.deleted_at IS NULL AND NOT q.is_moderated AND ($1::text IS NULL OR q.search_document @@ websearch_to_tsquery('english',$1) OR q.title ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR c.name=$2) AND ($3::text IS NULL OR q.difficulty=$3) AND ($11::text IS NULL OR q.language=$11) AND ($6::uuid IS NULL OR (($5::text='popular' AND (q.like_count,q.play_count,q.id)<($8::bigint,$9::bigint,$6::uuid)) OR ($5::text='new' AND (q.created_at,q.id)<($7::timestamptz,$6::uuid)))) ORDER BY CASE WHEN $5='popular' THEN q.like_count END DESC NULLS LAST,CASE WHEN $5='popular' THEN q.play_count END DESC NULLS LAST,CASE WHEN $5='new' THEN q.created_at END DESC NULLS LAST,q.id DESC LIMIT $10"
     )
         .bind(search)
         .bind(category)
@@ -50,6 +51,7 @@ pub async fn list(State(state): State<AppState>, Query(query): Query<ListQuery>,
         .bind(cursor.as_ref().map(|value| value.like_count))
         .bind(cursor.as_ref().map(|value| value.play_count))
         .bind(limit + 1)
+        .bind(language)
         .fetch_all(&state.pool)
         .await?;
     let mut entries = Vec::with_capacity(rows.len());
@@ -366,6 +368,18 @@ fn is_valid_language(value: &str) -> bool { matches!(value, "en"|"uz"|"ru"|"es"|
 fn is_valid_background(value: &str) -> bool { matches!(value, "orbit"|"garden"|"wave"|"arcade"|"candy"|"jungle"|"sunset"|"science"|"city"|"sports"|"doodle"|"citrus"|"rainbow"|"crystal"|"desert"|"lava"|"clouds"|"music"|"ocean"|"blueprint") }
 async fn category_id(tx: &mut sqlx::Transaction<'_,sqlx::Postgres>, name: &str) -> AppResult<Uuid> { sqlx::query_scalar("SELECT id FROM categories WHERE lower(name)=lower($1)").bind(name).fetch_optional(&mut **tx).await?.ok_or_else(|| AppError::Validation("Choose a supported category.".into())) }
 async fn insert_questions(tx:&mut sqlx::Transaction<'_,sqlx::Postgres>,quiz_id:Uuid,questions:&[QuestionDraft])->AppResult<()> { for (position,question) in questions.iter().enumerate(){let image_url=clean_opt_url(&question.image_url);let image_thumb_url=image_url.as_ref().and_then(|_| clean_opt_url(&question.image_thumb_url));sqlx::query("INSERT INTO questions(quiz_id,position,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url,image_thumb_url) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)").bind(quiz_id).bind(position as i16).bind(question.kind.as_str()).bind(question.prompt.trim()).bind(serde_json::to_value(&question.options).unwrap_or(Value::Array(vec![]))).bind(&question.answer).bind(serde_json::to_value(&question.accepted_answers).unwrap_or(Value::Array(vec![]))).bind(question.tolerance).bind(question.timer_seconds).bind(question.points.as_str()).bind(question.explanation.trim()).bind(&image_url).bind(&image_thumb_url).execute(&mut **tx).await?;} Ok(()) }
+/// Loads a quiz for a student opening a homework share link. Homework may point
+/// at unlisted or private quizzes the teacher owns, so the normal visibility
+/// check is relaxed here; the share token is the capability.
+pub async fn load_for_student(pool: &PgPool, id: Uuid, user_id: Option<Uuid>) -> AppResult<Quiz> {
+    let row = sqlx::query("SELECT q.id,q.title,q.description,c.name AS category,q.difficulty,q.visibility,q.like_count,q.play_count,q.updated_at,q.background,q.language,q.cover_image_url,q.cover_thumb_url,q.is_official,q.is_demo,coalesce(u.id::text,'quizblast-team') AS owner_id,coalesce(u.display_name,'QuizBlast Team') AS owner_name,coalesce(u.verified,q.is_official) AS owner_verified,u.avatar_url AS owner_avatar_url,(SELECT count(*) FROM questions x WHERE x.quiz_id=q.id) AS question_count,($2::uuid IS NOT NULL AND EXISTS(SELECT 1 FROM quiz_likes l WHERE l.quiz_id=q.id AND l.user_id=$2)) AS liked FROM quizzes q JOIN categories c ON c.id=q.category_id LEFT JOIN users u ON u.id=q.owner_id WHERE q.id=$1 AND q.deleted_at IS NULL AND NOT q.is_moderated")
+        .bind(id).bind(user_id).fetch_optional(pool).await?.ok_or(AppError::NotFound)?;
+    let mut quiz = row_to_quiz(row)?;
+    let rows = sqlx::query("SELECT id,type,prompt,options,answer,accepted_answers,tolerance,timer_seconds,points,explanation,image_url,image_thumb_url FROM questions WHERE quiz_id=$1 ORDER BY position").bind(id).fetch_all(pool).await?;
+    quiz.questions = rows.into_iter().map(question_row).collect::<Result<Vec<_>, _>>()?;
+    Ok(quiz)
+}
+
 pub async fn load_for_game(pool: &PgPool, id: Uuid) -> AppResult<Quiz> {
     let quiz = load_full(pool, id, None).await?;
     if quiz.visibility == "private" { return Err(AppError::NotFound); }

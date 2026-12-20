@@ -2,6 +2,7 @@ export const en = {
   'nav.discover': 'Discover',
   'nav.create': 'Create',
   'nav.myQuizzes': 'My quizzes',
+  'nav.teacher': 'Teacher',
   'nav.homework': 'Homework',
   'nav.settings': 'Settings',
   'nav.editAccount': 'Edit account',

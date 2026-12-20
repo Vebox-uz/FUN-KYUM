@@ -7,6 +7,7 @@ import { useDemoEngagement } from '../lib/demoEngagement';
 import { buildCountPresets } from '../lib/gameRules';
 import { Icon } from './Icon';
 import { ProgressiveImage } from './Media';
+import { useI18n } from '../i18n/useI18n';
 
 export function Button({ children, variant = 'primary', className = '', onClick, disabled, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'quiet' | 'danger' }) {
   return <button className={`button button-${variant} ${className}`} disabled={disabled} onClick={(event) => { if (!disabled) audio.play('click'); onClick?.(event); }} {...props}>{children}</button>;
@@ -17,6 +18,7 @@ export function PageTitle({ eyebrow, title, description, action }: { eyebrow?: s
 }
 
 export function QuizCard({ quiz, compact = false }: { quiz: Quiz; compact?: boolean }) {
+  const { t } = useI18n();
   const currentQuiz = useDemoEngagement(quiz) ?? quiz;
   const customCover = currentQuiz.coverThumbUrl || currentQuiz.coverImageUrl;
   const artwork = customCover ? undefined : getQuizArtwork(currentQuiz.id, currentQuiz.category, currentQuiz.title);
@@ -27,7 +29,7 @@ export function QuizCard({ quiz, compact = false }: { quiz: Quiz; compact?: bool
       <span className="art-orbit"/><span className="art-dot"/><span className="art-spark">✳</span><span className="art-number">{String(currentQuiz.questionCount ?? currentQuiz.questions.length).padStart(2, '0')}</span>
     </div>
     <div className="quiz-card-body"><div className="quiz-card-meta"><span>{currentQuiz.category}</span><span className={`difficulty difficulty-${currentQuiz.difficulty}`}>{currentQuiz.difficulty}</span></div>
-      <h3>{currentQuiz.title}</h3><p>{currentQuiz.description}</p><div className="quiz-card-footer"><span><Icon name="play" size={15}/>{formatCount(currentQuiz.playCount)}</span><span><Icon name="heart" size={15}/>{formatCount(currentQuiz.likeCount)}</span><span className="card-go">Open <Icon name="arrow" size={16}/></span></div></div>
+      <h3>{currentQuiz.title}</h3><p>{currentQuiz.description}</p><div className="quiz-card-footer"><span><Icon name="play" size={15}/>{formatCount(currentQuiz.playCount)}</span><span><Icon name="heart" size={15}/>{formatCount(currentQuiz.likeCount)}</span><span className="card-go">{t('Open')} <Icon name="arrow" size={16}/></span></div></div>
   </Link>;
 }
 
@@ -144,6 +146,7 @@ export function RoundSettings({
   shuffle: boolean;
   onChange: (next: { count: number; shuffle: boolean }) => void;
 }) {
+  const { t } = useI18n();
   if (total <= 1) return null;
   const clamped = Math.max(1, Math.min(total, count));
   const presets = buildCountPresets(total);
@@ -153,16 +156,16 @@ export function RoundSettings({
   };
   const summary = clamped < total
     ? `${clamped} ${shuffle ? 'random' : 'first'} questions out of ${total}`
-    : `All ${total} questions · ${shuffle ? 'random order' : 'original order'}`;
+    : `All ${total} questions · ${shuffle ? t('random order') : t('original order')}`;
 
   return (
-    <div className="round-settings" role="group" aria-label="Round settings">
+    <div className="round-settings" role="group" aria-label={t('Round settings')}>
       <div className="round-settings-head">
-        <strong>Round setup</strong>
+        <strong>{t('Round setup')}</strong>
         <span className="round-settings-summary">{summary}</span>
       </div>
       <div className="round-count-row">
-        <span className="round-settings-label">Questions to play</span>
+        <span className="round-settings-label">{t('Questions to play')}</span>
         <div className="round-presets">
           {presets.map((preset) => (
             <button
@@ -176,11 +179,11 @@ export function RoundSettings({
             </button>
           ))}
         </div>
-        <div className="round-stepper" aria-label="Custom question count">
-          <button type="button" className="round-step-btn" aria-label="Fewer questions" disabled={clamped <= 1} onClick={() => selectCount(clamped - 1)}>−</button>
+        <div className="round-stepper" aria-label={t('Custom question count')}>
+          <button type="button" className="round-step-btn" aria-label={t('Fewer questions')} disabled={clamped <= 1} onClick={() => selectCount(clamped - 1)}>−</button>
           <input
             type="number"
-            aria-label="Number of questions"
+            aria-label={t('Number of questions')}
             min={1}
             max={total}
             value={clamped}
@@ -189,7 +192,7 @@ export function RoundSettings({
               if (Number.isFinite(parsed) && parsed >= 1) selectCount(parsed);
             }}
           />
-          <button type="button" className="round-step-btn" aria-label="More questions" disabled={clamped >= total} onClick={() => selectCount(clamped + 1)}>+</button>
+          <button type="button" className="round-step-btn" aria-label={t('More questions')} disabled={clamped >= total} onClick={() => selectCount(clamped + 1)}>+</button>
         </div>
       </div>
       <button
@@ -200,8 +203,8 @@ export function RoundSettings({
         onClick={() => onChange({ count: clamped, shuffle: !shuffle })}
       >
         <span className="round-shuffle-copy">
-          <strong>Shuffle question order</strong>
-          <small>{shuffle ? 'Questions are picked and ordered randomly each run.' : 'Questions appear in the quiz’s original order.'}</small>
+          <strong>{t('Shuffle question order')}</strong>
+          <small>{shuffle ? t('Questions are picked and ordered randomly each run.') : t('Questions appear in the quiz’s original order.')}</small>
         </span>
         <span className="round-switch-track" aria-hidden="true"><span className="round-switch-thumb" /></span>
       </button>

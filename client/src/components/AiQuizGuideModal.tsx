@@ -6,6 +6,7 @@ import { parseImportedQuizJson, SAMPLE_IMPORT_QUIZ, type ImportResult } from '..
 import type { QuizDraft } from '../types';
 import { Icon } from './Icon';
 import { Button, OptionBadge } from './UI';
+import { useI18n } from '../i18n/useI18n';
 
 export type AiGuideTab = 'guide' | 'prompt' | 'import';
 
@@ -136,6 +137,7 @@ export default function AiQuizGuideModal({
   onApplyImport: (result: ImportResult) => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const fileInputId = useId();
   const [tab, setTab] = useState<AiGuideTab>(initialTab);
   const [promptLang, setPromptLang] = useState<'en' | 'uz'>('en');
@@ -207,7 +209,7 @@ export default function AiQuizGuideModal({
       setPreview(parseImportedQuizJson(text, currentDraft, mode));
     } catch (cause) {
       setPreview(null);
-      setImportError(cause instanceof Error ? cause.message : 'Could not read that JSON file.');
+      setImportError(cause instanceof Error ? cause.message : t('Could not read that JSON file.'));
     }
   };
 
@@ -231,7 +233,7 @@ export default function AiQuizGuideModal({
       onClose();
     } catch (cause) {
       setPreview(null);
-      setImportError(cause instanceof Error ? cause.message : 'Could not import that JSON.');
+      setImportError(cause instanceof Error ? cause.message : t('Could not import that JSON.'));
     }
   };
 
@@ -246,27 +248,26 @@ export default function AiQuizGuideModal({
       >
         <header className="ai-guide-header">
           <div className="ai-guide-header-copy">
-            <span className="eyebrow">TEACHER AI ASSISTANT · NO API KEY NEEDED</span>
-            <h2 id="ai-guide-title">Create a quiz with ChatGPT, Claude or Gemini</h2>
+            <span className="eyebrow">{t('TEACHER AI ASSISTANT · NO API KEY NEEDED')}</span>
+            <h2 id="ai-guide-title">{t('Create a quiz with ChatGPT, Claude or Gemini')}</h2>
             <p>
-              Copy or download our structured <code>.md</code> prompt. The AI asks what question types you want,
-              optionally adds open-source image URLs, and builds a ready-to-import JSON file.
+              {t('Copy or download our structured')} <code>{t('.md')}</code> {t('prompt. The AI asks what question types you want, optionally adds open-source image URLs, and builds a ready-to-import JSON file.')}
             </p>
           </div>
-          <button type="button" className="icon-button ai-guide-close" aria-label="Close AI guide" onClick={onClose}>
+          <button type="button" className="icon-button ai-guide-close" aria-label={t('Close AI guide')} onClick={onClose}>
             <Icon name="close" size={20} />
           </button>
         </header>
 
-        <nav className="ai-guide-tabs" role="tablist" aria-label="AI quiz workflow">
+        <nav className="ai-guide-tabs" role="tablist" aria-label={t('AI quiz workflow')}>
           <button type="button" role="tab" aria-selected={tab === 'guide'} className={tab === 'guide' ? 'is-active' : ''} onClick={() => setTab('guide')}>
-            <Icon name="info" size={16} /> Guide &amp; Examples
+            <Icon name="info" size={16} /> {t('Guide &amp; Examples')}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'prompt'} className={tab === 'prompt' ? 'is-active' : ''} onClick={() => setTab('prompt')}>
-            <Icon name="spark" size={16} /> AI Prompt (.md)
+            <Icon name="spark" size={16} /> {t('AI Prompt (.md)')}
           </button>
           <button type="button" role="tab" aria-selected={tab === 'import'} className={tab === 'import' ? 'is-active' : ''} onClick={() => setTab('import')}>
-            <Icon name="upload" size={16} /> Import JSON
+            <Icon name="upload" size={16} /> {t('Import JSON')}
           </button>
         </nav>
 
@@ -277,29 +278,29 @@ export default function AiQuizGuideModal({
                 <li>
                   <span className="ai-step-num">1</span>
                   <div>
-                    <strong>Copy or download the <code>.md</code> prompt</strong>
-                    <p>Available in English and O‘zbekcha. It teaches any AI every QuizBlast rule and field limit.</p>
+                    <strong>{t('Copy or download the')} <code>{t('.md')}</code> {t('prompt')}</strong>
+                    <p>{t('Available in English and O‘zbekcha. It teaches any AI every QuizBlast rule and field limit.')}</p>
                   </div>
                 </li>
                 <li>
                   <span className="ai-step-num">2</span>
                   <div>
-                    <strong>Paste into your favorite AI &amp; reply</strong>
-                    <p>The AI interviews you first: topic, grade level, language, count, <strong>which of the 6 question types</strong> to include, and whether to add images.</p>
+                    <strong>{t('Paste into your favorite AI &amp; reply')}</strong>
+                    <p>{t('The AI interviews you first: topic, grade level, language, count,')} <strong>{t('which of the 6 question types')}</strong> {t('to include, and whether to add images.')}</p>
                   </div>
                 </li>
                 <li>
                   <span className="ai-step-num">3</span>
                   <div>
-                    <strong>Download the <code>.json</code> or copy the code</strong>
-                    <p>ChatGPT or Claude returns a downloadable <code>.json</code> file alongside a clean JSON code block.</p>
+                    <strong>{t('Download the')} <code>{t('.json')}</code> {t('or copy the code')}</strong>
+                    <p>{t('ChatGPT or Claude returns a downloadable')} <code>{t('.json')}</code> {t('file alongside a clean JSON code block.')}</p>
                   </div>
                 </li>
                 <li>
                   <span className="ai-step-num">4</span>
                   <div>
-                    <strong>Import, review &amp; save</strong>
-                    <p>Upload the file or paste the JSON here. Tweak any slide, swap an image if you like, and click <strong>Save quiz</strong>.</p>
+                    <strong>{t('Import, review &amp; save')}</strong>
+                    <p>{t('Upload the file or paste the JSON here. Tweak any slide, swap an image if you like, and click')} <strong>{t('Save quiz')}</strong>.</p>
                   </div>
                 </li>
               </ol>
@@ -307,30 +308,30 @@ export default function AiQuizGuideModal({
               <div className="ai-quick-card">
                 <div className="ai-quick-top">
                   <div>
-                    <strong>Ready-to-use prompt</strong>
-                    <span>Choose your prompt language, then copy or download the <code>.md</code> file.</span>
+                    <strong>{t('Ready-to-use prompt')}</strong>
+                    <span>{t('Choose your prompt language, then copy or download the')} <code>{t('.md')}</code> {t('file.')}</span>
                   </div>
-                  <div className="ai-lang-switch" role="group" aria-label="Prompt language">
+                  <div className="ai-lang-switch" role="group" aria-label={t('Prompt language')}>
                     <button type="button" className={promptLang === 'en' ? 'is-active' : ''} aria-pressed={promptLang === 'en'} onClick={() => setPromptLang('en')}>
-                      English
+                      {t('English')}
                     </button>
                     <button type="button" className={promptLang === 'uz' ? 'is-active' : ''} aria-pressed={promptLang === 'uz'} onClick={() => setPromptLang('uz')}>
-                      O‘zbekcha
+                      {t('O‘zbekcha')}
                     </button>
                   </div>
                 </div>
                 <div className="ai-quick-actions">
                   <Button type="button" onClick={() => void copyPrompt()}>
-                    <Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? 'Prompt copied!' : 'Copy AI prompt (.md)'}
+                    <Icon name={copied ? 'check' : 'copy'} size={16} /> {copied ? t('Prompt copied!') : t('Copy AI prompt (.md)')}
                   </Button>
                   <Button type="button" variant="secondary" onClick={downloadPrompt}>
-                    <Icon name="share" size={16} /> Download {activeFilename}
+                    <Icon name="share" size={16} /> {t('Download')} {activeFilename}
                   </Button>
                   <Button type="button" variant="secondary" onClick={downloadSample}>
-                    <Icon name="image" size={16} /> Sample .json (all 6 types)
+                    <Icon name="image" size={16} /> {t('Sample .json (all 6 types)')}
                   </Button>
                   <Button type="button" variant="quiet" onClick={() => setTab('prompt')}>
-                    View full prompt <Icon name="arrow" size={15} />
+                    {t('View full prompt')} <Icon name="arrow" size={15} />
                   </Button>
                 </div>
               </div>
@@ -340,17 +341,17 @@ export default function AiQuizGuideModal({
                   <Icon name="globe" size={20} />
                 </span>
                 <div>
-                  <strong>External open-source image URLs work automatically</strong>
+                  <strong>{t('External open-source image URLs work automatically')}</strong>
                   <p>
-                    You don’t need to upload every photo to our server. Both <code>coverImageUrl</code> and per-question <code>imageUrl</code> accept direct public <code>https://</code> image links from <strong>Wikimedia Commons</strong>, <strong>Unsplash</strong>, <strong>Pexels</strong>, <strong>Pixabay</strong>, or <strong>NASA</strong>. You can still upload local photos anytime to optimize them for slow internet.
+                    {t('You don’t need to upload every photo to our server. Both')} <code>{t('coverImageUrl')}</code> {t('and per-question')} <code>{t('imageUrl')}</code> {t('accept direct public')} <code>{t('https://')}</code> {t('image links from')} <strong>{t('Wikimedia Commons')}</strong>, <strong>{t('Unsplash')}</strong>, <strong>{t('Pexels')}</strong>, <strong>{t('Pixabay')}</strong>{t(', or')} <strong>{t('NASA')}</strong>{t('. You can still upload local photos anytime to optimize them for slow internet.')}
                   </p>
                 </div>
               </div>
 
               <div className="ai-examples-head">
-                <span className="eyebrow">VISUAL EXAMPLES</span>
-                <h3>All 6 supported question types</h3>
-                <p>See how each format appears to players, or expand any card to inspect its JSON shape.</p>
+                <span className="eyebrow">{t('VISUAL EXAMPLES')}</span>
+                <h3>{t('All 6 supported question types')}</h3>
+                <p>{t('See how each format appears to players, or expand any card to inspect its JSON shape.')}</p>
               </div>
 
               <div className="ai-example-grid">
@@ -359,59 +360,59 @@ export default function AiQuizGuideModal({
                     <div className="ai-example-top">
                       <div>
                         <code>{ex.type}</code>
-                        <h4>{ex.title}</h4>
+                        <h4>{t(ex.title)}</h4>
                       </div>
                       <span className="ai-example-badge">{ex.badge}</span>
                     </div>
                     <div className="ai-example-stage">
                       {ex.image && (
                         <div className="ai-example-media">
-                          <img src={ex.image} alt={`${ex.title} visual example`} loading="lazy" />
+                          <img src={ex.image} alt={t('{title} visual example', { title: t(ex.title) })} loading="lazy" />
                         </div>
                       )}
                       <p className="ai-example-prompt">{ex.prompt}</p>
                       {ex.preview === 'mcq' && (
                         <div className="ai-mini-options">
-                          <span><OptionBadge index={0} shape="circle" size="xs" /> Venus</span>
-                          <span className="is-right"><OptionBadge index={1} shape="diamond" size="xs" /> Mars</span>
+                          <span><OptionBadge index={0} shape="circle" size="xs" /> {t('Venus')}</span>
+                          <span className="is-right"><OptionBadge index={1} shape="diamond" size="xs" /> {t('Mars')}</span>
                         </div>
                       )}
                       {ex.preview === 'multi' && (
                         <div className="ai-mini-options">
-                          <span className="is-right"><OptionBadge index={0} shape="circle" size="xs" /> Jupiter</span>
-                          <span><OptionBadge index={1} shape="diamond" size="xs" /> Mars</span>
-                          <span className="is-right"><OptionBadge index={2} shape="triangle" size="xs" /> Saturn</span>
-                          <span><OptionBadge index={3} shape="square" size="xs" /> Earth</span>
+                          <span className="is-right"><OptionBadge index={0} shape="circle" size="xs" /> {t('Jupiter')}</span>
+                          <span><OptionBadge index={1} shape="diamond" size="xs" /> {t('Mars')}</span>
+                          <span className="is-right"><OptionBadge index={2} shape="triangle" size="xs" /> {t('Saturn')}</span>
+                          <span><OptionBadge index={3} shape="square" size="xs" /> {t('Earth')}</span>
                         </div>
                       )}
                       {ex.preview === 'tf' && (
                         <div className="ai-mini-options">
-                          <span><OptionBadge index={0} shape="circle" size="xs" /> True</span>
-                          <span className="is-right"><OptionBadge index={1} shape="square" size="xs" /> False</span>
+                          <span><OptionBadge index={0} shape="circle" size="xs" /> {t('True')}</span>
+                          <span className="is-right"><OptionBadge index={1} shape="square" size="xs" /> {t('False')}</span>
                         </div>
                       )}
                       {ex.preview === 'text' && (
                         <div className="ai-mini-input">
-                          <span>Moon</span>
-                          <small>Also accepts: The Moon, Luna</small>
+                          <span>{t('Moon')}</span>
+                          <small>{t('Also accepts: The Moon, Luna')}</small>
                         </div>
                       )}
                       {ex.preview === 'number' && (
                         <div className="ai-mini-input">
                           <span>1969</span>
-                          <small>Tolerance: ±0</small>
+                          <small>{t('Tolerance: ±0')}</small>
                         </div>
                       )}
                       {ex.preview === 'image' && (
                         <div className="ai-mini-options">
-                          <span className="is-right"><OptionBadge index={0} shape="circle" size="xs" /> Apollo 17</span>
-                          <span><OptionBadge index={1} shape="diamond" size="xs" /> Voyager 1</span>
+                          <span className="is-right"><OptionBadge index={0} shape="circle" size="xs" /> {t('Apollo 17')}</span>
+                          <span><OptionBadge index={1} shape="diamond" size="xs" /> {t('Voyager 1')}</span>
                         </div>
                       )}
                     </div>
                     <p className="ai-example-rule">{ex.rule}</p>
                     <details className="ai-example-json-wrap">
-                      <summary>View JSON snippet</summary>
+                      <summary>{t('View JSON snippet')}</summary>
                       <pre className="ai-example-json">{ex.snippet}</pre>
                     </details>
                   </article>
@@ -423,32 +424,32 @@ export default function AiQuizGuideModal({
           {tab === 'prompt' && (
             <div className="ai-prompt-panel">
               <div className="ai-prompt-toolbar">
-                <div className="ai-lang-switch" role="group" aria-label="Prompt language">
+                <div className="ai-lang-switch" role="group" aria-label={t('Prompt language')}>
                   <button type="button" className={promptLang === 'en' ? 'is-active' : ''} aria-pressed={promptLang === 'en'} onClick={() => setPromptLang('en')}>
-                    English (Recommended)
+                    {t('English (Recommended)')}
                   </button>
                   <button type="button" className={promptLang === 'uz' ? 'is-active' : ''} aria-pressed={promptLang === 'uz'} onClick={() => setPromptLang('uz')}>
-                    O‘zbekcha
+                    {t('O‘zbekcha')}
                   </button>
                 </div>
                 <div className="ai-prompt-buttons">
                   <Button type="button" onClick={() => void copyPrompt()}>
-                    <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Copied!' : 'Copy prompt'}
+                    <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? t('Copied!') : t('Copy prompt')}
                   </Button>
                   <Button type="button" variant="secondary" onClick={downloadPrompt}>
-                    <Icon name="share" size={15} /> Download .md
+                    <Icon name="share" size={15} /> {t('Download .md')}
                   </Button>
                   <Button type="button" variant="secondary" onClick={downloadSample}>
-                    Download sample .json
+                    {t('Download sample .json')}
                   </Button>
                 </div>
               </div>
               <div className="ai-prompt-pills" aria-hidden="true">
-                <span>Interviews teacher first</span>
-                <span>Asks which question types</span>
-                <span>Open-source HTTPS image URLs</span>
-                <span>All 16 categories &amp; 20 themes</span>
-                <span>Downloadable .json output</span>
+                <span>{t('Interviews teacher first')}</span>
+                <span>{t('Asks which question types')}</span>
+                <span>{t('Open-source HTTPS image URLs')}</span>
+                <span>{t('All 16 categories &amp; 20 themes')}</span>
+                <span>{t('Downloadable .json output')}</span>
               </div>
               <pre className="ai-prompt-code">{activePrompt}</pre>
             </div>
@@ -457,16 +458,16 @@ export default function AiQuizGuideModal({
           {tab === 'import' && (
             <div className="ai-import-panel">
               <div className="ai-import-controls">
-                <div className="ai-lang-switch" role="group" aria-label="Import mode">
+                <div className="ai-lang-switch" role="group" aria-label={t('Import mode')}>
                   <button type="button" className={mode === 'replace' ? 'is-active' : ''} aria-pressed={mode === 'replace'} onClick={() => setMode('replace')}>
-                    Replace current draft
+                    {t('Replace current draft')}
                   </button>
                   <button type="button" className={mode === 'append' ? 'is-active' : ''} aria-pressed={mode === 'append'} onClick={() => setMode('append')}>
-                    Append to questions ({currentDraft.questions.length})
+                    {t('Append to questions (')}{currentDraft.questions.length})
                   </button>
                 </div>
                 <Button type="button" variant="quiet" onClick={() => { setRawJson(JSON.stringify(SAMPLE_IMPORT_QUIZ, null, 2)); setImportError(''); }}>
-                  <Icon name="spark" size={15} /> Load 6-type sample JSON
+                  <Icon name="spark" size={15} /> {t('Load 6-type sample JSON')}
                 </Button>
               </div>
 
@@ -481,14 +482,14 @@ export default function AiQuizGuideModal({
                   <Icon name="upload" size={20} />
                 </span>
                 <div>
-                  <strong>Drop a <code>.json</code> file here, or click to browse</strong>
-                  <span>Supports full QuizBlast quizzes or a plain array of questions.</span>
+                  <strong>{t('Drop a')} <code>{t('.json')}</code> {t('file here, or click to browse')}</strong>
+                  <span>{t('Supports full QuizBlast quizzes or a plain array of questions.')}</span>
                 </div>
                 <input id={fileInputId} type="file" accept=".json,.txt,application/json,text/plain" className="sr-only-input" onChange={(event) => void handleJsonFile(event)} />
               </label>
 
               <label className="ai-import-textarea-label">
-                <span>Or paste JSON directly (markdown <code>```json</code> fences are stripped automatically)</span>
+                <span>{t('Or paste JSON directly (markdown')} <code>{t('```json')}</code> {t('fences are stripped automatically)')}</span>
                 <textarea
                   rows={12}
                   value={rawJson}
@@ -496,7 +497,7 @@ export default function AiQuizGuideModal({
                     setRawJson(event.target.value);
                     setImportError('');
                   }}
-                  placeholder={'{\n  "title": "My AI-generated quiz",\n  "category": "Science",\n  "difficulty": "medium",\n  "questions": [ ... ]\n}'}
+                  placeholder={'{ "title": "My AI-generated quiz", "category": "Science", "difficulty": "medium", "questions": [ ... ] }'}
                 />
               </label>
 
@@ -504,8 +505,8 @@ export default function AiQuizGuideModal({
                 <div className="ai-import-preview" role="status">
                   <Icon name="check" size={18} />
                   <div>
-                    <strong>Ready to import:</strong> {preview.importedCount} {preview.importedCount === 1 ? 'question' : 'questions'}
-                    {mode === 'replace' ? ` (“${preview.draft.title}”)` : ' will be added to this quiz'}.
+                    <strong>{t('Ready to import:')}</strong> {preview.importedCount} {preview.importedCount === 1 ? 'question' : 'questions'}
+                    {mode === 'replace' ? ` (“${preview.draft.title}”)` : t(' will be added to this quiz')}.
                     {preview.warnings.length > 0 && (
                       <ul>
                         {preview.warnings.map((w, i) => <li key={i}>{w}</li>)}
@@ -519,12 +520,12 @@ export default function AiQuizGuideModal({
 
               <div className="ai-import-footer">
                 <Button type="button" variant="quiet" onClick={() => setTab('guide')}>
-                  <Icon name="back" size={15} /> Back to guide
+                  <Icon name="back" size={15} /> {t('Back to guide')}
                 </Button>
                 <div className="ai-import-footer-right">
-                  <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+                  <Button type="button" variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
                   <Button type="button" disabled={!rawJson.trim()} onClick={runImport}>
-                    <Icon name="check" size={15} /> Import into editor
+                    <Icon name="check" size={15} /> {t('Import into editor')}
                   </Button>
                 </div>
               </div>

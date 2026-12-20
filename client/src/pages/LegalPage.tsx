@@ -1,13 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { PageTitle } from '../components/UI';
+import { useI18n, type Translate } from '../i18n/useI18n';
 
 const LAST_UPDATED = 'December 15, 2026';
 
-const documents = {
+function buildDocuments(t: Translate) {
+  return {
   terms: {
-    title: 'Terms of Service',
-    description: 'The ground rules for creating quizzes, hosting a room, and playing with QuizBlast.',
+    title: t('Terms of Service'),
+    description: t('The ground rules for creating quizzes, hosting a room, and playing with QuizBlast.'),
     sections: [
       { title: '1. About these terms', paragraphs: ['These Terms of Service (“Terms”) apply when you access or use QuizBlast, including its website, quiz library, accounts, and live game rooms (“Service”). “Vebox,” “we,” and “us” refer to the operator of QuizBlast. By using the Service, you agree to these Terms. If you do not agree, do not use the Service.'] },
       { title: '2. Eligibility and accounts', paragraphs: ['You may use the Service only if you can lawfully agree to these Terms where you live. If you are not old enough to do so, ask a parent or legal guardian to review and approve your use. You are responsible for keeping your sign-in details private and for activity carried out through your account. Give accurate account information and tell us if you believe your account has been used without permission.', 'Some game rooms are designed for guests and use a temporary nickname and room session rather than a QuizBlast account. A nickname is visible to people in that room; do not use another person’s name or include sensitive information.'] },
@@ -21,8 +23,8 @@ const documents = {
     ]
   },
   privacy: {
-    title: 'Privacy Policy',
-    description: 'What information QuizBlast uses, why it is used, and the choices available to you.',
+    title: t('Privacy Policy'),
+    description: t('What information QuizBlast uses, why it is used, and the choices available to you.'),
     sections: [
       { title: '1. Information you provide', paragraphs: ['When you create an account, QuizBlast processes your display name, email address, and password verifier. Passwords are stored as salted cryptographic hashes, not as readable passwords. You may also provide quiz titles, descriptions, questions, answer options, explanations, and uploaded images.', 'When you join a live room, the Service processes your nickname, room membership, answers, and score so the game can run. Live room state is held temporarily by the game server; the application does not save a full answer-by-answer replay.'] },
       { title: '2. Technical and security information', paragraphs: ['The Service receives standard connection and request information needed to deliver pages, APIs, and live games. The application uses a keyed, pseudonymous hash of a client network address for rate limits and abuse prevention; the application database is not designed to store raw IP addresses. Hosting and network providers may keep their own security logs under their policies.', 'A completed live game may produce a compact history entry containing the quiz title, player count, and top scores. The database record is assigned a 90-day expiry timestamp. It does not contain the full set of player answers.'] },
@@ -35,7 +37,7 @@ const documents = {
   },
   cookies: {
     title: 'Cookie Notice',
-    description: 'A short guide to the cookies and browser storage used by QuizBlast.',
+    description: t('A short guide to the cookies and browser storage used by QuizBlast.'),
     sections: [
       { title: '1. Essential session cookie', paragraphs: ['When you sign in, QuizBlast uses a refresh-token cookie to keep your account session working. It is marked Secure, HttpOnly, and SameSite=None, is scoped to the authentication API, and is rotated when refreshed. It is essential to sign-in and account security; it is not used for advertising. Blocking cookies may prevent sign-in from working in some browser or cross-site configurations.'] },
       { title: '2. Local and session storage', paragraphs: ['QuizBlast stores non-cookie data in your browser: your light/dark theme and sound preferences, temporary credentials needed to rejoin an active live room, and local engagement for quizzes opened while offline. Offline likes and play counts are local to that browser and are not shared with other users or sent to QuizBlast’s server.'] },
@@ -45,7 +47,7 @@ const documents = {
   },
   'community-guidelines': {
     title: 'Community Guidelines',
-    description: 'Keep QuizBlast curious, fair, and welcoming for everyone in the room.',
+    description: t('Keep QuizBlast curious, fair, and welcoming for everyone in the room.'),
     sections: [
       { title: '1. Treat people with respect', bullets: ['Keep nicknames and quiz content welcoming; do not bully, threaten, harass, or target people.', 'Do not impersonate another person or expose private or identifying information.', 'Remember that room PINs and nicknames are visible to other people in the game.'] },
       { title: '2. Make quizzes safe and lawful', bullets: ['Create and share content you have the right to use. Give credit where required and do not upload copyrighted images or text without permission.', 'Do not publish illegal, hateful, sexually exploitative, threatening, or otherwise harmful content.', 'Do not include another person’s sensitive information or encourage dangerous behavior.'] },
@@ -54,8 +56,10 @@ const documents = {
     ]
   }
 } as const;
+}
 
-type LegalDocument = keyof typeof documents;
+type LegalDocument = 'terms' | 'privacy' | 'cookies' | 'community-guidelines';
+
 const documentLinks: Array<{ id: LegalDocument; path: string; label: string }> = [
   { id: 'terms', path: '/terms', label: 'Terms of Service' },
   { id: 'privacy', path: '/privacy', label: 'Privacy Policy' },
@@ -64,15 +68,17 @@ const documentLinks: Array<{ id: LegalDocument; path: string; label: string }> =
 ];
 
 export function LegalPage({ kind }: { kind: LegalDocument }) {
+  const { t } = useI18n();
+  const documents = buildDocuments(t);
   const document = documents[kind];
   return <article className="legal-page">
-    <PageTitle eyebrow="QUIZBLAST POLICIES" title={document.title} description={document.description}/>
-    <div className="legal-meta"><span><Icon name="clock" size={15}/> Last updated {LAST_UPDATED}</span><span>QuizBlast · operated by Vebox</span></div>
-    <div className="legal-notice" role="note"><Icon name="info" size={18}/><p>These policies describe the current QuizBlast experience. Check this page for updates as the service changes.</p></div>
+    <PageTitle eyebrow={t('QUIZBLAST POLICIES')} title={document.title} description={document.description}/>
+    <div className="legal-meta"><span><Icon name="clock" size={15}/> {t('Last updated')} {t(LAST_UPDATED)}</span><span>{t('QuizBlast · operated by Vebox')}</span></div>
+    <div className="legal-notice" role="note"><Icon name="info" size={18}/><p>{t('These policies describe the current QuizBlast experience. Check this page for updates as the service changes.')}</p></div>
     <div className="legal-layout">
-      <nav className="legal-nav" aria-label="Legal documents">{documentLinks.map((link) => <NavLink key={link.id} to={link.path}>{link.label}<Icon name="chevron" size={16}/></NavLink>)}</nav>
-      <div className="legal-content">{document.sections.map((section) => <section key={section.title}><h2>{section.title}</h2>{'paragraphs' in section && section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{'bullets' in section && <ul>{section.bullets.map((item) => <li key={item}>{item}</li>)}</ul>}</section>)}</div>
+      <nav className="legal-nav" aria-label={t('Legal documents')}>{documentLinks.map((link) => <NavLink key={link.id} to={link.path}>{t(link.label)}<Icon name="chevron" size={16}/></NavLink>)}</nav>
+      <div className="legal-content">{document.sections.map((section) => <section key={section.title}><h2>{t(section.title)}</h2>{'paragraphs' in section && section.paragraphs.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}{'bullets' in section && <ul>{section.bullets.map((item) => <li key={item}>{t(item)}</li>)}</ul>}</section>)}</div>
     </div>
-    <div className="legal-contact"><div><span className="eyebrow">NEED A HAND?</span><strong>Questions about these policies?</strong></div><a href="https://vebox.uz" target="_blank" rel="noopener noreferrer">Visit Vebox <Icon name="external" size={15}/></a></div>
+    <div className="legal-contact"><div><span className="eyebrow">{t('NEED A HAND?')}</span><strong>{t('Questions about these policies?')}</strong></div><a href="https://vebox.uz" target="_blank" rel="noopener noreferrer">{t('Visit Vebox')} <Icon name="external" size={15}/></a></div>
   </article>;
 }

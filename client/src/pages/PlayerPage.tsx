@@ -110,13 +110,13 @@ export default function PlayerPage() {
     if (checkedNickname.error) { setError(checkedNickname.error); return; }
     const clean = checkedNickname.value;
     const socket = socketRef.current;
-    if (!socket?.connected) { setError('Still connecting to the game server. Try again in a moment.'); return; }
+    if (!socket?.connected) { setError(t('Still connecting to the game server. Try again in a moment.')); return; }
     setJoining(true); setError('');
     try {
       const result = await emitAck<{ roomId: string; playerId: string; rejoinToken: string; title: string; coverImageUrl?: string; coverThumbUrl?: string }>(socket, 'player:join', { pin, nickname: clean, avatar });
       saveLiveSession({ role: 'player', pin, roomId: result.roomId, token: result.rejoinToken, nickname: clean, avatar });
       useGame.getState().set({ phase: 'lobby', pin, roomId: result.roomId, nickname: clean, playerId: result.playerId, title: result.title, coverImageUrl: result.coverImageUrl ?? null, coverThumbUrl: result.coverThumbUrl ?? null, myAvatar: avatar, error: null });
-    } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not join this game.'); }
+    } catch (cause) { setError(cause instanceof Error ? cause.message : t('Could not join this game.')); }
     finally { setJoining(false); }
   };
 
@@ -124,7 +124,7 @@ export default function PlayerPage() {
     const socket = socketRef.current; if (!socket || game.answered || !game.question) return;
     useGame.getState().set({ answered: true, myAnswer: value });
     try { await emitAck(socket, 'player:answer', { answer: value }); navigator.vibrate?.(20); }
-    catch (cause) { useGame.getState().set({ answered: false, error: cause instanceof Error ? cause.message : 'Answer did not send.' }); }
+    catch (cause) { useGame.getState().set({ answered: false, error: cause instanceof Error ? cause.message : t('Answer did not send.') }); }
   };
   const submitTyped = () => { if (typed.trim()) void answer(typed.trim()); };
   const submitNumber = () => { const value = Number(number); if (number !== '' && Number.isFinite(value)) void answer(value); };
@@ -151,19 +151,19 @@ export default function PlayerPage() {
   const connectionMessage = connectError
     ? `Unable to reach the game server (${connectError}). Retrying…`
     : hasConnected
-      ? 'Connection interrupted, reconnecting automatically.'
-      : 'Connecting to the game server…';
+      ? t('Connection interrupted, reconnecting automatically.')
+      : t('Connecting to the game server…');
 
   // Always show the final podium or closed notice even after clearLiveSession() removes sessionStorage.
   if (game.phase === 'closed') {
     return (
       <section className="player-join">
-        <Link className="game-brand" to="/" onClick={resetAndExit}><BrandMark size={29}/> quizblast</Link>
+        <Link className="game-brand" to="/" onClick={resetAndExit}><BrandMark size={29}/> {t('quizblast')}</Link>
         <div className="player-podium">
-          <span className="eyebrow">ROOM CLOSED</span>
-          <h1>This round has wrapped up.</h1>
+          <span className="eyebrow">{t('ROOM CLOSED')}</span>
+          <h1>{t('This round has wrapped up.')}</h1>
           <p>{game.error || 'Your host ended the game.'}</p>
-          <Link to="/" onClick={resetAndExit}><Button>Back to QuizBlast</Button></Link>
+          <Link to="/" onClick={resetAndExit}><Button>{t('Back to QuizBlast')}</Button></Link>
         </div>
       </section>
     );
@@ -173,8 +173,8 @@ export default function PlayerPage() {
     return (
       <section className="player-game">
         <CelebrationBurst trigger={podiumBurst} variant="podium" label={`${ordinal(game.rank)} place!`} />
-        <header className="player-game-top"><Link className="game-brand" to="/" onClick={resetAndExit} aria-label="QuizBlast home"><BrandMark size={29}/><span>quizblast</span></Link><div/><Link className="leave-game" to="/" onClick={resetAndExit}>Home <Icon name="close" size={16}/></Link></header>
-        <div className="player-podium"><div className="podium-burst">✳</div><span className="eyebrow">ROUND COMPLETE</span><h1>What a finish.</h1><p>You landed <strong>{ordinal(game.rank)}</strong> with <strong>{game.score.toLocaleString()} points.</strong></p><Link to="/discover" onClick={resetAndExit}><Button>Find another round <Icon name="arrow"/></Button></Link></div>
+        <header className="player-game-top"><Link className="game-brand" to="/" onClick={resetAndExit} aria-label={t('QuizBlast home')}><BrandMark size={29}/><span>{t('quizblast')}</span></Link><div/><Link className="leave-game" to="/" onClick={resetAndExit}>{t('Home')} <Icon name="close" size={16}/></Link></header>
+        <div className="player-podium"><div className="podium-burst">✳</div><span className="eyebrow">{t('ROUND COMPLETE')}</span><h1>{t('What a finish.')}</h1><p>{t('You landed')} <strong>{ordinal(game.rank)}</strong> {t('with')} <strong>{game.score.toLocaleString()} {t('points.')}</strong></p><Link to="/discover" onClick={resetAndExit}><Button>{t('Find another round')} <Icon name="arrow"/></Button></Link></div>
       </section>
     );
   }
@@ -182,21 +182,21 @@ export default function PlayerPage() {
   if (resuming && !game.playerId) {
     return (
       <section className="player-join">
-        <Link className="game-brand" to="/"><BrandMark size={29}/> quizblast</Link>
+        <Link className="game-brand" to="/"><BrandMark size={29}/> {t('quizblast')}</Link>
         <StatusBanner online={connected} message={connectionMessage}/>
         <div className="player-join-card player-resuming">
-          <span className="eyebrow">ROOM {pin}</span>
-          <h1>Rejoining<br/><em>your seat…</em></h1>
-          <p>Restoring your game state as <strong>{game.nickname || session?.nickname || 'player'}</strong>.</p>
-          <Loader3D variant="ring" size={46} label="Rejoining your seat" />
+          <span className="eyebrow">{t('ROOM')} {pin}</span>
+          <h1>{t('Rejoining')}<br/><em>{t('your seat…')}</em></h1>
+          <p>{t('Restoring your game state as')} <strong>{game.nickname || session?.nickname || 'player'}</strong>.</p>
+          <Loader3D variant="ring" size={46} label={t('Rejoining your seat')} />
           {game.error && <p className="form-error" role="alert">{game.error}</p>}
-          <Button variant="secondary" onClick={() => { clearLiveSession(); useGame.getState().reset(); setResuming(false); }}>Join with a new name</Button>
+          <Button variant="secondary" onClick={() => { clearLiveSession(); useGame.getState().reset(); setResuming(false); }}>{t('Join with a new name')}</Button>
         </div>
       </section>
     );
   }
 
-  if (!session || session.role !== 'player' || session.pin !== pin || !game.playerId) return <section className="player-join"><Link className="game-brand" to="/"><BrandMark size={29}/> quizblast</Link><StatusBanner online={connected} message={connectionMessage}/><div className="player-join-card"><span className="eyebrow">ROOM {pin}</span><h1>Pick a name.<br/><em>Make it yours.</em></h1><p>Keep it friendly, keep it short. Your host will see you pop in.</p><form className="player-name-form" onSubmit={(event) => void join(event)}>
+  if (!session || session.role !== 'player' || session.pin !== pin || !game.playerId) return <section className="player-join"><Link className="game-brand" to="/"><BrandMark size={29}/> {t('quizblast')}</Link><StatusBanner online={connected} message={connectionMessage}/><div className="player-join-card"><span className="eyebrow">{t('ROOM')} {pin}</span><h1>{t('Pick a name.')}<br/><em>{t('Make it yours.')}</em></h1><p>{t('Keep it friendly, keep it short. Your host will see you pop in.')}</p><form className="player-name-form" onSubmit={(event) => void join(event)}>
             <div className="avatar-picker">
               <div className="avatar-picker-head">
                 <span id="avatar-picker-label">{t('player.pickAvatar').toUpperCase()}</span>
@@ -219,19 +219,19 @@ export default function PlayerPage() {
                 ))}
               </div>
             </div>
-            <label htmlFor="nickname">YOUR NICKNAME</label><input id="nickname" value={nickname} onChange={(event) => { setNickname(event.target.value.slice(0, 40)); setError(''); }} minLength={2} maxLength={40} autoComplete="nickname" placeholder="e.g. Curious Comet"/><span className="field-hint">2–20 characters · no account needed</span>{error && <p className="form-error" role="alert">{error}</p>}<Button disabled={!connected || joining}>{joining ? 'Finding your seat…' : !connected ? 'Connecting…' : <>Join the room <Icon name="arrow"/></>}</Button></form><div className="player-join-foot"><Icon name="lock" size={15}/> Your game identity is temporary and only for this room.</div></div></section>;
+            <label htmlFor="nickname">{t('YOUR NICKNAME')}</label><input id="nickname" value={nickname} onChange={(event) => { setNickname(event.target.value.slice(0, 40)); setError(''); }} minLength={2} maxLength={40} autoComplete="nickname" placeholder={t('e.g. Curious Comet')}/><span className="field-hint">{t('2–20 characters · no account needed')}</span>{error && <p className="form-error" role="alert">{error}</p>}<Button disabled={!connected || joining}>{joining ? t('Finding your seat…') : !connected ? t('Connecting…') : <>{t('Join the room')} <Icon name="arrow"/></>}</Button></form><div className="player-join-foot"><Icon name="lock" size={15}/> {t('Your game identity is temporary and only for this room.')}</div></div></section>;
 
   const question = game.question;
   const isRevealed = game.phase === 'results';
   const isRightOption = (optionId: string) => isRevealed && (optionId === game.correctAnswer || (Array.isArray(game.correctAnswer) && game.correctAnswer.includes(optionId)));
   return <section className="player-game">
-    <CelebrationBurst trigger={burstKey} label="That’s right!" sublabel={game.streak >= 2 ? `${game.streak} streak!` : `${game.score.toLocaleString()} pts`} />
+    <CelebrationBurst trigger={burstKey} label={t('That’s right!')} sublabel={game.streak >= 2 ? `${game.streak} streak!` : `${game.score.toLocaleString()} pts`} />
     <CelebrationBurst trigger={podiumBurst} variant="podium" label={`${ordinal(game.rank)} place!`} />
-    <header className="player-game-top"><Link className="game-brand" to="/" aria-label="QuizBlast home"><BrandMark size={29}/><span>quizblast</span></Link><div className="player-top-score"><span className="streak-indicator"><Icon name="spark" size={15}/> STREAK</span><strong>{game.streak}</strong></div><button className="leave-game" onClick={() => void leave()}>Leave <Icon name="close" size={16}/></button></header>
+    <header className="player-game-top"><Link className="game-brand" to="/" aria-label={t('QuizBlast home')}><BrandMark size={29}/><span>{t('quizblast')}</span></Link><div className="player-top-score"><span className="streak-indicator"><Icon name="spark" size={15}/> {t('STREAK')}</span><strong>{game.streak}</strong></div><button className="leave-game" onClick={() => void leave()}>{t('Leave')} <Icon name="close" size={16}/></button></header>
     <StatusBanner online={connected} message={connectionMessage}/>
-    {game.phase === 'lobby' && <div className="player-waiting">{(game.coverThumbUrl || game.coverImageUrl) ? <div className="waiting-cover-wrap"><ProgressiveImage src={game.coverThumbUrl || game.coverImageUrl!} alt="" fit="cover" className="waiting-cover"/></div> : <div className="waiting-radar"><span/><span/><BrandMark size={36}/></div>}<span className="eyebrow">YOU’RE IN · ROOM {pin}</span><h1>Good to go,<br/><em>{game.nickname || nickname}.</em></h1>{game.autoMode && <AutoPill autoAt={null} label={t('player.autoHint')} tone="dark" />}<p>{game.title ? `Playing “${game.title}”. ` : ''}Keep this screen open. Your host is getting the room ready.</p><div className="waiting-player-list"><span>{game.players.length} {game.players.length === 1 ? 'player' : 'players'} here</span><div>{game.players.slice(0, 8).map((player) => <span key={player.id} className="mini-player-avatar" title={player.nickname}>{player.avatar ? <img src={avatarThumbSrc(player.avatar)} alt={player.nickname} width={36} height={36} loading="lazy" decoding="async"/> : player.nickname.slice(0, 1).toUpperCase()}</span>)}</div></div><div className="waiting-tip"><Icon name="info" size={17}/> Get ready to tap fast, the next question appears here.</div></div>}
-    {game.phase === 'countdown' && <div className="player-countdown-screen"><span className="eyebrow">GET READY</span><h1>The round<br/>starts in</h1><Countdown endsAt={game.endsAt} serverOffset={game.serverOffset}/></div>}
-    {(game.phase === 'question' || game.phase === 'locked' || game.phase === 'results') && question && <div className="player-question-screen"><div className="player-question-meta"><span className="eyebrow">{game.title || 'LIVE ROUND'}</span><span>QUESTION {game.questionIndex + 1} <i>/</i> {game.questionCount}</span></div><div className="player-question-progress"><i style={{ width: `${(game.questionIndex / Math.max(1, game.questionCount)) * 100}%` }}/></div><div className="player-question-layout"><div className={`player-question-main ${isRevealed ? (game.wasCorrect ? 'card-correct' : 'card-wrong') : ''}`}><div className="player-prompt-wrap"><Countdown endsAt={game.phase === 'question' ? game.endsAt : null} serverOffset={game.serverOffset}/><h1>{question.prompt}</h1></div>{question.imageUrl && <ProgressiveImage className="live-question-image" src={question.imageUrl} thumbSrc={question.imageThumbUrl} alt="Question" priority/>}
+    {game.phase === 'lobby' && <div className="player-waiting">{(game.coverThumbUrl || game.coverImageUrl) ? <div className="waiting-cover-wrap"><ProgressiveImage src={game.coverThumbUrl || game.coverImageUrl!} alt="" fit="cover" className="waiting-cover"/></div> : <div className="waiting-radar"><span/><span/><BrandMark size={36}/></div>}<span className="eyebrow">{t('YOU’RE IN · ROOM')} {pin}</span><h1>{t('Good to go,')}<br/><em>{game.nickname || nickname}.</em></h1>{game.autoMode && <AutoPill autoAt={null} label={t('player.autoHint')} tone="dark" />}<p>{game.title ? `Playing “${game.title}”. ` : ''}{t('Keep this screen open. Your host is getting the room ready.')}</p><div className="waiting-player-list"><span>{game.players.length} {game.players.length === 1 ? 'player' : 'players'} {t('here')}</span><div>{game.players.slice(0, 8).map((player) => <span key={player.id} className="mini-player-avatar" title={player.nickname}>{player.avatar ? <img src={avatarThumbSrc(player.avatar)} alt={player.nickname} width={36} height={36} loading="lazy" decoding="async"/> : player.nickname.slice(0, 1).toUpperCase()}</span>)}</div></div><div className="waiting-tip"><Icon name="info" size={17}/> {t('Get ready to tap fast, the next question appears here.')}</div></div>}
+    {game.phase === 'countdown' && <div className="player-countdown-screen"><span className="eyebrow">{t('GET READY')}</span><h1>{t('The round')}<br/>{t('starts in')}</h1><Countdown endsAt={game.endsAt} serverOffset={game.serverOffset}/></div>}
+    {(game.phase === 'question' || game.phase === 'locked' || game.phase === 'results') && question && <div className="player-question-screen"><div className="player-question-meta"><span className="eyebrow">{game.title || 'LIVE ROUND'}</span><span>{t('QUESTION')} {game.questionIndex + 1} <i>/</i> {game.questionCount}</span></div><div className="player-question-progress"><i style={{ width: `${(game.questionIndex / Math.max(1, game.questionCount)) * 100}%` }}/></div><div className="player-question-layout"><div className={`player-question-main ${isRevealed ? (game.wasCorrect ? 'card-correct' : 'card-wrong') : ''}`}><div className="player-prompt-wrap"><Countdown endsAt={game.phase === 'question' ? game.endsAt : null} serverOffset={game.serverOffset}/><h1>{question.prompt}</h1></div>{question.imageUrl && <ProgressiveImage className="live-question-image" src={question.imageUrl} thumbSrc={question.imageThumbUrl} alt={t('Question')} priority/>}
         {(question.type === 'multiple_choice' || question.type === 'image' || question.type === 'true_false') && <div className="answer-grid live-answer-grid">{question.options?.map((option, index) => {
           const picked = game.myAnswer === option.id;
           const right = isRightOption(option.id);
@@ -241,12 +241,12 @@ export default function PlayerPage() {
           const picked = selected.includes(option.id);
           const right = isRightOption(option.id);
           return <button key={option.id} className={`answer-button option-color-${index} ${picked ? 'answer-selected' : ''} ${right ? 'answer-correct' : isRevealed && picked ? 'answer-wrong' : isRevealed ? 'answer-dim' : ''}`} disabled={game.answered || game.phase !== 'question'} onClick={() => toggleOption(option.id)}><OptionBadge index={index} shape={option.shape}/><span>{option.text}</span>{(picked || right) && <Icon name="check"/>}</button>;
-        })}</div><Button className="multi-submit" disabled={!selected.length || game.answered || game.phase !== 'question'} onClick={submitMulti}>Lock in answers</Button></>}
-        {question.type === 'type_answer' && <div className="live-typed-answer"><input value={typed} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submitTyped(); }} maxLength={120} disabled={game.answered || game.phase !== 'question'} placeholder="Type your answer"/><Button disabled={!typed.trim() || game.answered || game.phase !== 'question'} onClick={submitTyped}>Send <Icon name="arrow"/></Button></div>}
-        {question.type === 'number_guess' && <div className="live-typed-answer"><input type="number" value={number} onChange={(event) => setNumber(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submitNumber(); }} disabled={game.answered || game.phase !== 'question'} placeholder="Make a number guess"/><Button disabled={!number || game.answered || game.phase !== 'question'} onClick={submitNumber}>Send guess <Icon name="arrow"/></Button></div>}
-        {game.answered && game.phase === 'question' && <div className="answer-sent"><Icon name="check" size={18}/> Answer received. Hang tight while everyone else plays.</div>}
-        {game.phase !== 'question' && <div className={`answer-feedback-panel ${isRevealed ? (game.wasCorrect ? 'feedback-correct' : 'feedback-wrong') : ''}`} role="status"><span className="feedback-mark"><Icon name={isRevealed && game.wasCorrect ? 'check' : 'spark'}/></span><div><strong>{game.phase === 'locked' ? 'Answers are in.' : game.wasCorrect ? 'That’s right!' : 'Question closed.'}</strong><p>{game.explanation ?? (game.phase === 'results' ? `You’re in ${ordinal(game.rank)} place with ${game.score.toLocaleString()} points.` : 'Results are coming up.')}</p></div>{game.phase === 'results' && game.autoMode && <AutoPill autoAt={game.autoAt} serverOffset={game.serverOffset} label={t('host.autoNextIn')} tone="dark" compact />}{game.phase === 'results' && <span className="score-chip">{game.score.toLocaleString()} pts</span>}</div>}
-      </div><aside className="player-side-card"><div className="side-score"><span>YOUR SCORE</span><strong>{game.score.toLocaleString()}</strong><small>points</small></div><div className="side-rank"><span>YOUR RANK</span><strong>#{game.rank || '0'}</strong><span>{game.streak > 1 ? `${game.streak} in a row` : 'Find your rhythm'}</span></div><div className="side-help"><Icon name="info" size={16}/><span>Speed matters, but a correct answer always counts.</span></div></aside></div></div>}
+        })}</div><Button className="multi-submit" disabled={!selected.length || game.answered || game.phase !== 'question'} onClick={submitMulti}>{t('Lock in answers')}</Button></>}
+        {question.type === 'type_answer' && <div className="live-typed-answer"><input value={typed} onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submitTyped(); }} maxLength={120} disabled={game.answered || game.phase !== 'question'} placeholder={t('Type your answer')}/><Button disabled={!typed.trim() || game.answered || game.phase !== 'question'} onClick={submitTyped}>{t('Send')} <Icon name="arrow"/></Button></div>}
+        {question.type === 'number_guess' && <div className="live-typed-answer"><input type="number" value={number} onChange={(event) => setNumber(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submitNumber(); }} disabled={game.answered || game.phase !== 'question'} placeholder={t('Make a number guess')}/><Button disabled={!number || game.answered || game.phase !== 'question'} onClick={submitNumber}>{t('Send guess')} <Icon name="arrow"/></Button></div>}
+        {game.answered && game.phase === 'question' && <div className="answer-sent"><Icon name="check" size={18}/> {t('Answer received. Hang tight while everyone else plays.')}</div>}
+        {game.phase !== 'question' && <div className={`answer-feedback-panel ${isRevealed ? (game.wasCorrect ? 'feedback-correct' : 'feedback-wrong') : ''}`} role="status"><span className="feedback-mark"><Icon name={isRevealed && game.wasCorrect ? 'check' : 'spark'}/></span><div><strong>{game.phase === 'locked' ? t('Answers are in.') : game.wasCorrect ? t('That’s right!') : t('Question closed.')}</strong><p>{game.explanation ?? (game.phase === 'results' ? `You’re in ${ordinal(game.rank)} place with ${game.score.toLocaleString()} points.` : t('Results are coming up.'))}</p></div>{game.phase === 'results' && game.autoMode && <AutoPill autoAt={game.autoAt} serverOffset={game.serverOffset} label={t('host.autoNextIn')} tone="dark" compact />}{game.phase === 'results' && <span className="score-chip">{game.score.toLocaleString()} {t('pts')}</span>}</div>}
+      </div><aside className="player-side-card"><div className="side-score"><span>{t('YOUR SCORE')}</span><strong>{game.score.toLocaleString()}</strong><small>{t('points')}</small></div><div className="side-rank"><span>{t('YOUR RANK')}</span><strong>#{game.rank || '0'}</strong><span>{game.streak > 1 ? `${game.streak} in a row` : t('Find your rhythm')}</span></div><div className="side-help"><Icon name="info" size={16}/><span>{t('Speed matters, but a correct answer always counts.')}</span></div></aside></div></div>}
     {game.error && <p className="floating-game-error" role="status">{game.error}</p>}
   </section>;
 }
