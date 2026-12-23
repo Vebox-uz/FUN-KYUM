@@ -119,7 +119,7 @@ impl RoomManager {
         let _guard = self.inner.create_lock.lock().await;
         if self.inner.host_key_rooms.contains_key(host_key_hash) { return Err(AppError::Conflict("This session already hosts an active room.".into())); }
         let id = Uuid::new_v4();
-        let pin = self.unique_pin();
+        let pin = self.unique_pin(id);
         let host_token = random_token();
         let rejoin_token = random_token();
         let state = RoomState {
@@ -128,8 +128,14 @@ impl RoomManager {
             host_disconnected_at: None, paused_at: None, resume_phase: None, ends_at_ms: None, locked: false, history_saved: false, question_index: 0, round_token: 0, auto_mode: false, auto_at: None,
             players: HashMap::new(), blocked_names: HashSet::new(), blocked_ip_hashes: HashSet::new()
         };
-        let socket = self.socket_by_sid(sid).ok_or(AppError::Unavailable)?;
-        socket.join(id.to_string()).map_err(|_| AppError::Unavailable)?;
+        let Some(socket) = self.socket_by_sid(sid) else {
+            crate::arcade::release_pin(&pin, id);
+            return Err(AppError::Unavailable);
+        };
+        if socket.join(id.to_string()).is_err() {
+            crate::arcade::release_pin(&pin, id);
+            return Err(AppError::Unavailable);
+        }
         self.inner.rooms.insert(id, Arc::new(Mutex::new(state)));
         self.inner.pins.insert(pin.clone(), id);
         self.inner.host_key_rooms.insert(host_key_hash.to_owned(), id);
@@ -138,11 +144,11 @@ impl RoomManager {
         Ok(CreateRoomResult { room_id: id.to_string(), pin, host_token, rejoin_token, title: quiz.title, question_count: selected_count, cover_image_url: quiz.cover_image_url, cover_thumb_url: quiz.cover_thumb_url })
     }
 
-    fn unique_pin(&self) -> String {
+    fn unique_pin(&self, id: Uuid) -> String {
         let mut rng = OsRng;
         loop {
             let pin = rng.gen_range(100_000..1_000_000).to_string();
-            if !self.inner.pins.contains_key(&pin) { return pin; }
+            if crate::arcade::reserve_pin(&pin, id, crate::arcade::PinKind::Quiz) { return pin; }
         }
     }
 
@@ -522,6 +528,7 @@ impl RoomManager {
     }
 
     fn remove_room(&self, id: Uuid) {
+        crate::arcade::release_pin_for_id(id);
         self.inner.rooms.remove(&id);
         self.inner.pins.retain(|_, room_id| *room_id != id);
         self.inner.host_sockets.retain(|_, room_id| *room_id != id);

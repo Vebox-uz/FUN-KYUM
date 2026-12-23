@@ -104,7 +104,7 @@ export const api = {
   duplicateQuiz: (id: string) => request<Quiz>(`/quizzes/${encodeURIComponent(id)}/duplicate`, { method: 'POST' }),
   likeQuiz: (id: string, liked: boolean) => request<{ liked: boolean; likeCount: number }>(`/quizzes/${encodeURIComponent(id)}/like`, { method: liked ? 'PUT' : 'DELETE' }),
   recordPlay: (id: string) => request<{ playCount: number }>(`/quizzes/${encodeURIComponent(id)}/play`, { method: 'POST' }),
-  checkRoom: (pin: string) => request<{ valid: boolean; quizTitle?: string }>('/rooms/check', { method: 'POST', body: { pin } }),
+  checkRoom: (pin: string) => request<{ valid: boolean; quizTitle?: string; gameId?: string }>('/rooms/check', { method: 'POST', body: { pin } }),
   room: (pin: string) => request<import('../types').PublicRoom>(`/rooms/${encodeURIComponent(pin)}/public`),
   register: (body: { displayName: string; email: string; password: string }) => request<{ user: User; accessToken: string }>('/auth/register', { method: 'POST', body }),
   login: (body: { email: string; password: string }) => request<{ user: User; accessToken: string }>('/auth/login', { method: 'POST', body }),
@@ -130,8 +130,6 @@ export const api = {
   devices: () => request<DeviceList>('/devices'),
   revokeDevice: (id: string) => request<{ revoked: boolean; remainingDevices?: number }>(`/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   signOutOtherDevices: () => request<{ revoked: boolean }>('/devices/sign-out-others', { method: 'POST', body: {} }),
-  updateDeviceLocation: (body: { latitude?: number; longitude?: number; label?: string; source?: 'gps' | 'manual' }) =>
-    request<{ ok: boolean }>('/devices/location', { method: 'POST', body }),
   notifications: () => request<{ items: AccountNotification[]; unread: number }>('/notifications'),
   markNotificationRead: (id: string) => request<{ ok: boolean }>(`/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', body: {} }),
   markAllNotificationsRead: () => request<{ ok: boolean }>('/notifications/read-all', { method: 'POST', body: {} }),

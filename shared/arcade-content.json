@@ -1,0 +1,5406 @@
+{
+  "words": [
+    {
+      "id": "w001",
+      "word": "elephant",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A huge land mammal with a long trunk and tusks."
+    },
+    {
+      "id": "w002",
+      "word": "dolphin",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A clever sea mammal that swims and communicates with clicks."
+    },
+    {
+      "id": "w003",
+      "word": "tiger",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A large striped cat that lives in forests and hunts alone."
+    },
+    {
+      "id": "w004",
+      "word": "penguin",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A flightless seabird with black-and-white feathers that swims well."
+    },
+    {
+      "id": "w005",
+      "word": "octopus",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A sea animal with eight arms and no bones."
+    },
+    {
+      "id": "w006",
+      "word": "giraffe",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "The tallest land animal, with a long neck and spotted coat."
+    },
+    {
+      "id": "w007",
+      "word": "rabbit",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A small long-eared animal that hops and eats plants."
+    },
+    {
+      "id": "w008",
+      "word": "fox",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A clever wild canine with a bushy tail."
+    },
+    {
+      "id": "w009",
+      "word": "owl",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A nocturnal bird of prey that can turn its head far around."
+    },
+    {
+      "id": "w010",
+      "word": "whale",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "The largest animal on Earth, a marine mammal that breathes air."
+    },
+    {
+      "id": "w011",
+      "word": "zebra",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "An African equine with a distinctive black-and-white striped coat."
+    },
+    {
+      "id": "w012",
+      "word": "monkey",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A tree-dwelling primate known for climbing and using its hands."
+    },
+    {
+      "id": "w013",
+      "word": "turtle",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A reptile with a hard shell that lives on land or in water."
+    },
+    {
+      "id": "w014",
+      "word": "eagle",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A large bird of prey with powerful talons and sharp eyesight."
+    },
+    {
+      "id": "w015",
+      "word": "bear",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A large omnivorous mammal with thick fur and strong claws."
+    },
+    {
+      "id": "w016",
+      "word": "cat",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A small domestic feline that often lives with people."
+    },
+    {
+      "id": "w017",
+      "word": "dog",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A loyal domestic canine that is often kept as a pet."
+    },
+    {
+      "id": "w018",
+      "word": "horse",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A large domestic animal used for riding, work, and sport."
+    },
+    {
+      "id": "w019",
+      "word": "lion",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A powerful big cat that lives in prides on African grasslands."
+    },
+    {
+      "id": "w020",
+      "word": "snake",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A long limbless reptile that slithers along the ground."
+    },
+    {
+      "id": "w021",
+      "word": "apple",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A crisp round fruit that grows on trees and can be red, green, or yellow."
+    },
+    {
+      "id": "w022",
+      "word": "banana",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A long curved fruit with a soft sweet flesh."
+    },
+    {
+      "id": "w023",
+      "word": "bread",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A baked food made from flour, water, and usually yeast."
+    },
+    {
+      "id": "w024",
+      "word": "cheese",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A food made from milk that comes in many textures and flavors."
+    },
+    {
+      "id": "w025",
+      "word": "chocolate",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A sweet food made from cacao beans."
+    },
+    {
+      "id": "w026",
+      "word": "cucumber",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A cool green vegetable with a watery inside, often eaten in salads."
+    },
+    {
+      "id": "w027",
+      "word": "tomato",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A red or yellow fruit commonly used as a vegetable in cooking."
+    },
+    {
+      "id": "w028",
+      "word": "potato",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A starchy underground vegetable that can be boiled, baked, or fried."
+    },
+    {
+      "id": "w029",
+      "word": "carrot",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A crunchy orange root vegetable."
+    },
+    {
+      "id": "w030",
+      "word": "orange",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A round citrus fruit with sweet juicy segments."
+    },
+    {
+      "id": "w031",
+      "word": "grape",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A small round fruit that grows in bunches on vines."
+    },
+    {
+      "id": "w032",
+      "word": "honey",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A sweet golden substance made by bees from flower nectar."
+    },
+    {
+      "id": "w033",
+      "word": "cookie",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A small sweet baked biscuit."
+    },
+    {
+      "id": "w034",
+      "word": "pancake",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A thin flat cake cooked on a griddle, often served with syrup."
+    },
+    {
+      "id": "w035",
+      "word": "salad",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A dish of mixed raw vegetables, leaves, or other ingredients."
+    },
+    {
+      "id": "w036",
+      "word": "soup",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A warm liquid food made by cooking ingredients in broth or water."
+    },
+    {
+      "id": "w037",
+      "word": "coffee",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A dark hot drink made from roasted coffee beans."
+    },
+    {
+      "id": "w038",
+      "word": "tea",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A hot drink made by steeping leaves in hot water."
+    },
+    {
+      "id": "w039",
+      "word": "milk",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A white liquid produced by mammals and used as a drink or ingredient."
+    },
+    {
+      "id": "w040",
+      "word": "butter",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A pale spread made by churning cream."
+    },
+    {
+      "id": "w041",
+      "word": "pencil",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A writing tool with a graphite core inside a wooden or plastic casing."
+    },
+    {
+      "id": "w042",
+      "word": "compass",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A tool with a magnetized needle that points toward magnetic north."
+    },
+    {
+      "id": "w043",
+      "word": "ladder",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A structure with steps used to climb to a higher place."
+    },
+    {
+      "id": "w044",
+      "word": "umbrella",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A foldable canopy held above your head to block rain or sun."
+    },
+    {
+      "id": "w045",
+      "word": "backpack",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A bag worn on the back for carrying school or travel items."
+    },
+    {
+      "id": "w046",
+      "word": "keyboard",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A board of keys used to type on a computer."
+    },
+    {
+      "id": "w047",
+      "word": "mirror",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A smooth surface that reflects an image of what is in front of it."
+    },
+    {
+      "id": "w048",
+      "word": "pillow",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A soft cushion used to support your head while sleeping."
+    },
+    {
+      "id": "w049",
+      "word": "blanket",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A warm cloth laid over you to keep warm in bed."
+    },
+    {
+      "id": "w050",
+      "word": "basket",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "An open container woven from strips of material for carrying things."
+    },
+    {
+      "id": "w051",
+      "word": "bottle",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A container with a narrow neck used to hold liquids."
+    },
+    {
+      "id": "w052",
+      "word": "candle",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A wax stick with a wick that produces light when burned."
+    },
+    {
+      "id": "w053",
+      "word": "clock",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A device that shows the time."
+    },
+    {
+      "id": "w054",
+      "word": "key",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A small metal object used to open or close a lock."
+    },
+    {
+      "id": "w055",
+      "word": "lock",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A mechanism that keeps a door, bag, or container securely closed."
+    },
+    {
+      "id": "w056",
+      "word": "spoon",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "An eating utensil with a bowl-shaped end for liquids and soft foods."
+    },
+    {
+      "id": "w057",
+      "word": "fork",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "An eating utensil with prongs for picking up food."
+    },
+    {
+      "id": "w058",
+      "word": "plate",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A flat dish used for serving food."
+    },
+    {
+      "id": "w059",
+      "word": "cup",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A small open container used for drinking."
+    },
+    {
+      "id": "w060",
+      "word": "ring",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A circular band of metal worn on a finger or used as jewelry."
+    },
+    {
+      "id": "w061",
+      "word": "river",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A large natural stream of water that flows toward a lake or sea."
+    },
+    {
+      "id": "w062",
+      "word": "mountain",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A high steep landform rising above the surrounding area."
+    },
+    {
+      "id": "w063",
+      "word": "forest",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A large area covered with many trees."
+    },
+    {
+      "id": "w064",
+      "word": "desert",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A very dry region that receives little rainfall."
+    },
+    {
+      "id": "w065",
+      "word": "island",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A piece of land surrounded by water on all sides."
+    },
+    {
+      "id": "w066",
+      "word": "volcano",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "An opening in Earth's crust where hot rock, ash, and gas can erupt."
+    },
+    {
+      "id": "w067",
+      "word": "ocean",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A vast body of salt water covering much of Earth's surface."
+    },
+    {
+      "id": "w068",
+      "word": "cloud",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A visible collection of tiny water droplets or ice crystals in the sky."
+    },
+    {
+      "id": "w069",
+      "word": "rain",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "Water that falls from clouds onto the ground."
+    },
+    {
+      "id": "w070",
+      "word": "snow",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "Soft white ice crystals that fall from clouds in cold weather."
+    },
+    {
+      "id": "w071",
+      "word": "stone",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A small piece of rock."
+    },
+    {
+      "id": "w072",
+      "word": "flower",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "The colorful reproductive part of a plant, often with a pleasant scent."
+    },
+    {
+      "id": "w073",
+      "word": "tree",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A tall plant with a woody trunk and branches."
+    },
+    {
+      "id": "w074",
+      "word": "leaf",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A flat green part of a plant that usually catches sunlight."
+    },
+    {
+      "id": "w075",
+      "word": "seed",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A small plant part that can grow into a new plant."
+    },
+    {
+      "id": "w076",
+      "word": "sun",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "The star at the center of our solar system that provides light and heat."
+    },
+    {
+      "id": "w077",
+      "word": "moon",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "The natural object that orbits Earth and shines by reflecting sunlight."
+    },
+    {
+      "id": "w078",
+      "word": "star",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "A glowing ball of hot gas seen in the night sky."
+    },
+    {
+      "id": "w079",
+      "word": "wind",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "Air moving across the Earth's surface."
+    },
+    {
+      "id": "w080",
+      "word": "fire",
+      "level": "A1",
+      "topic": "Nature",
+      "hint": "The hot glowing gases produced when something burns."
+    },
+    {
+      "id": "w081",
+      "word": "school",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where students learn with teachers."
+    },
+    {
+      "id": "w082",
+      "word": "library",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place with books and other materials that people can borrow or read."
+    },
+    {
+      "id": "w083",
+      "word": "museum",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where objects and artworks are displayed for learning."
+    },
+    {
+      "id": "w084",
+      "word": "hospital",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where sick or injured people receive medical care."
+    },
+    {
+      "id": "w085",
+      "word": "airport",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where aircraft take off and land and passengers board flights."
+    },
+    {
+      "id": "w086",
+      "word": "station",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where trains or buses stop to pick up and drop off passengers."
+    },
+    {
+      "id": "w087",
+      "word": "market",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where buyers and sellers gather to exchange goods."
+    },
+    {
+      "id": "w088",
+      "word": "garden",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A planned outdoor area where flowers, vegetables, or other plants are grown."
+    },
+    {
+      "id": "w089",
+      "word": "castle",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A large fortified building, often with towers and thick walls."
+    },
+    {
+      "id": "w090",
+      "word": "bridge",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A structure built to carry people, vehicles, or trains across an obstacle."
+    },
+    {
+      "id": "w091",
+      "word": "temple",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A building used for religious worship or ceremony."
+    },
+    {
+      "id": "w092",
+      "word": "hotel",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A building where travelers can pay for a room to stay."
+    },
+    {
+      "id": "w093",
+      "word": "beach",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A sandy or pebbly shore beside a sea or lake."
+    },
+    {
+      "id": "w094",
+      "word": "farm",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "Land where crops are grown or animals are raised."
+    },
+    {
+      "id": "w095",
+      "word": "shop",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where goods are sold to customers."
+    },
+    {
+      "id": "w096",
+      "word": "park",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A public green space for walking, relaxing, and recreation."
+    },
+    {
+      "id": "w097",
+      "word": "palace",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A large grand official residence, often for a ruler."
+    },
+    {
+      "id": "w098",
+      "word": "village",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A small community of homes in the countryside."
+    },
+    {
+      "id": "w099",
+      "word": "city",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A large and busy urban area with many people and buildings."
+    },
+    {
+      "id": "w100",
+      "word": "harbor",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A sheltered place where ships can dock safely."
+    },
+    {
+      "id": "w101",
+      "word": "jump",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To push yourself off the ground and into the air."
+    },
+    {
+      "id": "w102",
+      "word": "dance",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move your body rhythmically to music."
+    },
+    {
+      "id": "w103",
+      "word": "sing",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To produce musical sounds with your voice."
+    },
+    {
+      "id": "w104",
+      "word": "read",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To look at written words and understand their meaning."
+    },
+    {
+      "id": "w105",
+      "word": "write",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To put words or symbols on paper or a screen."
+    },
+    {
+      "id": "w106",
+      "word": "draw",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To make a picture using lines, shapes, or colors."
+    },
+    {
+      "id": "w107",
+      "word": "run",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move quickly on foot with long strides."
+    },
+    {
+      "id": "w108",
+      "word": "swim",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move through water using your body and limbs."
+    },
+    {
+      "id": "w109",
+      "word": "fly",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move through the air using wings."
+    },
+    {
+      "id": "w110",
+      "word": "laugh",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To make sounds showing that something is funny or pleasant."
+    },
+    {
+      "id": "w111",
+      "word": "learn",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To gain knowledge or a skill through study or experience."
+    },
+    {
+      "id": "w112",
+      "word": "play",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To take part in a game or activity for enjoyment."
+    },
+    {
+      "id": "w113",
+      "word": "music",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Sounds organized in a pattern of rhythm and melody."
+    },
+    {
+      "id": "w114",
+      "word": "color",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "A visual quality such as red, blue, or green."
+    },
+    {
+      "id": "w115",
+      "word": "brave",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "Willing to face danger or difficulty without giving up."
+    },
+    {
+      "id": "w116",
+      "word": "happy",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Feeling pleasure or contentment."
+    },
+    {
+      "id": "w117",
+      "word": "quiet",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Making little or no noise; peaceful and calm."
+    },
+    {
+      "id": "w118",
+      "word": "fast",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Moving or happening at a high speed."
+    },
+    {
+      "id": "w119",
+      "word": "slow",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Moving or happening at a low speed."
+    },
+    {
+      "id": "w120",
+      "word": "ready",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "Prepared and able to do something."
+    },
+    {
+      "id": "w121",
+      "word": "wolf",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A wild canine that usually lives and hunts in packs."
+    },
+    {
+      "id": "w122",
+      "word": "deer",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A graceful wild animal, often with antlers on males."
+    },
+    {
+      "id": "w123",
+      "word": "goat",
+      "level": "A1",
+      "topic": "Animals",
+      "hint": "A hardy farm animal with horns that eats leaves and grass."
+    },
+    {
+      "id": "w124",
+      "word": "flamingo",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A tall pink wading bird with long legs and a curved beak."
+    },
+    {
+      "id": "w125",
+      "word": "hedgehog",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A small spiny mammal that curls into a ball when threatened."
+    },
+    {
+      "id": "w126",
+      "word": "squirrel",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "An agile tree animal with a bushy tail that gathers nuts."
+    },
+    {
+      "id": "w127",
+      "word": "raccoon",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A masked nocturnal mammal known for washing food and climbing."
+    },
+    {
+      "id": "w128",
+      "word": "armadillo",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "An armored mammal that rolls into a ball for protection."
+    },
+    {
+      "id": "w129",
+      "word": "chameleon",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A lizard that changes color and uses a long tongue to catch insects."
+    },
+    {
+      "id": "w130",
+      "word": "porcupine",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A rodent covered in sharp quills for defense."
+    },
+    {
+      "id": "w131",
+      "word": "seahorse",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A tiny fish with a horse-like head that swims upright."
+    },
+    {
+      "id": "w132",
+      "word": "jellyfish",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A soft-bodied sea animal that drifts with tentacles."
+    },
+    {
+      "id": "w133",
+      "word": "pangolin",
+      "level": "B2",
+      "topic": "Animals",
+      "hint": "A scaly mammal that eats ants and curls into a ball."
+    },
+    {
+      "id": "w134",
+      "word": "axolotl",
+      "level": "B2",
+      "topic": "Animals",
+      "hint": "A Mexican salamander that keeps its feathery external gills as an adult."
+    },
+    {
+      "id": "w135",
+      "word": "capybara",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "The world's largest rodent, a semi-aquatic South American mammal."
+    },
+    {
+      "id": "w136",
+      "word": "lemur",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A primate with a long tail that lives in Madagascar."
+    },
+    {
+      "id": "w137",
+      "word": "walrus",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A large Arctic marine mammal with tusks and a whiskered muzzle."
+    },
+    {
+      "id": "w138",
+      "word": "mantis",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A slender insect that holds its front legs as if praying."
+    },
+    {
+      "id": "w139",
+      "word": "gecko",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A small lizard often found clinging to walls and ceilings."
+    },
+    {
+      "id": "w140",
+      "word": "bonobo",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A great ape related to chimpanzees, known for peaceful social behavior."
+    },
+    {
+      "id": "w141",
+      "word": "narwhal",
+      "level": "B2",
+      "topic": "Animals",
+      "hint": "An Arctic whale whose males have a long spiral tusk."
+    },
+    {
+      "id": "w142",
+      "word": "tarantula",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A large hairy spider that often lives in burrows."
+    },
+    {
+      "id": "w143",
+      "word": "albatross",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A huge seabird that can glide for long distances over the ocean."
+    },
+    {
+      "id": "w144",
+      "word": "beaver",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A semiaquatic rodent that builds dams with wood and mud."
+    },
+    {
+      "id": "w145",
+      "word": "camel",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A desert mammal with a humped back and long eyelashes."
+    },
+    {
+      "id": "w146",
+      "word": "koala",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A tree-dwelling marsupial from Australia that eats eucalyptus leaves."
+    },
+    {
+      "id": "w147",
+      "word": "lynx",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A medium-sized wild cat with tufted ears and long legs."
+    },
+    {
+      "id": "w148",
+      "word": "otter",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A playful aquatic mammal that uses its tail and webbed feet to swim."
+    },
+    {
+      "id": "w149",
+      "word": "peacock",
+      "level": "A2",
+      "topic": "Animals",
+      "hint": "A male bird with a spectacular fan of colorful tail feathers."
+    },
+    {
+      "id": "w150",
+      "word": "sloth",
+      "level": "B1",
+      "topic": "Animals",
+      "hint": "A slow-moving tree mammal that spends much of its life hanging upside down."
+    },
+    {
+      "id": "w151",
+      "word": "avocado",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A creamy green fruit with a large seed, often mashed into a spread."
+    },
+    {
+      "id": "w152",
+      "word": "broccoli",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A green vegetable with a tree-like head of florets."
+    },
+    {
+      "id": "w153",
+      "word": "cinnamon",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A warm brown spice made from the inner bark of a tree."
+    },
+    {
+      "id": "w154",
+      "word": "dumpling",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A small ball of dough that is boiled, steamed, or fried and often filled."
+    },
+    {
+      "id": "w155",
+      "word": "espresso",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A small strong coffee brewed by forcing hot water through finely ground beans."
+    },
+    {
+      "id": "w156",
+      "word": "falafel",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A Middle Eastern fried patty made from ground chickpeas or fava beans."
+    },
+    {
+      "id": "w157",
+      "word": "guacamole",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A creamy dip or sauce made mainly from mashed avocado."
+    },
+    {
+      "id": "w158",
+      "word": "jasmine",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A fragrant long-grain rice variety known for its floral aroma."
+    },
+    {
+      "id": "w159",
+      "word": "kimchi",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A Korean fermented vegetable dish, usually made with cabbage and chili."
+    },
+    {
+      "id": "w160",
+      "word": "lasagna",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A baked Italian dish of layered pasta, sauce, and cheese."
+    },
+    {
+      "id": "w161",
+      "word": "mango",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A sweet tropical fruit with orange flesh and a large flat seed."
+    },
+    {
+      "id": "w162",
+      "word": "noodle",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A long strip of dough boiled or fried and used in many dishes."
+    },
+    {
+      "id": "w163",
+      "word": "olive",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A small fruit with a hard pit that is pressed for oil or pickled."
+    },
+    {
+      "id": "w164",
+      "word": "papaya",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A large tropical fruit with sweet orange flesh and black seeds."
+    },
+    {
+      "id": "w165",
+      "word": "quinoa",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A small seed cooked like a grain and valued for its protein."
+    },
+    {
+      "id": "w166",
+      "word": "risotto",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "An Italian rice dish cooked slowly with broth until creamy."
+    },
+    {
+      "id": "w167",
+      "word": "saffron",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A rare expensive spice made from the threads of a crocus flower."
+    },
+    {
+      "id": "w168",
+      "word": "taco",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A folded tortilla filled with ingredients such as meat, beans, or vegetables."
+    },
+    {
+      "id": "w169",
+      "word": "umami",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A savory taste often found in mushrooms and aged foods."
+    },
+    {
+      "id": "w170",
+      "word": "vanilla",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A sweet flavoring made from the pods of an orchid."
+    },
+    {
+      "id": "w171",
+      "word": "waffle",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A crisp grid-patterned batter cake, often served with toppings."
+    },
+    {
+      "id": "w172",
+      "word": "yogurt",
+      "level": "A1",
+      "topic": "Food",
+      "hint": "A thick tangy food made by fermenting milk."
+    },
+    {
+      "id": "w173",
+      "word": "zucchini",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A long green summer squash with mild flavor."
+    },
+    {
+      "id": "w174",
+      "word": "bagel",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A ring-shaped bread roll that is boiled before baking."
+    },
+    {
+      "id": "w175",
+      "word": "caramel",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A sweet brown candy or sauce made by heating sugar."
+    },
+    {
+      "id": "w176",
+      "word": "couscous",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "Tiny steamed semolina granules used as a side dish or in salads."
+    },
+    {
+      "id": "w177",
+      "word": "edamame",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "Young soybeans that are boiled or steamed and eaten in their pods or shelled."
+    },
+    {
+      "id": "w178",
+      "word": "frittata",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "An Italian egg dish cooked in a pan with fillings such as vegetables or cheese."
+    },
+    {
+      "id": "w179",
+      "word": "granola",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A crisp breakfast mix of oats, nuts, and often dried fruit."
+    },
+    {
+      "id": "w180",
+      "word": "hummus",
+      "level": "A2",
+      "topic": "Food",
+      "hint": "A smooth Middle Eastern dip made from chickpeas, tahini, and lemon."
+    },
+    {
+      "id": "w181",
+      "word": "anchor",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A heavy object lowered into water to hold a ship in place."
+    },
+    {
+      "id": "w182",
+      "word": "bicycle",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A two-wheeled vehicle powered by pedals."
+    },
+    {
+      "id": "w183",
+      "word": "alarm",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A sound or signal that wakes you or warns you about something."
+    },
+    {
+      "id": "w184",
+      "word": "bell",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A hollow object that makes a ringing sound when struck."
+    },
+    {
+      "id": "w185",
+      "word": "book",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A set of printed or written pages bound together."
+    },
+    {
+      "id": "w186",
+      "word": "boot",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A sturdy shoe that covers the foot and part of the lower leg."
+    },
+    {
+      "id": "w187",
+      "word": "bucket",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "An open container with a handle used for carrying water or other materials."
+    },
+    {
+      "id": "w188",
+      "word": "camera",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A device used to take photographs or record video."
+    },
+    {
+      "id": "w189",
+      "word": "desk",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A flat-topped piece of furniture used for writing or working."
+    },
+    {
+      "id": "w190",
+      "word": "domino",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A rectangular tile with dots used in a matching board game."
+    },
+    {
+      "id": "w191",
+      "word": "elevator",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A moving platform that carries people between floors in a building."
+    },
+    {
+      "id": "w192",
+      "word": "guitar",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A stringed instrument played by plucking or strumming its strings."
+    },
+    {
+      "id": "w193",
+      "word": "hammer",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A tool with a heavy head used for driving nails or breaking objects."
+    },
+    {
+      "id": "w194",
+      "word": "lantern",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A portable light source, often protected by a glass or metal housing."
+    },
+    {
+      "id": "w195",
+      "word": "notebook",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A bound set of blank pages for writing notes."
+    },
+    {
+      "id": "w196",
+      "word": "quilt",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A warm bed covering made by stitching together layers of fabric."
+    },
+    {
+      "id": "w197",
+      "word": "router",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A device that connects devices to a network and directs internet traffic."
+    },
+    {
+      "id": "w198",
+      "word": "suitcase",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A rigid or soft case with a handle for carrying clothes while traveling."
+    },
+    {
+      "id": "w199",
+      "word": "telescope",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "An instrument that makes distant objects appear closer by gathering light."
+    },
+    {
+      "id": "w200",
+      "word": "violin",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A small stringed instrument played with a bow."
+    },
+    {
+      "id": "w201",
+      "word": "wheel",
+      "level": "A1",
+      "topic": "Objects",
+      "hint": "A circular object that rotates around an axle."
+    },
+    {
+      "id": "w202",
+      "word": "xylophone",
+      "level": "B2",
+      "topic": "Objects",
+      "hint": "A musical instrument with tuned wooden bars struck by mallets."
+    },
+    {
+      "id": "w203",
+      "word": "yacht",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "A large sail or motor boat used for recreation or racing."
+    },
+    {
+      "id": "w204",
+      "word": "accordion",
+      "level": "B2",
+      "topic": "Objects",
+      "hint": "A bellows-driven musical instrument with buttons or keys."
+    },
+    {
+      "id": "w205",
+      "word": "binoculars",
+      "level": "B1",
+      "topic": "Objects",
+      "hint": "An optical instrument with two lenses for seeing distant objects."
+    },
+    {
+      "id": "w206",
+      "word": "calculator",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A small device used for mathematical calculations."
+    },
+    {
+      "id": "w207",
+      "word": "doorbell",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A button or chime that announces someone at the door."
+    },
+    {
+      "id": "w208",
+      "word": "flashlight",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A portable battery-powered light you hold in your hand."
+    },
+    {
+      "id": "w209",
+      "word": "globe",
+      "level": "A2",
+      "topic": "Objects",
+      "hint": "A spherical model of the Earth."
+    },
+    {
+      "id": "w210",
+      "word": "hourglass",
+      "level": "B2",
+      "topic": "Objects",
+      "hint": "A timer with two glass bulbs that measures time as sand falls."
+    },
+    {
+      "id": "w211",
+      "word": "aurora",
+      "level": "B2",
+      "topic": "Nature",
+      "hint": "Colorful natural light in the sky caused by particles from the Sun interacting with Earth's atmosphere."
+    },
+    {
+      "id": "w212",
+      "word": "bamboo",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A fast-growing grass with tall hollow woody stems."
+    },
+    {
+      "id": "w213",
+      "word": "canyon",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A deep narrow valley with steep rock sides, often carved by a river."
+    },
+    {
+      "id": "w214",
+      "word": "ecosystem",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A community of living things interacting with their physical environment."
+    },
+    {
+      "id": "w215",
+      "word": "breeze",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A gentle light wind."
+    },
+    {
+      "id": "w216",
+      "word": "cactus",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A thorny desert plant with a thick stem that stores water."
+    },
+    {
+      "id": "w217",
+      "word": "delta",
+      "level": "B2",
+      "topic": "Nature",
+      "hint": "A fan-shaped area of sediment built where a river meets a larger body of water."
+    },
+    {
+      "id": "w218",
+      "word": "earth",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "The planet we live on, third from the Sun."
+    },
+    {
+      "id": "w219",
+      "word": "fern",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A nonflowering plant with divided leaves that often grows in damp places."
+    },
+    {
+      "id": "w220",
+      "word": "grove",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A small group of trees growing close together."
+    },
+    {
+      "id": "w221",
+      "word": "hill",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A rounded area of raised land, lower than a mountain."
+    },
+    {
+      "id": "w222",
+      "word": "glacier",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A huge mass of ice that moves slowly across land."
+    },
+    {
+      "id": "w223",
+      "word": "habitat",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "The natural place where a plant or animal lives."
+    },
+    {
+      "id": "w224",
+      "word": "jungle",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A dense tropical forest with thick vegetation."
+    },
+    {
+      "id": "w225",
+      "word": "lagoon",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A shallow body of water separated from a larger sea by sand or reef."
+    },
+    {
+      "id": "w226",
+      "word": "meadow",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "An open grassy area with wildflowers."
+    },
+    {
+      "id": "w227",
+      "word": "prairie",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A wide open grassland with few trees."
+    },
+    {
+      "id": "w228",
+      "word": "rainforest",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A dense forest in a wet tropical region with tall trees."
+    },
+    {
+      "id": "w229",
+      "word": "savanna",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A tropical grassland with scattered trees."
+    },
+    {
+      "id": "w230",
+      "word": "waterfall",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A place where water falls over a steep drop in a river."
+    },
+    {
+      "id": "w231",
+      "word": "wetland",
+      "level": "B1",
+      "topic": "Nature",
+      "hint": "A low area saturated with water, such as a marsh or swamp."
+    },
+    {
+      "id": "w232",
+      "word": "coral",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A hard marine structure built by tiny animals, often forming reefs."
+    },
+    {
+      "id": "w233",
+      "word": "dune",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A hill of sand shaped by wind."
+    },
+    {
+      "id": "w234",
+      "word": "fossil",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "The preserved remains or impression of a living thing from long ago."
+    },
+    {
+      "id": "w235",
+      "word": "geyser",
+      "level": "B2",
+      "topic": "Nature",
+      "hint": "A hot spring that periodically shoots water and steam into the air."
+    },
+    {
+      "id": "w236",
+      "word": "oasis",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A fertile place with water in a dry desert."
+    },
+    {
+      "id": "w237",
+      "word": "plateau",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A large flat area of high land."
+    },
+    {
+      "id": "w238",
+      "word": "storm",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A violent weather event with strong wind, rain, or other conditions."
+    },
+    {
+      "id": "w239",
+      "word": "tundra",
+      "level": "B2",
+      "topic": "Nature",
+      "hint": "A cold treeless region where the ground is often frozen."
+    },
+    {
+      "id": "w240",
+      "word": "valley",
+      "level": "A2",
+      "topic": "Nature",
+      "hint": "A low area of land between hills or mountains, often with a river."
+    },
+    {
+      "id": "w241",
+      "word": "bakery",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where bread, cakes, and other baked goods are made or sold."
+    },
+    {
+      "id": "w242",
+      "word": "cafe",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A small restaurant where people can buy drinks and light meals."
+    },
+    {
+      "id": "w243",
+      "word": "diner",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A casual restaurant, often serving simple meals."
+    },
+    {
+      "id": "w244",
+      "word": "embassy",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "The official office of one country's government in another country."
+    },
+    {
+      "id": "w245",
+      "word": "restaurant",
+      "level": "A1",
+      "topic": "Places",
+      "hint": "A place where people pay for meals prepared and served."
+    },
+    {
+      "id": "w246",
+      "word": "amphitheater",
+      "level": "B1",
+      "topic": "Places",
+      "hint": "An open-air venue with seating arranged around a central performance area."
+    },
+    {
+      "id": "w247",
+      "word": "aquarium",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A place with tanks where people can view fish and other water animals."
+    },
+    {
+      "id": "w248",
+      "word": "bazaar",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A marketplace with many stalls selling goods."
+    },
+    {
+      "id": "w249",
+      "word": "cathedral",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A large and important Christian church, often the seat of a bishop."
+    },
+    {
+      "id": "w250",
+      "word": "college",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A place of higher education where students study after secondary school."
+    },
+    {
+      "id": "w251",
+      "word": "observatory",
+      "level": "B1",
+      "topic": "Places",
+      "hint": "A building equipped for observing stars, planets, and other objects in space."
+    },
+    {
+      "id": "w252",
+      "word": "playground",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "An outdoor area with equipment for children to play."
+    },
+    {
+      "id": "w253",
+      "word": "theater",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A building or venue where plays, films, or performances are shown."
+    },
+    {
+      "id": "w254",
+      "word": "zoo",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A place where animals are kept and displayed for people to visit."
+    },
+    {
+      "id": "w255",
+      "word": "lighthouse",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A tall tower with a bright light that warns ships near the coast."
+    },
+    {
+      "id": "w256",
+      "word": "monument",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A structure built to honor a person, event, or idea."
+    },
+    {
+      "id": "w257",
+      "word": "resort",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A place providing holidays, accommodation, and recreation."
+    },
+    {
+      "id": "w258",
+      "word": "stadium",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A large venue with seating for sports or other events."
+    },
+    {
+      "id": "w259",
+      "word": "winery",
+      "level": "B2",
+      "topic": "Places",
+      "hint": "A place where grapes are grown and wine is made."
+    },
+    {
+      "id": "w260",
+      "word": "bank",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A financial institution where people keep money and make transactions."
+    },
+    {
+      "id": "w261",
+      "word": "bookshop",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A store that sells books."
+    },
+    {
+      "id": "w262",
+      "word": "cinema",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A place where films are shown to an audience."
+    },
+    {
+      "id": "w263",
+      "word": "clinic",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A small medical facility providing outpatient care."
+    },
+    {
+      "id": "w264",
+      "word": "factory",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A building where goods are manufactured using machines."
+    },
+    {
+      "id": "w265",
+      "word": "hostel",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "Inexpensive accommodation with shared rooms or dorms for travelers."
+    },
+    {
+      "id": "w266",
+      "word": "igloo",
+      "level": "B1",
+      "topic": "Places",
+      "hint": "A dome-shaped shelter traditionally built from blocks of snow in Arctic regions."
+    },
+    {
+      "id": "w267",
+      "word": "inn",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "A small establishment offering lodging and sometimes food and drink."
+    },
+    {
+      "id": "w268",
+      "word": "kitchen",
+      "level": "A2",
+      "topic": "Places",
+      "hint": "The room in a home or restaurant where food is prepared."
+    },
+    {
+      "id": "w269",
+      "word": "marketplace",
+      "level": "B1",
+      "topic": "Places",
+      "hint": "A large public area or online space where goods are bought and sold."
+    },
+    {
+      "id": "w270",
+      "word": "pavilion",
+      "level": "B2",
+      "topic": "Places",
+      "hint": "A light open building or temporary structure used for exhibition or recreation."
+    },
+    {
+      "id": "w271",
+      "word": "bounce",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move up and down after hitting a surface."
+    },
+    {
+      "id": "w272",
+      "word": "climb",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To move upward using your hands, feet, or a structure."
+    },
+    {
+      "id": "w273",
+      "word": "explore",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To travel through an unknown place to discover it."
+    },
+    {
+      "id": "w274",
+      "word": "float",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To rest on the surface of a liquid or move through air without sinking."
+    },
+    {
+      "id": "w275",
+      "word": "giggle",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To laugh lightly and repeatedly."
+    },
+    {
+      "id": "w276",
+      "word": "hop",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To move by jumping on one foot or with short jumps."
+    },
+    {
+      "id": "w277",
+      "word": "imagine",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To form a picture or idea in your mind."
+    },
+    {
+      "id": "w278",
+      "word": "kick",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To strike something with your foot."
+    },
+    {
+      "id": "w279",
+      "word": "leap",
+      "level": "A1",
+      "topic": "Actions",
+      "hint": "To jump a long distance with a springy movement."
+    },
+    {
+      "id": "w280",
+      "word": "march",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "To walk together in a regular, organized way."
+    },
+    {
+      "id": "w281",
+      "word": "mingle",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "To move among a group and talk to different people."
+    },
+    {
+      "id": "w282",
+      "word": "navigate",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "To plan and follow a route from one place to another."
+    },
+    {
+      "id": "w283",
+      "word": "orbit",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "To move around another object in a curved path."
+    },
+    {
+      "id": "w284",
+      "word": "paint",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To cover a surface with color or create a picture with paint."
+    },
+    {
+      "id": "w285",
+      "word": "query",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "To ask a question or request information."
+    },
+    {
+      "id": "w286",
+      "word": "rush",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To move or act with great urgency or speed."
+    },
+    {
+      "id": "w287",
+      "word": "tumble",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To fall or roll suddenly and uncontrollably."
+    },
+    {
+      "id": "w288",
+      "word": "unscramble",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "To put mixed-up letters back into the correct order."
+    },
+    {
+      "id": "w289",
+      "word": "venture",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "To go somewhere new or take a risk despite uncertainty."
+    },
+    {
+      "id": "w290",
+      "word": "waltz",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "A smooth ballroom dance in three-beat time."
+    },
+    {
+      "id": "w291",
+      "word": "yodel",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "A style of singing that rapidly switches between chest and head voice."
+    },
+    {
+      "id": "w292",
+      "word": "zoom",
+      "level": "B2",
+      "topic": "Actions",
+      "hint": "To move very quickly, often with a blur or sudden burst of speed."
+    },
+    {
+      "id": "w293",
+      "word": "juggle",
+      "level": "B1",
+      "topic": "Actions",
+      "hint": "To throw and catch several objects while keeping them in the air."
+    },
+    {
+      "id": "w294",
+      "word": "skate",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To glide on skates across a surface."
+    },
+    {
+      "id": "w295",
+      "word": "swing",
+      "level": "A2",
+      "topic": "Actions",
+      "hint": "To move back and forth while suspended from a support."
+    },
+    {
+      "id": "w296",
+      "word": "jalebi",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A South Asian sweet made from fried spirals of batter soaked in syrup."
+    },
+    {
+      "id": "w297",
+      "word": "kale",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A dark leafy green vegetable often used in salads or cooked dishes."
+    },
+    {
+      "id": "w298",
+      "word": "lentil",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A small lens-shaped legume that cooks quickly and is rich in protein."
+    },
+    {
+      "id": "w299",
+      "word": "muesli",
+      "level": "B2",
+      "topic": "Food",
+      "hint": "A cold cereal mix of oats, nuts, seeds, and dried fruit."
+    },
+    {
+      "id": "w300",
+      "word": "nutmeg",
+      "level": "B1",
+      "topic": "Food",
+      "hint": "A warm sweet spice grated from the seed of a tropical tree."
+    }
+  ],
+  "trivia": [
+    {
+      "id": "t001",
+      "category": "Space",
+      "prompt": "What kind of object is the Sun?",
+      "answer": "A star",
+      "statement": "The Sun is a G-type main-sequence star at the center of our Solar System.",
+      "isTrue": true,
+      "explanation": "The Sun is a G-type main-sequence star at the center of our Solar System.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t002",
+      "category": "Science",
+      "prompt": "Earth's tectonic plates form part of which rigid outer layer?",
+      "answer": "The lithosphere",
+      "statement": "The answer to “Earth's tectonic plates form part of which rigid outer layer?” is The asthenosphere.",
+      "isTrue": false,
+      "explanation": "The lithosphere includes the crust and the rigid uppermost mantle, broken into moving plates.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t003",
+      "category": "Science",
+      "prompt": "Which blood cells carry most oxygen around the body?",
+      "answer": "Red blood cells",
+      "statement": "Hemoglobin in red blood cells binds and transports most oxygen in the bloodstream.",
+      "isTrue": true,
+      "explanation": "Hemoglobin in red blood cells binds and transports most oxygen in the bloodstream.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t004",
+      "category": "Science",
+      "prompt": "Which cell structure contains most of a eukaryotic cell's DNA?",
+      "answer": "The nucleus",
+      "statement": "The answer to “Which cell structure contains most of a eukaryotic cell's DNA?” is The mitochondrion.",
+      "isTrue": false,
+      "explanation": "The nucleus stores most of a eukaryotic cell's genetic information.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t005",
+      "category": "Science",
+      "prompt": "What is the chemical formula for water?",
+      "answer": "H2O",
+      "statement": "A water molecule contains two hydrogen atoms bonded to one oxygen atom.",
+      "isTrue": true,
+      "explanation": "A water molecule contains two hydrogen atoms bonded to one oxygen atom.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t006",
+      "category": "Science",
+      "prompt": "How do you calculate average speed for a whole trip?",
+      "answer": "Total distance divided by total time",
+      "statement": "The answer to “How do you calculate average speed for a whole trip?” is Net displacement divided by total time.",
+      "isTrue": false,
+      "explanation": "Average speed is the total distance traveled divided by the total elapsed time.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t007",
+      "category": "Science",
+      "prompt": "What is the SI unit of electric current?",
+      "answer": "The ampere",
+      "statement": "Electric current is measured in amperes, often shortened to amps.",
+      "isTrue": true,
+      "explanation": "Electric current is measured in amperes, often shortened to amps.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t008",
+      "category": "Nature & Animals",
+      "prompt": "Which mammals are capable of powered flight?",
+      "answer": "Bats",
+      "statement": "The answer to “Which mammals are capable of powered flight?” is Flying squirrels.",
+      "isTrue": false,
+      "explanation": "Bats flap their wings for powered flight; flying squirrels glide rather than fly under their own power.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t009",
+      "category": "Nature & Animals",
+      "prompt": "What body covering is unique to birds among living animals?",
+      "answer": "Feathers",
+      "statement": "All living birds have feathers, which support insulation, display, and flight.",
+      "isTrue": true,
+      "explanation": "All living birds have feathers, which support insulation, display, and flight.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t010",
+      "category": "Nature & Animals",
+      "prompt": "What do most fish use to take oxygen from water?",
+      "answer": "Gills",
+      "statement": "The answer to “What do most fish use to take oxygen from water?” is Lungs.",
+      "isTrue": false,
+      "explanation": "Gills extract dissolved oxygen from water as it flows across their surfaces.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t011",
+      "category": "Nature & Animals",
+      "prompt": "Which plant structures usually absorb water and minerals from soil?",
+      "answer": "Roots",
+      "statement": "Roots anchor a plant and absorb water and dissolved minerals from the soil.",
+      "isTrue": true,
+      "explanation": "Roots anchor a plant and absorb water and dissolved minerals from the soil.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t012",
+      "category": "Nature & Animals",
+      "prompt": "What includes a community of organisms and its physical surroundings?",
+      "answer": "An ecosystem",
+      "statement": "The answer to “What includes a community of organisms and its physical surroundings?” is A population.",
+      "isTrue": false,
+      "explanation": "An ecosystem combines living organisms with the nonliving environment they interact with.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t013",
+      "category": "Geography",
+      "prompt": "Which ocean is the largest by area?",
+      "answer": "The Pacific Ocean",
+      "statement": "The Pacific is the world's largest and deepest ocean basin.",
+      "isTrue": true,
+      "explanation": "The Pacific is the world's largest and deepest ocean basin.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t014",
+      "category": "Geography",
+      "prompt": "What is the capital of France?",
+      "answer": "Paris",
+      "statement": "The answer to “What is the capital of France?” is Lyon.",
+      "isTrue": false,
+      "explanation": "Paris is France's capital and its largest city by population.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t015",
+      "category": "Geography",
+      "prompt": "What is the line at zero degrees latitude called?",
+      "answer": "The Equator",
+      "statement": "The Equator circles Earth halfway between the North and South Poles.",
+      "isTrue": true,
+      "explanation": "The Equator circles Earth halfway between the North and South Poles.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t016",
+      "category": "History",
+      "prompt": "Where are the famous pyramids of Giza?",
+      "answer": "Egypt",
+      "statement": "The answer to “Where are the famous pyramids of Giza?” is Sudan.",
+      "isTrue": false,
+      "explanation": "The Giza pyramid complex lies on the outskirts of modern Cairo in Egypt.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t017",
+      "category": "History",
+      "prompt": "In which year did World War I begin?",
+      "answer": "1914",
+      "statement": "World War I began in 1914 and ended in 1918.",
+      "isTrue": true,
+      "explanation": "World War I began in 1914 and ended in 1918.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t018",
+      "category": "Technology & Coding",
+      "prompt": "What does HTML mainly describe in a web page?",
+      "answer": "Its structure and content",
+      "statement": "The answer to “What does HTML mainly describe in a web page?” is Its visual presentation.",
+      "isTrue": false,
+      "explanation": "HTML marks up headings, links, forms, and other content on a web page.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t019",
+      "category": "Technology & Coding",
+      "prompt": "What does the acronym URL stand for?",
+      "answer": "Uniform Resource Locator",
+      "statement": "A URL, or Uniform Resource Locator, identifies where a resource can be found and how it can be accessed.",
+      "isTrue": true,
+      "explanation": "A URL, or Uniform Resource Locator, identifies where a resource can be found and how it can be accessed.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t020",
+      "category": "Internet & Memes",
+      "prompt": "What tool can create and store strong unique passwords?",
+      "answer": "A password manager",
+      "statement": "The answer to “What tool can create and store strong unique passwords?” is An encrypted notes app.",
+      "isTrue": false,
+      "explanation": "Password managers can generate and store distinct passwords for different services.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t021",
+      "category": "Technology & Coding",
+      "prompt": "What does machine learning use to improve a task?",
+      "answer": "Patterns in data",
+      "statement": "Machine-learning systems adjust from examples or experience to perform a specified task.",
+      "isTrue": true,
+      "explanation": "Machine-learning systems adjust from examples or experience to perform a specified task.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t022",
+      "category": "Math & Logic",
+      "prompt": "What is a prime number?",
+      "answer": "A whole number with exactly two positive divisors",
+      "statement": "The answer to “What is a prime number?” is An odd whole number.",
+      "isTrue": false,
+      "explanation": "A prime number is greater than one and divisible only by one and itself.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t023",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If each term doubles, what number comes next: 2, 4, 8, 16, ...?",
+      "answer": "32",
+      "statement": "Each term doubles, so 16 × 2 = 32.",
+      "isTrue": true,
+      "explanation": "Each term doubles, so 16 × 2 = 32.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t024",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "What word reads the same forward and backward, like “level”?",
+      "answer": "A palindrome",
+      "statement": "The answer to “What word reads the same forward and backward, like “level”?” is An anagram.",
+      "isTrue": false,
+      "explanation": "A palindrome reads the same in both directions, ignoring spaces or punctuation when appropriate.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t025",
+      "category": "Food & Cooking",
+      "prompt": "Which single-celled fungus is commonly used to ferment bread dough and release carbon dioxide?",
+      "answer": "Yeast",
+      "statement": "Yeast ferments sugars and releases carbon dioxide that expands dough.",
+      "isTrue": true,
+      "explanation": "Yeast ferments sugars and releases carbon dioxide that expands dough.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t026",
+      "category": "Food & Cooking",
+      "prompt": "Which plant seed is fermented and roasted to make chocolate?",
+      "answer": "The cacao bean",
+      "statement": "The answer to “Which plant seed is fermented and roasted to make chocolate?” is A coffee bean.",
+      "isTrue": false,
+      "explanation": "Cacao beans from the cacao tree are processed into cocoa and chocolate products.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t027",
+      "category": "Food & Cooking",
+      "prompt": "What are proteins built from?",
+      "answer": "Amino acids",
+      "statement": "Proteins are chains of amino acids folded into structures with many functions.",
+      "isTrue": true,
+      "explanation": "Proteins are chains of amino acids folded into structures with many functions.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t028",
+      "category": "Language & Words",
+      "prompt": "Who wrote the play Hamlet?",
+      "answer": "William Shakespeare",
+      "statement": "The answer to “Who wrote the play Hamlet?” is Christopher Marlowe.",
+      "isTrue": false,
+      "explanation": "Hamlet is one of William Shakespeare's tragedies.",
+      "value": 300,
+      "trap": true
+    },
+    {
+      "id": "t029",
+      "category": "Language & Words",
+      "prompt": "Which part of speech names a person, place, thing, or idea?",
+      "answer": "A noun",
+      "statement": "Nouns name people, places, things, and abstract ideas.",
+      "isTrue": true,
+      "explanation": "Nouns name people, places, things, and abstract ideas.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t030",
+      "category": "Art & Culture",
+      "prompt": "Which three colors are primary in the traditional RYB pigment model taught in basic art classes?",
+      "answer": "Red, yellow, and blue",
+      "statement": "The answer to “Which three colors are primary in the traditional RYB pigment model taught in basic art classes?” is Cyan, magenta, and yellow.",
+      "isTrue": false,
+      "explanation": "In the traditional RYB pigment model, red, yellow, and blue are treated as primary colors.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t031",
+      "category": "Art & Culture",
+      "prompt": "What curved structure can span an opening while carrying weight?",
+      "answer": "An arch",
+      "statement": "An arch transfers loads through its curved form toward its supports.",
+      "isTrue": true,
+      "explanation": "An arch transfers loads through its curved form toward its supports.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t032",
+      "category": "Movies & Music",
+      "prompt": "In equal temperament, how many semitones are in an octave?",
+      "answer": "12",
+      "statement": "The answer to “In equal temperament, how many semitones are in an octave?” is 7.",
+      "isTrue": false,
+      "explanation": "A standard octave in 12-tone equal temperament contains twelve semitone steps.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t033",
+      "category": "Movies & Music",
+      "prompt": "Who guides a film's overall creative interpretation?",
+      "answer": "The director",
+      "statement": "A film director leads the creative vision and coordinates many artistic choices.",
+      "isTrue": true,
+      "explanation": "A film director leads the creative vision and coordinates many artistic choices.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t034",
+      "category": "Sports",
+      "prompt": "How many players from one soccer team are on the field at the start of a match?",
+      "answer": "11",
+      "statement": "The answer to “How many players from one soccer team are on the field at the start of a match?” is 10.",
+      "isTrue": false,
+      "explanation": "A standard association football side fields eleven players, including a goalkeeper.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t035",
+      "category": "Sports",
+      "prompt": "How often is the men's FIFA World Cup normally held?",
+      "answer": "Every four years",
+      "statement": "The men's FIFA World Cup is normally held on a four-year cycle.",
+      "isTrue": true,
+      "explanation": "The men's FIFA World Cup is normally held on a four-year cycle.",
+      "value": 500,
+      "trap": true
+    },
+    {
+      "id": "t036",
+      "category": "Internet & Memes",
+      "prompt": "What is a meme online?",
+      "answer": "A piece of culture copied and remixed by people",
+      "statement": "The answer to “What is a meme online?” is A hashtag used to label posts.",
+      "isTrue": false,
+      "explanation": "An internet meme is content or an idea that spreads and is often adapted by communities.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t037",
+      "category": "Geography",
+      "prompt": "Which country has a red circle on a white flag?",
+      "answer": "Japan",
+      "statement": "Japan's national flag displays a red sun disk on a white field.",
+      "isTrue": true,
+      "explanation": "Japan's national flag displays a red sun disk on a white field.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t038",
+      "category": "Science",
+      "prompt": "What property lets a material be pulled into a wire?",
+      "answer": "Ductility",
+      "statement": "The answer to “What property lets a material be pulled into a wire?” is Malleability.",
+      "isTrue": false,
+      "explanation": "Ductile materials can be drawn into thin wires without breaking.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t039",
+      "category": "Science",
+      "prompt": "What instrument measures air temperature?",
+      "answer": "A thermometer",
+      "statement": "Thermometers measure temperature using changes in physical properties.",
+      "isTrue": true,
+      "explanation": "Thermometers measure temperature using changes in physical properties.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t040",
+      "category": "General Knowledge",
+      "prompt": "How many months are in a calendar year?",
+      "answer": "12",
+      "statement": "The answer to “How many months are in a calendar year?” is 10.",
+      "isTrue": false,
+      "explanation": "A standard calendar year has twelve months.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t041",
+      "category": "Language & Words",
+      "prompt": "My sister ___ English every evening.",
+      "answer": "studies",
+      "statement": "In the present simple, a third-person singular subject takes -s or -ies: she studies.",
+      "isTrue": true,
+      "explanation": "In the present simple, a third-person singular subject takes -s or -ies: she studies.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t042",
+      "category": "Language & Words",
+      "prompt": "Look! The children ___ in the rain.",
+      "answer": "are dancing",
+      "statement": "The answer to “Look! The children ___ in the rain.” is is dancing.",
+      "isTrue": false,
+      "explanation": "Use are plus an -ing verb with the plural subject children.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t043",
+      "category": "Language & Words",
+      "prompt": "We ___ the science museum yesterday.",
+      "answer": "visited",
+      "statement": "Yesterday marks a finished past event; the regular verb visit becomes visited.",
+      "isTrue": true,
+      "explanation": "Yesterday marks a finished past event; the regular verb visit becomes visited.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t044",
+      "category": "Language & Words",
+      "prompt": "For a prediction based only on personal opinion, complete: I think it ___ rain later.",
+      "answer": "will",
+      "statement": "The answer to “For a prediction based only on personal opinion, complete: I think it ___ rain later.” is is going to.",
+      "isTrue": false,
+      "explanation": "Will is commonly used for a personal prediction without present evidence.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t045",
+      "category": "Language & Words",
+      "prompt": "Passengers ___ wear a seat belt during take-off; it is the airline’s current rule. Use have to with the plural subject.",
+      "answer": "have to",
+      "statement": "Have to commonly describes an external rule or requirement.",
+      "isTrue": true,
+      "explanation": "Have to commonly describes an external rule or requirement.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t046",
+      "category": "Language & Words",
+      "prompt": "On its first mention, I saw ___ owl in the tree.",
+      "answer": "an",
+      "statement": "The answer to “On its first mention, I saw ___ owl in the tree.” is a.",
+      "isTrue": false,
+      "explanation": "Use an before a vowel sound, as in an owl.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t047",
+      "category": "Language & Words",
+      "prompt": "The lesson starts ___ nine o'clock.",
+      "answer": "at",
+      "statement": "Use at with exact clock times.",
+      "isTrue": true,
+      "explanation": "Use at with exact clock times.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t048",
+      "category": "Language & Words",
+      "prompt": "I ___ my homework already.",
+      "answer": "have finished",
+      "statement": "The answer to “I ___ my homework already.” is has finished.",
+      "isTrue": false,
+      "explanation": "The present perfect uses have plus the past participle finished.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t049",
+      "category": "Language & Words",
+      "prompt": "Mina uses she/her pronouns. ___ is in my class.",
+      "answer": "She",
+      "statement": "She is the subject pronoun used for Mina.",
+      "isTrue": true,
+      "explanation": "She is the subject pronoun used for Mina.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t050",
+      "category": "Language & Words",
+      "prompt": "A cheetah is ___ than a horse.",
+      "answer": "faster",
+      "statement": "The answer to “A cheetah is ___ than a horse.” is fast.",
+      "isTrue": false,
+      "explanation": "Short adjectives usually take -er in the comparative: faster.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t051",
+      "category": "Language & Words",
+      "prompt": "If you heat ice, it ___.",
+      "answer": "melts",
+      "statement": "The zero conditional uses the present simple for a general scientific truth.",
+      "isTrue": true,
+      "explanation": "The zero conditional uses the present simple for a general scientific truth.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t052",
+      "category": "Language & Words",
+      "prompt": "English ___ in many countries.",
+      "answer": "is spoken",
+      "statement": "The answer to “English ___ in many countries.” is was spoken.",
+      "isTrue": false,
+      "explanation": "The present-simple passive is am, is, or are plus a past participle.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t053",
+      "category": "Language & Words",
+      "prompt": "Because the museum hosts a free community morning every Sunday, visitors ___ buy a ticket before entering the main sculpture gallery.",
+      "answer": "do not have to",
+      "statement": "Use do not have to for lack of necessity. Must not would mean buying a ticket is forbidden.",
+      "isTrue": true,
+      "explanation": "Use do not have to for lack of necessity. Must not would mean buying a ticket is forbidden.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t054",
+      "category": "Language & Words",
+      "prompt": "___ the coastal fog completely lifted around eleven o'clock, none of the fishing boats were cleared to leave the narrow harbor.",
+      "answer": "Until",
+      "statement": "The answer to “___ the coastal fog completely lifted around eleven o'clock, none of the fishing boats were cleared to leave the narrow harbor.” is Till.",
+      "isTrue": false,
+      "explanation": "At the beginning of a sentence, standard English uses Until rather than the informal Till.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t055",
+      "category": "Language & Words",
+      "prompt": "If you had followed the updated map instead of the shortcut from three years ago, we ___ stuck on this muddy detour right now.",
+      "answer": "would not be",
+      "statement": "A mixed conditional pairs a past unreal condition (had followed) with a present unreal result (would not be).",
+      "isTrue": true,
+      "explanation": "A mixed conditional pairs a past unreal condition (had followed) with a present unreal result (would not be).",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t056",
+      "category": "Language & Words",
+      "prompt": "The kettle is still warm and there are two fresh footprints beside the garden gate, so the delivery driver ___ only a minute ago.",
+      "answer": "must have left",
+      "statement": "The answer to “The kettle is still warm and there are two fresh footprints beside the garden gate, so the delivery driver ___ only a minute ago.” is should have left.",
+      "isTrue": false,
+      "explanation": "Must have + past participle states a strong logical certainty about a past event.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t057",
+      "category": "Language & Words",
+      "prompt": "___ the heavy sleet pounding against the stadium roof, more than twelve thousand supporters stayed in their seats until the trophy ceremony.",
+      "answer": "Despite",
+      "statement": "Despite is a preposition followed by a noun phrase (the heavy sleet), not a full clause.",
+      "isTrue": true,
+      "explanation": "Despite is a preposition followed by a noun phrase (the heavy sleet), not a full clause.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t058",
+      "category": "Language & Words",
+      "prompt": "Never in all my years of teaching biology ___ a group of ninth-graders design such a thorough soil-filtration experiment on their first try.",
+      "answer": "have I seen",
+      "statement": "The answer to “Never in all my years of teaching biology ___ a group of ninth-graders design such a thorough soil-filtration experiment on their first try.” is I have seen.",
+      "isTrue": false,
+      "explanation": "Starting a sentence with Never triggers auxiliary-subject inversion: have I seen.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t059",
+      "category": "Language & Words",
+      "prompt": "Halfway through proofreading the lengthy annual report, Priya stopped ___ an urgent call from the regional printing plant.",
+      "answer": "to answer",
+      "statement": "Stop + to-infinitive means pause one activity in order to do another (stop + -ing means quit).",
+      "isTrue": true,
+      "explanation": "Stop + to-infinitive means pause one activity in order to do another (stop + -ing means quit).",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t060",
+      "category": "Language & Words",
+      "prompt": "Because the antique violin stays locked inside a climate-controlled vault, even senior curators ___ handle it without cotton gloves.",
+      "answer": "must not",
+      "statement": "The answer to “Because the antique violin stays locked inside a climate-controlled vault, even senior curators ___ handle it without cotton gloves.” is had to.",
+      "isTrue": false,
+      "explanation": "Strict prohibition requires must not (not didn't have to or had to).",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t061",
+      "category": "Space",
+      "prompt": "Which planet orbits closest to the Sun?",
+      "answer": "Mercury",
+      "statement": "Mercury has the smallest average orbital distance of the eight planets.",
+      "isTrue": true,
+      "explanation": "Mercury has the smallest average orbital distance of the eight planets.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t062",
+      "category": "Science",
+      "prompt": "Which major layer lies between Earth's crust and outer core?",
+      "answer": "The mantle",
+      "statement": "The answer to “Which major layer lies between Earth's crust and outer core?” is The inner core.",
+      "isTrue": false,
+      "explanation": "The mantle is the thick rocky layer beneath the crust and above the core.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t063",
+      "category": "Science",
+      "prompt": "Which organs contain the alveoli where oxygen enters the blood?",
+      "answer": "The lungs",
+      "statement": "Gas exchange takes place in tiny lung air sacs called alveoli inside the lungs.",
+      "isTrue": true,
+      "explanation": "Gas exchange takes place in tiny lung air sacs called alveoli inside the lungs.",
+      "value": 300,
+      "trap": true
+    },
+    {
+      "id": "t064",
+      "category": "Science",
+      "prompt": "Which organelle is a major site of ATP production?",
+      "answer": "The mitochondrion",
+      "statement": "The answer to “Which organelle is a major site of ATP production?” is A chloroplast.",
+      "isTrue": false,
+      "explanation": "Mitochondria convert energy from nutrients into ATP through cellular respiration.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t065",
+      "category": "Science",
+      "prompt": "At room temperature, what pH is considered neutral?",
+      "answer": "7",
+      "statement": "At about 25 degrees Celsius, a pH of 7 is neutral on the standard aqueous pH scale.",
+      "isTrue": true,
+      "explanation": "At about 25 degrees Celsius, a pH of 7 is neutral on the standard aqueous pH scale.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t066",
+      "category": "Science",
+      "prompt": "What is the SI unit of force?",
+      "answer": "The newton",
+      "statement": "The answer to “What is the SI unit of force?” is The joule.",
+      "isTrue": false,
+      "explanation": "One newton is the force needed to accelerate one kilogram by one meter per second squared.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t067",
+      "category": "Science",
+      "prompt": "What is the unit of electric potential difference?",
+      "answer": "The volt",
+      "statement": "Voltage, or electric potential difference, is measured in volts.",
+      "isTrue": true,
+      "explanation": "Voltage, or electric potential difference, is measured in volts.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t068",
+      "category": "Nature & Animals",
+      "prompt": "What is the largest animal known to live today?",
+      "answer": "The blue whale",
+      "statement": "The answer to “What is the largest animal known to live today?” is The fin whale.",
+      "isTrue": false,
+      "explanation": "Blue whales are the largest living animals by mass and length.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t069",
+      "category": "Nature & Animals",
+      "prompt": "Which familiar bird group includes flightless swimmers?",
+      "answer": "Penguins",
+      "statement": "Penguins are flightless birds whose wings are adapted as flippers for swimming.",
+      "isTrue": true,
+      "explanation": "Penguins are flightless birds whose wings are adapted as flippers for swimming.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t070",
+      "category": "Nature & Animals",
+      "prompt": "How many hearts does an octopus have?",
+      "answer": "Three",
+      "statement": "The answer to “How many hearts does an octopus have?” is One.",
+      "isTrue": false,
+      "explanation": "An octopus has two hearts that pump blood to the gills and one that pumps it to the body.",
+      "value": 500,
+      "trap": true
+    },
+    {
+      "id": "t071",
+      "category": "Nature & Animals",
+      "prompt": "What are the tiny pores on many leaves called?",
+      "answer": "Stomata",
+      "statement": "Stomata open and close to regulate gas exchange and water loss.",
+      "isTrue": true,
+      "explanation": "Stomata open and close to regulate gas exchange and water loss.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t072",
+      "category": "Nature & Animals",
+      "prompt": "What is an organism that makes its own food called?",
+      "answer": "A producer",
+      "statement": "The answer to “What is an organism that makes its own food called?” is A consumer.",
+      "isTrue": false,
+      "explanation": "Producers, such as plants and algae, use light or chemical energy to build organic matter.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t073",
+      "category": "Geography",
+      "prompt": "Which continent has the largest land area?",
+      "answer": "Asia",
+      "statement": "Asia is the largest continent by both area and population.",
+      "isTrue": true,
+      "explanation": "Asia is the largest continent by both area and population.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t074",
+      "category": "Geography",
+      "prompt": "What is the capital of Japan?",
+      "answer": "Tokyo",
+      "statement": "The answer to “What is the capital of Japan?” is Kyoto.",
+      "isTrue": false,
+      "explanation": "Tokyo is Japan's capital and the center of its national government.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t075",
+      "category": "Geography",
+      "prompt": "What is the line at zero degrees longitude called?",
+      "answer": "The Prime Meridian",
+      "statement": "The Prime Meridian is the reference line for measuring longitude east and west.",
+      "isTrue": true,
+      "explanation": "The Prime Meridian is the reference line for measuring longitude east and west.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t076",
+      "category": "History",
+      "prompt": "Which ancient civilization developed cuneiform writing?",
+      "answer": "The Sumerians",
+      "statement": "The answer to “Which ancient civilization developed cuneiform writing?” is The Babylonians.",
+      "isTrue": false,
+      "explanation": "Sumerian scribes in Mesopotamia used cuneiform on clay tablets.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t077",
+      "category": "History",
+      "prompt": "In which year did World War II end?",
+      "answer": "1945",
+      "statement": "World War II ended in 1945 after the surrender of Germany and Japan.",
+      "isTrue": true,
+      "explanation": "World War II ended in 1945 after the surrender of Germany and Japan.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t078",
+      "category": "Technology & Coding",
+      "prompt": "What does CSS control on a web page?",
+      "answer": "Its visual presentation",
+      "statement": "The answer to “What does CSS control on a web page?” is Its structure and content.",
+      "isTrue": false,
+      "explanation": "CSS styles the layout, color, typography, and other visual aspects of web content.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t079",
+      "category": "Technology & Coding",
+      "prompt": "What does DNS do?",
+      "answer": "Maps domain names to network addresses",
+      "statement": "DNS helps translate human-readable domain names into IP addresses and other records.",
+      "isTrue": true,
+      "explanation": "DNS helps translate human-readable domain names into IP addresses and other records.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t080",
+      "category": "Internet & Memes",
+      "prompt": "What does multi-factor authentication add to a login?",
+      "answer": "Another proof of identity",
+      "statement": "The answer to “What does multi-factor authentication add to a login?” is Another password.",
+      "isTrue": false,
+      "explanation": "MFA asks for two or more independent factors, such as a password and a security key.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t081",
+      "category": "Technology & Coding",
+      "prompt": "What is a training dataset?",
+      "answer": "Examples used to fit a model",
+      "statement": "Training data supplies examples from which a machine-learning model learns patterns.",
+      "isTrue": true,
+      "explanation": "Training data supplies examples from which a machine-learning model learns patterns.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t082",
+      "category": "Math & Logic",
+      "prompt": "Is zero an even integer?",
+      "answer": "Yes",
+      "statement": "The answer to “Is zero an even integer?” is No, because it is odd.",
+      "isTrue": false,
+      "explanation": "Zero is even because it is divisible by two with no remainder.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t083",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If the pattern adds 3 each time, what number comes next: 3, 6, 9, ...?",
+      "answer": "12",
+      "statement": "The sequence adds three each time, so 9 + 3 = 12.",
+      "isTrue": true,
+      "explanation": "The sequence adds three each time, so 9 + 3 = 12.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t084",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "What is a word formed by rearranging another word's letters?",
+      "answer": "An anagram",
+      "statement": "The answer to “What is a word formed by rearranging another word's letters?” is A palindrome.",
+      "isTrue": false,
+      "explanation": "An anagram uses the same letters in a different order.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t085",
+      "category": "Food & Cooking",
+      "prompt": "What is the common name for sodium bicarbonate?",
+      "answer": "Baking soda",
+      "statement": "Sodium bicarbonate is a leavening ingredient often called baking soda.",
+      "isTrue": true,
+      "explanation": "Sodium bicarbonate is a leavening ingredient often called baking soda.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t086",
+      "category": "Food & Cooking",
+      "prompt": "What kind of plant produces vanilla pods?",
+      "answer": "An orchid",
+      "statement": "The answer to “What kind of plant produces vanilla pods?” is A fern.",
+      "isTrue": false,
+      "explanation": "Vanilla comes from the seed pods of orchids in the genus Vanilla.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t087",
+      "category": "Food & Cooking",
+      "prompt": "Which macronutrient is the body's main source of glucose for readily available energy?",
+      "answer": "Carbohydrates",
+      "statement": "The body breaks many carbohydrates into glucose, a key fuel for cells.",
+      "isTrue": true,
+      "explanation": "The body breaks many carbohydrates into glucose, a key fuel for cells.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t088",
+      "category": "Language & Words",
+      "prompt": "Who is traditionally credited with the ancient Greek epic The Odyssey?",
+      "answer": "Homer",
+      "statement": "The answer to “Who is traditionally credited with the ancient Greek epic The Odyssey?” is Virgil.",
+      "isTrue": false,
+      "explanation": "The Odyssey is an ancient Greek epic traditionally attributed to Homer.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t089",
+      "category": "Language & Words",
+      "prompt": "Which part of speech often describes an action or state?",
+      "answer": "A verb",
+      "statement": "Verbs express actions, events, or states of being.",
+      "isTrue": true,
+      "explanation": "Verbs express actions, events, or states of being.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t090",
+      "category": "Art & Culture",
+      "prompt": "What surface is commonly stretched over a frame for painting?",
+      "answer": "Canvas",
+      "statement": "The answer to “What surface is commonly stretched over a frame for painting?” is Paper.",
+      "isTrue": false,
+      "explanation": "Canvas is a durable fabric often stretched over a wooden frame for painting.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t091",
+      "category": "Art & Culture",
+      "prompt": "What vertical structural element can support a roof or beam?",
+      "answer": "A column",
+      "statement": "Columns are vertical supports used in many buildings and architectural styles.",
+      "isTrue": true,
+      "explanation": "Columns are vertical supports used in many buildings and architectural styles.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t092",
+      "category": "Movies & Music",
+      "prompt": "Which instrument family does the violin belong to?",
+      "answer": "Strings",
+      "statement": "The answer to “Which instrument family does the violin belong to?” is Brass.",
+      "isTrue": false,
+      "explanation": "A violin produces sound when its strings vibrate, usually under a bow.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t093",
+      "category": "Movies & Music",
+      "prompt": "Who oversees a film's camera and lighting approach?",
+      "answer": "The cinematographer",
+      "statement": "The cinematographer, or director of photography, shapes the film's visual photography.",
+      "isTrue": true,
+      "explanation": "The cinematographer, or director of photography, shapes the film's visual photography.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t094",
+      "category": "Sports",
+      "prompt": "How many players from one basketball team are on court?",
+      "answer": "Five",
+      "statement": "The answer to “How many players from one basketball team are on court?” is Four.",
+      "isTrue": false,
+      "explanation": "Each basketball team has five players on the court at a time.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t095",
+      "category": "Sports",
+      "prompt": "Where may a goalkeeper handle the ball in association football?",
+      "answer": "Inside their own penalty area",
+      "statement": "A goalkeeper may handle the ball inside their own penalty area, subject to specific rules.",
+      "isTrue": true,
+      "explanation": "A goalkeeper may handle the ball inside their own penalty area, subject to specific rules.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t096",
+      "category": "Internet & Memes",
+      "prompt": "What does “GIF” stand for?",
+      "answer": "Graphics Interchange Format",
+      "statement": "The answer to “What does “GIF” stand for?” is Graphics Interchange File.",
+      "isTrue": false,
+      "explanation": "GIF is an image format that can store multiple frames for simple animation.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t097",
+      "category": "Geography",
+      "prompt": "Which country's flag has a red maple leaf?",
+      "answer": "Canada",
+      "statement": "Canada's flag features a red maple leaf between two red bars.",
+      "isTrue": true,
+      "explanation": "Canada's flag features a red maple leaf between two red bars.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t098",
+      "category": "Science",
+      "prompt": "What property lets a material be hammered into thin sheets?",
+      "answer": "Malleability",
+      "statement": "The answer to “What property lets a material be hammered into thin sheets?” is Ductility.",
+      "isTrue": false,
+      "explanation": "Malleable materials can be shaped by compression without fracturing.",
+      "value": 300,
+      "trap": true
+    },
+    {
+      "id": "t099",
+      "category": "Science",
+      "prompt": "What instrument measures atmospheric pressure?",
+      "answer": "A barometer",
+      "statement": "Barometers measure air pressure and can help track changing weather.",
+      "isTrue": true,
+      "explanation": "Barometers measure air pressure and can help track changing weather.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t100",
+      "category": "General Knowledge",
+      "prompt": "How many days are in a leap year?",
+      "answer": "366",
+      "statement": "The answer to “How many days are in a leap year?” is 365.",
+      "isTrue": false,
+      "explanation": "A leap year includes an extra day in February, making 366 days.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t101",
+      "category": "Language & Words",
+      "prompt": "They ___ lunch at school.",
+      "answer": "have",
+      "statement": "Plural subjects use the base form have in the present simple.",
+      "isTrue": true,
+      "explanation": "Plural subjects use the base form have in the present simple.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t102",
+      "category": "Language & Words",
+      "prompt": "I ___ my homework right now.",
+      "answer": "am doing",
+      "statement": "The answer to “I ___ my homework right now.” is do.",
+      "isTrue": false,
+      "explanation": "The present continuous with I is am plus the -ing form.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t103",
+      "category": "Language & Words",
+      "prompt": "Maya ___ a blue notebook last week.",
+      "answer": "bought",
+      "statement": "Buy is irregular in the past simple: bought.",
+      "isTrue": true,
+      "explanation": "Buy is irregular in the past simple: bought.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t104",
+      "category": "Language & Words",
+      "prompt": "Look at those dark clouds. Use going to for a prediction from present evidence: it ___ rain.",
+      "answer": "is going to",
+      "statement": "The answer to “Look at those dark clouds. Use going to for a prediction from present evidence: it ___ rain.” is will.",
+      "isTrue": false,
+      "explanation": "Going to is used for a prediction based on present evidence.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t105",
+      "category": "Language & Words",
+      "prompt": "You ___ see a doctor if the fever gets worse; use should, the modal commonly used for advice.",
+      "answer": "should",
+      "statement": "Should is used to give advice or make a recommendation.",
+      "isTrue": true,
+      "explanation": "Should is used to give advice or make a recommendation.",
+      "value": 500,
+      "trap": true
+    },
+    {
+      "id": "t106",
+      "category": "Language & Words",
+      "prompt": "Earth has one natural moon. ___ moon looks bright tonight.",
+      "answer": "The",
+      "statement": "The answer to “Earth has one natural moon. ___ moon looks bright tonight.” is A.",
+      "isTrue": false,
+      "explanation": "The is used for a unique object in this context: the Moon.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t107",
+      "category": "Language & Words",
+      "prompt": "My birthday is ___ October.",
+      "answer": "in",
+      "statement": "Use in with months.",
+      "isTrue": true,
+      "explanation": "Use in with months.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t108",
+      "category": "Language & Words",
+      "prompt": "She has never ___ to Canada.",
+      "answer": "been",
+      "statement": "The answer to “She has never ___ to Canada.” is be.",
+      "isTrue": false,
+      "explanation": "Been is the past participle used in the present perfect for a life experience.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t109",
+      "category": "Language & Words",
+      "prompt": "Ali uses he/him pronouns. Ali forgot ___ notebook at home.",
+      "answer": "his",
+      "statement": "His is the possessive determiner for Ali.",
+      "isTrue": true,
+      "explanation": "His is the possessive determiner for Ali.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t110",
+      "category": "Language & Words",
+      "prompt": "Of all the stories in the book, this is the ___ one.",
+      "answer": "most exciting",
+      "statement": "The answer to “Of all the stories in the book, this is the ___ one.” is exciting.",
+      "isTrue": false,
+      "explanation": "Use the most with a longer adjective to form a superlative.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t111",
+      "category": "Language & Words",
+      "prompt": "If it rains tomorrow, we ___ at home; use the first conditional for this realistic possibility.",
+      "answer": "will stay",
+      "statement": "The first conditional uses if plus present simple, then will plus the base verb.",
+      "isTrue": true,
+      "explanation": "The first conditional uses if plus present simple, then will plus the base verb.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t112",
+      "category": "Language & Words",
+      "prompt": "The old bridge ___ in 1985.",
+      "answer": "was built",
+      "statement": "The answer to “The old bridge ___ in 1985.” is is built.",
+      "isTrue": false,
+      "explanation": "The past-simple passive uses was or were plus a past participle.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t113",
+      "category": "Language & Words",
+      "prompt": "Although the mountain path looks dry near the village, hikers ___ cross the yellow rope beyond the ridge because loose rock slides down without warning.",
+      "answer": "must not",
+      "statement": "Must not expresses strong prohibition. Do not have to would wrongly imply crossing is optional.",
+      "isTrue": true,
+      "explanation": "Must not expresses strong prohibition. Do not have to would wrongly imply crossing is optional.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t114",
+      "category": "Language & Words",
+      "prompt": "If you want your application reviewed in this hiring round, the human-resources team needs your signed portfolio ___ Friday at 5 p.m.",
+      "answer": "by",
+      "statement": "The answer to “If you want your application reviewed in this hiring round, the human-resources team needs your signed portfolio ___ Friday at 5 p.m.” is until.",
+      "isTrue": false,
+      "explanation": "Use by for a deadline (at or before a point in time), not until.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t115",
+      "category": "Language & Words",
+      "prompt": "___ how quickly the mountain weather shifts in October, we would have packed thermal layers and an extra headlamp.",
+      "answer": "Had we known",
+      "statement": "In formal third conditionals, omit if and invert had and the subject: Had we known.",
+      "isTrue": true,
+      "explanation": "In formal third conditionals, omit if and invert had and the subject: Had we known.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t116",
+      "category": "Language & Words",
+      "prompt": "Leila was speaking on a live video panel in another city when the gallery alarm rang, so she ___ the missing sketchbooks.",
+      "answer": "can't have stolen",
+      "statement": "The answer to “Leila was speaking on a live video panel in another city when the gallery alarm rang, so she ___ the missing sketchbooks.” is must not have stolen.",
+      "isTrue": false,
+      "explanation": "For logical impossibility in the past, use can't have / couldn't have (not must not have).",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t117",
+      "category": "Language & Words",
+      "prompt": "___ the bakery had doubled its oven capacity in spring, the Saturday morning queue for sourdough loaves still wrapped around the corner.",
+      "answer": "Although",
+      "statement": "Although is a conjunction followed by a subject and verb clause.",
+      "isTrue": true,
+      "explanation": "Although is a conjunction followed by a subject and verb clause.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t118",
+      "category": "Language & Words",
+      "prompt": "Hardly had the orchestra played the opening three notes of the symphony ___ a sudden thunderstorm cut the power to the concert hall.",
+      "answer": "when",
+      "statement": "The answer to “Hardly had the orchestra played the opening three notes of the symphony ___ a sudden thunderstorm cut the power to the concert hall.” is than.",
+      "isTrue": false,
+      "explanation": "The fixed correlative pair is Hardly / Scarcely had ... when (not than).",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t119",
+      "category": "Language & Words",
+      "prompt": "I distinctly remember ___ the cellar padlock before we left for the airport, so the wind cannot possibly have blown that door open.",
+      "answer": "locking",
+      "statement": "Remember + -ing refers to recalling a memory of a past action.",
+      "isTrue": true,
+      "explanation": "Remember + -ing refers to recalling a memory of a past action.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t120",
+      "category": "Language & Words",
+      "prompt": "The mountain pass remained closed to heavy freight trucks ___ the road crew finished clearing the last drift of snow at dawn.",
+      "answer": "until",
+      "statement": "The answer to “The mountain pass remained closed to heavy freight trucks ___ the road crew finished clearing the last drift of snow at dawn.” is by.",
+      "isTrue": false,
+      "explanation": "Remaining closed is a continuous state lasting up to a point, so use until.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t121",
+      "category": "Art & Culture",
+      "prompt": "What kind of paint is watercolor?",
+      "answer": "A water-based, often transparent paint",
+      "statement": "The answer to “What kind of paint is watercolor?” is A water-based, often transparent paint.",
+      "isTrue": true,
+      "explanation": "Watercolor pigments are suspended in a water-based binder and are often applied transparently.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t122",
+      "category": "Food & Cooking",
+      "prompt": "At sea level, about what temperature does pure water boil?",
+      "answer": "100 degrees Celsius",
+      "statement": "The answer to “At sea level, about what temperature does pure water boil?” is 90 degrees Celsius.",
+      "isTrue": false,
+      "explanation": "At standard atmospheric pressure, pure water boils at 100 degrees Celsius.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t123",
+      "category": "General Knowledge",
+      "prompt": "How many sides does an octagon have?",
+      "answer": "Eight",
+      "statement": "The answer to “How many sides does an octagon have?” is Eight.",
+      "isTrue": true,
+      "explanation": "The prefix octa- means eight, so an octagon has eight sides.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t124",
+      "category": "Geography",
+      "prompt": "Which continent is crossed by the Equator and both tropics?",
+      "answer": "Africa",
+      "statement": "The answer to “Which continent is crossed by the Equator and both tropics?” is Asia.",
+      "isTrue": false,
+      "explanation": "Africa extends from the Mediterranean region across the Equator toward the southern temperate zone.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t125",
+      "category": "History",
+      "prompt": "Which civilization is especially associated with hieroglyphic writing?",
+      "answer": "Ancient Egypt",
+      "statement": "The answer to “Which civilization is especially associated with hieroglyphic writing?” is Ancient Egypt.",
+      "isTrue": true,
+      "explanation": "Ancient Egyptians used hieroglyphic writing on monuments and papyrus.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t126",
+      "category": "Internet & Memes",
+      "prompt": "What is phishing?",
+      "answer": "A deceptive attempt to steal information",
+      "statement": "The answer to “What is phishing?” is Malware.",
+      "isTrue": false,
+      "explanation": "Phishing messages impersonate trusted sources to trick people into revealing data or installing malware.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t127",
+      "category": "Language & Words",
+      "prompt": "Who wrote Don Quixote?",
+      "answer": "Miguel de Cervantes",
+      "statement": "The answer to “Who wrote Don Quixote?” is Miguel de Cervantes.",
+      "isTrue": true,
+      "explanation": "Miguel de Cervantes published the two parts of Don Quixote in the early 17th century.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t128",
+      "category": "Math & Logic",
+      "prompt": "What is the principal square root of 144?",
+      "answer": "12",
+      "statement": "The answer to “What is the principal square root of 144?” is 10.",
+      "isTrue": false,
+      "explanation": "The principal square root is nonnegative, and twelve multiplied by twelve equals 144.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t129",
+      "category": "Movies & Music",
+      "prompt": "Which family includes the trumpet?",
+      "answer": "Brass",
+      "statement": "The answer to “Which family includes the trumpet?” is Brass.",
+      "isTrue": true,
+      "explanation": "The trumpet is a brass instrument whose player buzzes their lips into a mouthpiece.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t130",
+      "category": "Nature & Animals",
+      "prompt": "Which semiaquatic Australian monotreme has a duck-like bill and lays eggs?",
+      "answer": "The platypus",
+      "statement": "The answer to “Which semiaquatic Australian monotreme has a duck-like bill and lays eggs?” is The echidna.",
+      "isTrue": false,
+      "explanation": "The platypus is an egg-laying monotreme native to Australia; the echidna also lays eggs but does not have a duck-like bill.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t131",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "What number comes next in the Fibonacci sequence: 1, 1, 2, 3, 5, ...?",
+      "answer": "8",
+      "statement": "The answer to “What number comes next in the Fibonacci sequence: 1, 1, 2, 3, 5, ...?” is 8.",
+      "isTrue": true,
+      "explanation": "The next Fibonacci number is 3 + 5 = 8.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t132",
+      "category": "Science",
+      "prompt": "Which part of Earth's core is liquid?",
+      "answer": "The outer core",
+      "statement": "The answer to “Which part of Earth's core is liquid?” is The inner core.",
+      "isTrue": false,
+      "explanation": "The outer core is mostly liquid iron and nickel; its movement helps generate Earth's magnetic field.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t133",
+      "category": "Space",
+      "prompt": "Which planet has the hottest average surface?",
+      "answer": "Venus",
+      "statement": "The answer to “Which planet has the hottest average surface?” is Venus.",
+      "isTrue": true,
+      "explanation": "Venus's dense carbon-dioxide atmosphere traps heat through an intense greenhouse effect.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t134",
+      "category": "Sports",
+      "prompt": "How many players from one indoor volleyball team are on court?",
+      "answer": "Six",
+      "statement": "The answer to “How many players from one indoor volleyball team are on court?” is Five.",
+      "isTrue": false,
+      "explanation": "Indoor volleyball teams play with six players on the court.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t135",
+      "category": "Technology & Coding",
+      "prompt": "Which language commonly adds behavior to web pages in a browser?",
+      "answer": "JavaScript",
+      "statement": "The answer to “Which language commonly adds behavior to web pages in a browser?” is JavaScript.",
+      "isTrue": true,
+      "explanation": "JavaScript is widely used to make web pages interactive and to build server applications.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t136",
+      "category": "Art & Culture",
+      "prompt": "What is art made in three dimensions called?",
+      "answer": "Sculpture",
+      "statement": "The answer to “What is art made in three dimensions called?” is Painting.",
+      "isTrue": false,
+      "explanation": "Sculpture occupies three-dimensional space and can be made from many materials.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t137",
+      "category": "Food & Cooking",
+      "prompt": "What browning process involves heating sugar?",
+      "answer": "Caramelization",
+      "statement": "The answer to “What browning process involves heating sugar?” is Caramelization.",
+      "isTrue": true,
+      "explanation": "Caramelization is the heat-driven breakdown and browning of sugars.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t138",
+      "category": "General Knowledge",
+      "prompt": "About what fraction of Earth's surface is covered by water?",
+      "answer": "About 71 percent",
+      "statement": "The answer to “About what fraction of Earth's surface is covered by water?” is About 50 percent.",
+      "isTrue": false,
+      "explanation": "Roughly 71 percent of Earth's surface is covered by ocean and other water.",
+      "value": 300,
+      "trap": true
+    },
+    {
+      "id": "t139",
+      "category": "Geography",
+      "prompt": "What is the largest hot desert on Earth?",
+      "answer": "The Sahara",
+      "statement": "The answer to “What is the largest hot desert on Earth?” is The Sahara.",
+      "isTrue": true,
+      "explanation": "The Sahara is the world's largest hot desert, spanning much of North Africa.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t140",
+      "category": "History",
+      "prompt": "Which Babylonian ruler is associated with an early written law collection?",
+      "answer": "Hammurabi",
+      "statement": "The answer to “Which Babylonian ruler is associated with an early written law collection?” is Sargon of Akkad.",
+      "isTrue": false,
+      "explanation": "The Code of Hammurabi is a famous law collection from ancient Babylonia.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t141",
+      "category": "Internet & Memes",
+      "prompt": "What is a good way to strengthen a password?",
+      "answer": "Make it long and unique",
+      "statement": "The answer to “What is a good way to strengthen a password?” is Make it long and unique.",
+      "isTrue": true,
+      "explanation": "A long, unique password is harder to guess and prevents one breached site from unlocking another.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t142",
+      "category": "Language & Words",
+      "prompt": "Who wrote Frankenstein?",
+      "answer": "Mary Shelley",
+      "statement": "The answer to “Who wrote Frankenstein?” is Jane Austen.",
+      "isTrue": false,
+      "explanation": "Mary Shelley's novel Frankenstein was first published in 1818.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t143",
+      "category": "Math & Logic",
+      "prompt": "What is 12 multiplied by 12?",
+      "answer": "144",
+      "statement": "The answer to “What is 12 multiplied by 12?” is 144.",
+      "isTrue": true,
+      "explanation": "The product of twelve and twelve is 144.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t144",
+      "category": "Movies & Music",
+      "prompt": "Which family includes the flute?",
+      "answer": "Woodwinds",
+      "statement": "The answer to “Which family includes the flute?” is Strings.",
+      "isTrue": false,
+      "explanation": "The modern concert flute belongs to the woodwind family, despite being commonly made of metal.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t145",
+      "category": "Nature & Animals",
+      "prompt": "What kind of mammal is a kangaroo?",
+      "answer": "A marsupial",
+      "statement": "The answer to “What kind of mammal is a kangaroo?” is A marsupial.",
+      "isTrue": true,
+      "explanation": "Kangaroos are marsupials whose young continue developing in a pouch.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t146",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "What is the smallest positive number divisible by both 4 and 6?",
+      "answer": "12",
+      "statement": "The answer to “What is the smallest positive number divisible by both 4 and 6?” is 6.",
+      "isTrue": false,
+      "explanation": "Twelve is the least common multiple of four and six.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t147",
+      "category": "Science",
+      "prompt": "What is Earth's inner core believed to be made mostly of?",
+      "answer": "Solid iron and nickel",
+      "statement": "The answer to “What is Earth's inner core believed to be made mostly of?” is Solid iron and nickel.",
+      "isTrue": true,
+      "explanation": "Extreme pressure keeps the very hot inner core solid, with iron and nickel as its main components.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t148",
+      "category": "Space",
+      "prompt": "Which planet is third from the Sun?",
+      "answer": "Earth",
+      "statement": "The answer to “Which planet is third from the Sun?” is Venus.",
+      "isTrue": false,
+      "explanation": "The order begins Mercury, Venus, Earth, and Mars.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t149",
+      "category": "Sports",
+      "prompt": "In tennis scoring, what does “love” mean?",
+      "answer": "Zero",
+      "statement": "The answer to “In tennis scoring, what does “love” mean?” is Zero.",
+      "isTrue": true,
+      "explanation": "Love is the traditional tennis term for a score of zero points in a game.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t150",
+      "category": "Technology & Coding",
+      "prompt": "What is a named place to store a value in a program?",
+      "answer": "A variable",
+      "statement": "The answer to “What is a named place to store a value in a program?” is A function.",
+      "isTrue": false,
+      "explanation": "A variable is a named reference used to store or represent a value.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t151",
+      "category": "Art & Culture",
+      "prompt": "Which system uses converging lines and a vanishing point to show depth on a flat surface?",
+      "answer": "Perspective",
+      "statement": "The answer to “Which system uses converging lines and a vanishing point to show depth on a flat surface?” is Perspective.",
+      "isTrue": true,
+      "explanation": "Perspective uses visual cues such as converging lines to suggest three-dimensional space.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t152",
+      "category": "Food & Cooking",
+      "prompt": "Which reaction between amino acids and reducing sugars helps give browned bread and seared food savory flavors?",
+      "answer": "The Maillard reaction",
+      "statement": "The answer to “Which reaction between amino acids and reducing sugars helps give browned bread and seared food savory flavors?” is Caramelization.",
+      "isTrue": false,
+      "explanation": "The Maillard reaction occurs between amino acids and reducing sugars during heating.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t153",
+      "category": "General Knowledge",
+      "prompt": "How many letters are in the modern English alphabet?",
+      "answer": "26",
+      "statement": "The answer to “How many letters are in the modern English alphabet?” is 26.",
+      "isTrue": true,
+      "explanation": "The modern English alphabet contains 26 letters.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t154",
+      "category": "Geography",
+      "prompt": "Which river carries the greatest volume of water?",
+      "answer": "The Amazon River",
+      "statement": "The answer to “Which river carries the greatest volume of water?” is The Nile River.",
+      "isTrue": false,
+      "explanation": "The Amazon has the greatest discharge of any river, carrying enormous volumes to the Atlantic.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t155",
+      "category": "History",
+      "prompt": "Which famous temple stands on Athens's Acropolis?",
+      "answer": "The Parthenon",
+      "statement": "The answer to “Which famous temple stands on Athens's Acropolis?” is The Parthenon.",
+      "isTrue": true,
+      "explanation": "The Parthenon is a temple on the Acropolis of Athens, Greece.",
+      "value": 500,
+      "trap": true
+    },
+    {
+      "id": "t156",
+      "category": "Internet & Memes",
+      "prompt": "Does HTTPS alone prove an online store is trustworthy?",
+      "answer": "No",
+      "statement": "The answer to “Does HTTPS alone prove an online store is trustworthy?” is Yes.",
+      "isTrue": false,
+      "explanation": "HTTPS encrypts the connection but does not certify the honesty of the site operator.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t157",
+      "category": "Language & Words",
+      "prompt": "Who wrote Pride and Prejudice?",
+      "answer": "Jane Austen",
+      "statement": "The answer to “Who wrote Pride and Prejudice?” is Jane Austen.",
+      "isTrue": true,
+      "explanation": "Pride and Prejudice is a novel by English author Jane Austen.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t158",
+      "category": "Math & Logic",
+      "prompt": "What does pi compare in a circle?",
+      "answer": "Circumference to diameter",
+      "statement": "The answer to “What does pi compare in a circle?” is Area divided by radius.",
+      "isTrue": false,
+      "explanation": "Pi is the constant ratio of a circle's circumference to its diameter.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t159",
+      "category": "Movies & Music",
+      "prompt": "Which instrument family includes drums?",
+      "answer": "Percussion",
+      "statement": "The answer to “Which instrument family includes drums?” is Percussion.",
+      "isTrue": true,
+      "explanation": "Percussion instruments produce sound when struck, shaken, or scraped.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t160",
+      "category": "Nature & Animals",
+      "prompt": "How do dolphins breathe?",
+      "answer": "They breathe air at the surface",
+      "statement": "The answer to “How do dolphins breathe?” is They breathe through gills.",
+      "isTrue": false,
+      "explanation": "Dolphins are mammals with lungs and must surface to breathe through a blowhole.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t161",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If all Bloops are Razzies and all Razzies are Lazzies, what must be true?",
+      "answer": "All Bloops are Lazzies",
+      "statement": "The answer to “If all Bloops are Razzies and all Razzies are Lazzies, what must be true?” is All Bloops are Lazzies.",
+      "isTrue": true,
+      "explanation": "If one set is contained inside a second, and the second inside a third, the first is inside the third.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t162",
+      "category": "Science",
+      "prompt": "Which scale is widely used to report earthquake magnitude today?",
+      "answer": "Moment magnitude scale",
+      "statement": "The answer to “Which scale is widely used to report earthquake magnitude today?” is The Richter scale.",
+      "isTrue": false,
+      "explanation": "Moment magnitude estimates an earthquake's size from the physical properties of the fault rupture.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t163",
+      "category": "Space",
+      "prompt": "Why does Mars look reddish from space?",
+      "answer": "Iron-rich dust",
+      "statement": "The answer to “Why does Mars look reddish from space?” is Iron-rich dust.",
+      "isTrue": true,
+      "explanation": "Iron minerals in Martian rocks and dust oxidize, giving the surface a rusty color.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t164",
+      "category": "Sports",
+      "prompt": "How long is an official marathon?",
+      "answer": "42.195 kilometers",
+      "statement": "The answer to “How long is an official marathon?” is 40 kilometers.",
+      "isTrue": false,
+      "explanation": "The standard marathon distance is 42 kilometers and 195 meters.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t165",
+      "category": "Technology & Coding",
+      "prompt": "What does a loop do in a program?",
+      "answer": "Repeats a set of instructions",
+      "statement": "The answer to “What does a loop do in a program?” is Repeats a set of instructions.",
+      "isTrue": true,
+      "explanation": "Loops repeat a block of code while a condition holds or for each item in a sequence.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t166",
+      "category": "Art & Culture",
+      "prompt": "Which artist is often associated with Impressionism's water-lily paintings?",
+      "answer": "Claude Monet",
+      "statement": "The answer to “Which artist is often associated with Impressionism's water-lily paintings?” is Pierre-Auguste Renoir.",
+      "isTrue": false,
+      "explanation": "Claude Monet was a leading French Impressionist known for paintings of gardens and water lilies.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t167",
+      "category": "Food & Cooking",
+      "prompt": "What is it called when oil and water are combined into a stable mixture?",
+      "answer": "Emulsification",
+      "statement": "The answer to “What is it called when oil and water are combined into a stable mixture?” is Emulsification.",
+      "isTrue": true,
+      "explanation": "An emulsifier helps disperse one liquid into droplets within another liquid that would otherwise separate.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t168",
+      "category": "General Knowledge",
+      "prompt": "What dance-like motion signals the direction and distance to a food source far from the hive?",
+      "answer": "The waggle dance",
+      "statement": "The answer to “What dance-like motion signals the direction and distance to a food source far from the hive?” is The round dance.",
+      "isTrue": false,
+      "explanation": "A honeybee's waggle dance communicates direction and distance to food sources; a round dance signals a nearby source.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t169",
+      "category": "Geography",
+      "prompt": "Which mountain is highest above mean sea level?",
+      "answer": "Mount Everest",
+      "statement": "The answer to “Which mountain is highest above mean sea level?” is Mount Everest.",
+      "isTrue": true,
+      "explanation": "Mount Everest in the Himalaya is Earth's highest mountain above mean sea level.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t170",
+      "category": "History",
+      "prompt": "What did Roman aqueducts transport to cities?",
+      "answer": "Fresh water",
+      "statement": "The answer to “What did Roman aqueducts transport to cities?” is Seawater.",
+      "isTrue": false,
+      "explanation": "Aqueducts carried water over distance using channels, tunnels, and bridges.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t171",
+      "category": "Internet & Memes",
+      "prompt": "What is a cautious approach to public Wi-Fi?",
+      "answer": "Avoid sensitive tasks on untrusted networks",
+      "statement": "The answer to “What is a cautious approach to public Wi-Fi?” is Avoid sensitive tasks on untrusted networks.",
+      "isTrue": true,
+      "explanation": "Encryption helps, but untrusted networks can still expose traffic or redirect users to fake services.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t172",
+      "category": "Language & Words",
+      "prompt": "Who wrote the dystopian novel 1984?",
+      "answer": "George Orwell",
+      "statement": "The answer to “Who wrote the dystopian novel 1984?” is Aldous Huxley.",
+      "isTrue": false,
+      "explanation": "George Orwell published the novel Nineteen Eighty-Four in 1949.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t173",
+      "category": "Math & Logic",
+      "prompt": "What does percent mean?",
+      "answer": "Per hundred",
+      "statement": "The answer to “What does percent mean?” is Per hundred.",
+      "isTrue": true,
+      "explanation": "Percent means a number expressed as a quantity out of one hundred.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t174",
+      "category": "Movies & Music",
+      "prompt": "Who leads an orchestra during a performance?",
+      "answer": "The conductor",
+      "statement": "The answer to “Who leads an orchestra during a performance?” is The composer.",
+      "isTrue": false,
+      "explanation": "A conductor coordinates musicians' tempo, timing, and interpretation.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t175",
+      "category": "Nature & Animals",
+      "prompt": "What two features form an elephant's trunk?",
+      "answer": "Its nose and upper lip",
+      "statement": "The answer to “What two features form an elephant's trunk?” is Its nose and upper lip.",
+      "isTrue": true,
+      "explanation": "An elephant's trunk is an elongated nose and upper lip used for breathing, smelling, and handling objects.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t176",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If today is Monday, what day is it 10 days later?",
+      "answer": "Thursday",
+      "statement": "The answer to “If today is Monday, what day is it 10 days later?” is Wednesday.",
+      "isTrue": false,
+      "explanation": "Seven days later is Monday; three more days later is Thursday.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t177",
+      "category": "Science",
+      "prompt": "The Ring of Fire follows the edges of which ocean?",
+      "answer": "The Pacific Ocean",
+      "statement": "The answer to “The Ring of Fire follows the edges of which ocean?” is The Pacific Ocean.",
+      "isTrue": true,
+      "explanation": "Many volcanoes and earthquakes occur around the Pacific plate boundary system.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t178",
+      "category": "Space",
+      "prompt": "Which planet is the largest in our Solar System?",
+      "answer": "Jupiter",
+      "statement": "The answer to “Which planet is the largest in our Solar System?” is Saturn.",
+      "isTrue": false,
+      "explanation": "Jupiter is more massive than all the other planets combined.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t179",
+      "category": "Sports",
+      "prompt": "What must a bowler knock down in cricket?",
+      "answer": "The wickets",
+      "statement": "The answer to “What must a bowler knock down in cricket?” is The wickets.",
+      "isTrue": true,
+      "explanation": "Cricket's wickets are the stumps and bails the bowler aims to hit.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t180",
+      "category": "Technology & Coding",
+      "prompt": "What is a reusable block of code called?",
+      "answer": "A function",
+      "statement": "The answer to “What is a reusable block of code called?” is A variable.",
+      "isTrue": false,
+      "explanation": "A function groups instructions so they can be called and reused.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t181",
+      "category": "Art & Culture",
+      "prompt": "Which movement is associated with fragmented geometric forms?",
+      "answer": "Cubism",
+      "statement": "The answer to “Which movement is associated with fragmented geometric forms?” is Cubism.",
+      "isTrue": true,
+      "explanation": "Cubist artists such as Picasso and Braque depicted subjects from multiple viewpoints using geometric forms.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t182",
+      "category": "Food & Cooking",
+      "prompt": "Which protein helps bread dough become elastic?",
+      "answer": "Gluten",
+      "statement": "The answer to “Which protein helps bread dough become elastic?” is Starch.",
+      "isTrue": false,
+      "explanation": "Gluten proteins form an elastic network when wheat flour is mixed with water and worked.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t183",
+      "category": "General Knowledge",
+      "prompt": "How many strings does a standard guitar usually have?",
+      "answer": "Six",
+      "statement": "The answer to “How many strings does a standard guitar usually have?” is Six.",
+      "isTrue": true,
+      "explanation": "Most standard guitars have six strings, though other configurations exist.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t184",
+      "category": "Geography",
+      "prompt": "Which hypersaline lake borders Israel and Jordan and lies far below sea level?",
+      "answer": "The Dead Sea",
+      "statement": "The answer to “Which hypersaline lake borders Israel and Jordan and lies far below sea level?” is Lake Assal.",
+      "isTrue": false,
+      "explanation": "The Dead Sea shoreline is Earth's lowest exposed land elevation.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t185",
+      "category": "History",
+      "prompt": "Where did a direct form of ancient democracy develop?",
+      "answer": "Athens",
+      "statement": "The answer to “Where did a direct form of ancient democracy develop?” is Athens.",
+      "isTrue": true,
+      "explanation": "Classical Athens developed a form of direct democracy for a limited group of citizens.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t186",
+      "category": "Internet & Memes",
+      "prompt": "Why should you install security updates?",
+      "answer": "They can fix known vulnerabilities",
+      "statement": "The answer to “Why should you install security updates?” is They can add known vulnerabilities.",
+      "isTrue": false,
+      "explanation": "Updates often patch security flaws that attackers could otherwise exploit.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t187",
+      "category": "Language & Words",
+      "prompt": "Who wrote The Little Prince?",
+      "answer": "Antoine de Saint-Exupéry",
+      "statement": "The answer to “Who wrote The Little Prince?” is Antoine de Saint-Exupéry.",
+      "isTrue": true,
+      "explanation": "The Little Prince is a novella by French writer and aviator Antoine de Saint-Exupéry.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t188",
+      "category": "Math & Logic",
+      "prompt": "In an odd-sized sorted dataset, what is the median?",
+      "answer": "Its middle value",
+      "statement": "The answer to “In an odd-sized sorted dataset, what is the median?” is The most frequent value.",
+      "isTrue": false,
+      "explanation": "For an odd-sized ordered list, the median is the single middle value.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t189",
+      "category": "Movies & Music",
+      "prompt": "What does tempo describe?",
+      "answer": "The speed of the beat",
+      "statement": "The answer to “What does tempo describe?” is The speed of the beat.",
+      "isTrue": true,
+      "explanation": "Tempo is the pace of a piece of music, often measured in beats per minute.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t190",
+      "category": "Nature & Animals",
+      "prompt": "Which land animal is known for the fastest sprint?",
+      "answer": "The cheetah",
+      "statement": "The answer to “Which land animal is known for the fastest sprint?” is The lion.",
+      "isTrue": false,
+      "explanation": "Cheetahs can accelerate rapidly and are the fastest land animals over short distances.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t191",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "How many sides does a hexagon have?",
+      "answer": "Six",
+      "statement": "The answer to “How many sides does a hexagon have?” is Six.",
+      "isTrue": true,
+      "explanation": "The prefix hexa- means six, so a hexagon has six sides.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t192",
+      "category": "Science",
+      "prompt": "What rock forms when molten magma or lava cools?",
+      "answer": "Igneous rock",
+      "statement": "The answer to “What rock forms when molten magma or lava cools?” is Sedimentary rock.",
+      "isTrue": false,
+      "explanation": "Igneous rocks crystallize as molten material cools below or at Earth's surface.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t193",
+      "category": "Space",
+      "prompt": "What are Saturn's main rings made mostly of?",
+      "answer": "Ice and rocky particles",
+      "statement": "The answer to “What are Saturn's main rings made mostly of?” is Ice and rocky particles.",
+      "isTrue": true,
+      "explanation": "Saturn's rings contain countless pieces of water ice mixed with rocky material and dust.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t194",
+      "category": "Sports",
+      "prompt": "What is the projectile used in badminton called?",
+      "answer": "A shuttlecock",
+      "statement": "The answer to “What is the projectile used in badminton called?” is A tennis ball.",
+      "isTrue": false,
+      "explanation": "Badminton players hit a feathered or synthetic shuttlecock across the net.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t195",
+      "category": "Technology & Coding",
+      "prompt": "What kind of value is either true or false?",
+      "answer": "A Boolean",
+      "statement": "The answer to “What kind of value is either true or false?” is A Boolean.",
+      "isTrue": true,
+      "explanation": "Boolean values represent the two logical states true and false.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t196",
+      "category": "Art & Culture",
+      "prompt": "Which European cultural movement revived interest in classical antiquity?",
+      "answer": "The Renaissance",
+      "statement": "The answer to “Which European cultural movement revived interest in classical antiquity?” is Baroque.",
+      "isTrue": false,
+      "explanation": "The Renaissance renewed interest in classical Greek and Roman culture, among many other developments.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t197",
+      "category": "Food & Cooking",
+      "prompt": "What does kneading develop in wheat dough?",
+      "answer": "The gluten network",
+      "statement": "The answer to “What does kneading develop in wheat dough?” is The gluten network.",
+      "isTrue": true,
+      "explanation": "Kneading aligns and strengthens gluten proteins, helping dough trap gas.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t198",
+      "category": "General Knowledge",
+      "prompt": "Which direction does a compass needle's north-seeking end point toward?",
+      "answer": "Magnetic north",
+      "statement": "The answer to “Which direction does a compass needle's north-seeking end point toward?” is Geographic north.",
+      "isTrue": false,
+      "explanation": "A compass aligns with Earth's magnetic field, pointing approximately toward magnetic north.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t199",
+      "category": "Geography",
+      "prompt": "Which country contains most of the Great Barrier Reef?",
+      "answer": "Australia",
+      "statement": "The answer to “Which country contains most of the Great Barrier Reef?” is Australia.",
+      "isTrue": true,
+      "explanation": "The Great Barrier Reef lies in the Coral Sea off Australia's northeastern coast.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t200",
+      "category": "History",
+      "prompt": "Which civilization built major cities such as Tikal and Palenque?",
+      "answer": "The Maya",
+      "statement": "The answer to “Which civilization built major cities such as Tikal and Palenque?” is The Inca.",
+      "isTrue": false,
+      "explanation": "Maya civilization built influential cities across parts of present-day Mexico and Central America.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t201",
+      "category": "Internet & Memes",
+      "prompt": "What should you check before entering a password on a page?",
+      "answer": "The exact website address",
+      "statement": "The answer to “What should you check before entering a password on a page?” is The exact website address.",
+      "isTrue": true,
+      "explanation": "A convincing page can still be fake, so check the domain carefully before signing in.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t202",
+      "category": "Language & Words",
+      "prompt": "How many lines does a traditional sonnet have?",
+      "answer": "14",
+      "statement": "The answer to “How many lines does a traditional sonnet have?” is 12.",
+      "isTrue": false,
+      "explanation": "A sonnet is a 14-line poem, though its rhyme and meter patterns vary.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t203",
+      "category": "Math & Logic",
+      "prompt": "How do you find the arithmetic mean?",
+      "answer": "Add the values and divide by their count",
+      "statement": "The answer to “How do you find the arithmetic mean?” is Add the values and divide by their count.",
+      "isTrue": true,
+      "explanation": "The arithmetic mean is the sum of all values divided by how many values there are.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t204",
+      "category": "Movies & Music",
+      "prompt": "What is the main tune of a piece of music called?",
+      "answer": "The melody",
+      "statement": "The answer to “What is the main tune of a piece of music called?” is Harmony.",
+      "isTrue": false,
+      "explanation": "A melody is a sequence of pitches perceived as a musical line or tune.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t205",
+      "category": "Nature & Animals",
+      "prompt": "What do camels primarily store in their humps?",
+      "answer": "Fat",
+      "statement": "The answer to “What do camels primarily store in their humps?” is Fat.",
+      "isTrue": true,
+      "explanation": "A camel's hump stores fat, which can be metabolized for energy when food is scarce.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t206",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "How many centimeters are in one meter?",
+      "answer": "100",
+      "statement": "The answer to “How many centimeters are in one meter?” is 10.",
+      "isTrue": false,
+      "explanation": "One meter equals 100 centimeters.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t207",
+      "category": "Science",
+      "prompt": "What rock type forms from compacted or cemented sediment?",
+      "answer": "Sedimentary rock",
+      "statement": "The answer to “What rock type forms from compacted or cemented sediment?” is Sedimentary rock.",
+      "isTrue": true,
+      "explanation": "Sedimentary rocks form from deposited particles or chemical material that becomes compacted and cemented.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t208",
+      "category": "Space",
+      "prompt": "Which planet has an axial tilt of about 98 degrees and rotates almost on its side?",
+      "answer": "Uranus",
+      "statement": "The answer to “Which planet has an axial tilt of about 98 degrees and rotates almost on its side?” is Venus.",
+      "isTrue": false,
+      "explanation": "Uranus's axial tilt is about 98 degrees, so it rotates almost on its side.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t209",
+      "category": "Sports",
+      "prompt": "What is another common name for table tennis?",
+      "answer": "Ping-pong",
+      "statement": "The answer to “What is another common name for table tennis?” is Ping-pong.",
+      "isTrue": true,
+      "explanation": "Table tennis is also widely known by the informal name ping-pong.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t210",
+      "category": "Technology & Coding",
+      "prompt": "What data structure stores an ordered collection of values?",
+      "answer": "An array",
+      "statement": "The answer to “What data structure stores an ordered collection of values?” is An object.",
+      "isTrue": false,
+      "explanation": "An array stores multiple items in an ordered sequence, usually accessed by index.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t211",
+      "category": "Art & Culture",
+      "prompt": "What is a painting made on fresh wet plaster called?",
+      "answer": "A fresco",
+      "statement": "The answer to “What is a painting made on fresh wet plaster called?” is A fresco.",
+      "isTrue": true,
+      "explanation": "In fresco painting, pigment is applied to wet plaster and becomes part of the wall surface.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t212",
+      "category": "Food & Cooking",
+      "prompt": "What does simmering mean?",
+      "answer": "Cooking just below a full boil",
+      "statement": "The answer to “What does simmering mean?” is Poaching.",
+      "isTrue": false,
+      "explanation": "A simmer uses gentle bubbles below the vigorous agitation of a rolling boil.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t213",
+      "category": "General Knowledge",
+      "prompt": "How many colors are traditionally named in a rainbow?",
+      "answer": "Seven",
+      "statement": "The answer to “How many colors are traditionally named in a rainbow?” is Seven.",
+      "isTrue": true,
+      "explanation": "A common teaching convention names red, orange, yellow, green, blue, indigo, and violet.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t214",
+      "category": "Geography",
+      "prompt": "Which mountain range runs along western South America?",
+      "answer": "The Andes",
+      "statement": "The answer to “Which mountain range runs along western South America?” is The Rocky Mountains.",
+      "isTrue": false,
+      "explanation": "The Andes form a long mountain chain along the western edge of South America.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t215",
+      "category": "History",
+      "prompt": "Which civilization built an empire across the Andes?",
+      "answer": "The Inca",
+      "statement": "The answer to “Which civilization built an empire across the Andes?” is The Inca.",
+      "isTrue": true,
+      "explanation": "The Inca Empire expanded through the Andes, with Cusco as its political center.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t216",
+      "category": "Internet & Memes",
+      "prompt": "What should you do if someone who calls unexpectedly asks for a one-time login code?",
+      "answer": "End the call and contact the organization through an official channel",
+      "statement": "The answer to “What should you do if someone who calls unexpectedly asks for a one-time login code?” is Share the code to end the call.",
+      "isTrue": false,
+      "explanation": "One-time codes can let someone bypass account protections; contact the organization using a trusted number or website instead.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t217",
+      "category": "Language & Words",
+      "prompt": "What is the repetition of initial consonant sounds called?",
+      "answer": "Alliteration",
+      "statement": "The answer to “What is the repetition of initial consonant sounds called?” is Alliteration.",
+      "isTrue": true,
+      "explanation": "Alliteration repeats similar initial consonant sounds in nearby words.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t218",
+      "category": "Math & Logic",
+      "prompt": "What is the mode of a dataset?",
+      "answer": "The most frequent value",
+      "statement": "The answer to “What is the mode of a dataset?” is The middle value.",
+      "isTrue": false,
+      "explanation": "The mode is the value that occurs most often in a dataset.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t219",
+      "category": "Movies & Music",
+      "prompt": "What is the combination of notes sounding together called?",
+      "answer": "Harmony",
+      "statement": "The answer to “What is the combination of notes sounding together called?” is Harmony.",
+      "isTrue": true,
+      "explanation": "Harmony describes the way simultaneous pitches support or interact with a melody.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t220",
+      "category": "Nature & Animals",
+      "prompt": "What color is a polar bear's skin beneath its fur?",
+      "answer": "Black",
+      "statement": "The answer to “What color is a polar bear's skin beneath its fur?” is White.",
+      "isTrue": false,
+      "explanation": "Polar bears have black skin beneath their translucent-looking fur.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t221",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "How many degrees are in a right angle?",
+      "answer": "90 degrees",
+      "statement": "The answer to “How many degrees are in a right angle?” is 90 degrees.",
+      "isTrue": true,
+      "explanation": "A right angle measures 90 degrees.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t222",
+      "category": "Science",
+      "prompt": "What can turn existing rock into metamorphic rock?",
+      "answer": "Heat and pressure",
+      "statement": "The answer to “What can turn existing rock into metamorphic rock?” is Cooling and crystallization.",
+      "isTrue": false,
+      "explanation": "Heat, pressure, and fluids can change a rock's minerals and texture without melting it completely.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t223",
+      "category": "Space",
+      "prompt": "Which planet is farthest from the Sun among the eight?",
+      "answer": "Neptune",
+      "statement": "The answer to “Which planet is farthest from the Sun among the eight?” is Neptune.",
+      "isTrue": true,
+      "explanation": "Neptune is the outermost of the eight recognized planets.",
+      "value": 300,
+      "trap": true
+    },
+    {
+      "id": "t224",
+      "category": "Sports",
+      "prompt": "What shape is a rugby ball?",
+      "answer": "Oval",
+      "statement": "The answer to “What shape is a rugby ball?” is Spherical.",
+      "isTrue": false,
+      "explanation": "A rugby ball is an elongated oval shape.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t225",
+      "category": "Technology & Coding",
+      "prompt": "What common data structure stores values under named keys?",
+      "answer": "An object",
+      "statement": "The answer to “What common data structure stores values under named keys?” is An object.",
+      "isTrue": true,
+      "explanation": "Objects group related data as key-value pairs in many programming languages.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t226",
+      "category": "Art & Culture",
+      "prompt": "What flat artwork arranges and attaches cut-out images or materials onto a support?",
+      "answer": "A collage",
+      "statement": "The answer to “What flat artwork arranges and attaches cut-out images or materials onto a support?” is A mosaic.",
+      "isTrue": false,
+      "explanation": "Collage combines pieces such as paper, photographs, fabric, or other materials.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t227",
+      "category": "Food & Cooking",
+      "prompt": "What is blanching?",
+      "answer": "Briefly boiling food, then cooling it quickly",
+      "statement": "The answer to “What is blanching?” is Briefly boiling food, then cooling it quickly.",
+      "isTrue": true,
+      "explanation": "Blanching briefly cooks food, often followed by an ice bath to stop the cooking.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t228",
+      "category": "General Knowledge",
+      "prompt": "What is the name for a period of 100 years?",
+      "answer": "A century",
+      "statement": "The answer to “What is the name for a period of 100 years?” is A decade.",
+      "isTrue": false,
+      "explanation": "A century is a span of one hundred years.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t229",
+      "category": "Geography",
+      "prompt": "Which famous mountain range spans several European countries?",
+      "answer": "The Alps",
+      "statement": "The answer to “Which famous mountain range spans several European countries?” is The Alps.",
+      "isTrue": true,
+      "explanation": "The Alps arc across central Europe and include peaks in countries such as France, Italy, and Switzerland.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t230",
+      "category": "History",
+      "prompt": "Which ancient civilization built planned cities such as Mohenjo-daro?",
+      "answer": "The Indus Valley civilization",
+      "statement": "The answer to “Which ancient civilization built planned cities such as Mohenjo-daro?” is The Sumerians.",
+      "isTrue": false,
+      "explanation": "The Indus Valley civilization built urban centers with organized streets and drainage.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t231",
+      "category": "Internet & Memes",
+      "prompt": "Which option can provide a phishing-resistant second factor?",
+      "answer": "A hardware security key",
+      "statement": "The answer to “Which option can provide a phishing-resistant second factor?” is A hardware security key.",
+      "isTrue": true,
+      "explanation": "Security keys use cryptographic challenges tied to the intended website, helping resist phishing.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t232",
+      "category": "Language & Words",
+      "prompt": "What figure of speech compares two things without “like” or “as”?",
+      "answer": "A metaphor",
+      "statement": "The answer to “What figure of speech compares two things without “like” or “as”?” is A simile.",
+      "isTrue": false,
+      "explanation": "A metaphor describes one thing in terms of another to suggest a comparison.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t233",
+      "category": "Math & Logic",
+      "prompt": "What decimal is equal to three quarters?",
+      "answer": "0.75",
+      "statement": "The answer to “What decimal is equal to three quarters?” is 0.75.",
+      "isTrue": true,
+      "explanation": "Three divided by four is 0.75.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t234",
+      "category": "Movies & Music",
+      "prompt": "What is the pattern of beats and accents called?",
+      "answer": "Rhythm",
+      "statement": "The answer to “What is the pattern of beats and accents called?” is Tempo.",
+      "isTrue": false,
+      "explanation": "Rhythm organizes sounds and silences in time.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t235",
+      "category": "Nature & Animals",
+      "prompt": "Which marine mammal is known to use rocks to open shellfish?",
+      "answer": "The sea otter",
+      "statement": "The answer to “Which marine mammal is known to use rocks to open shellfish?” is The sea otter.",
+      "isTrue": true,
+      "explanation": "Sea otters use rocks as tools to crack open hard-shelled prey.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t236",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "What is one quarter of 20?",
+      "answer": "5",
+      "statement": "The answer to “What is one quarter of 20?” is 4.",
+      "isTrue": false,
+      "explanation": "One quarter means divide by four, and 20 divided by 4 is 5.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t237",
+      "category": "Science",
+      "prompt": "What is the breakdown of rock in place called?",
+      "answer": "Weathering",
+      "statement": "The answer to “What is the breakdown of rock in place called?” is Weathering.",
+      "isTrue": true,
+      "explanation": "Weathering breaks rock into smaller pieces or alters it chemically where it is found.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t238",
+      "category": "Space",
+      "prompt": "What is Earth's natural satellite called?",
+      "answer": "The Moon",
+      "statement": "The answer to “What is Earth's natural satellite called?” is Phobos.",
+      "isTrue": false,
+      "explanation": "The Moon is Earth's only naturally occurring permanent satellite.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t239",
+      "category": "Sports",
+      "prompt": "In golf, what does par represent?",
+      "answer": "The expected number of strokes for a hole",
+      "statement": "The answer to “In golf, what does par represent?” is The expected number of strokes for a hole.",
+      "isTrue": true,
+      "explanation": "Par is the standard score set for completing a hole or course under expected conditions.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t240",
+      "category": "Technology & Coding",
+      "prompt": "What informal term describes a software flaw that causes incorrect or unexpected behavior?",
+      "answer": "A bug",
+      "statement": "The answer to “What informal term describes a software flaw that causes incorrect or unexpected behavior?” is A software feature.",
+      "isTrue": false,
+      "explanation": "A bug is an informal name for a software defect that can cause incorrect or unexpected behavior.",
+      "value": 500,
+      "trap": true
+    },
+    {
+      "id": "t241",
+      "category": "Art & Culture",
+      "prompt": "What term describes using strong contrasts of light and shadow to create volume and drama in art?",
+      "answer": "Chiaroscuro",
+      "statement": "The answer to “What term describes using strong contrasts of light and shadow to create volume and drama in art?” is Chiaroscuro.",
+      "isTrue": true,
+      "explanation": "Chiaroscuro uses strong contrasts between light and shadow to create volume and drama.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t242",
+      "category": "Food & Cooking",
+      "prompt": "What gas do yeast fermentation and baking powder commonly release to make dough or batter rise?",
+      "answer": "Carbon dioxide",
+      "statement": "The answer to “What gas do yeast fermentation and baking powder commonly release to make dough or batter rise?” is Oxygen.",
+      "isTrue": false,
+      "explanation": "Carbon dioxide from yeast or chemical leaveners expands bubbles in batter and dough.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t243",
+      "category": "General Knowledge",
+      "prompt": "What is the name for a period of 1,000 years?",
+      "answer": "A millennium",
+      "statement": "The answer to “What is the name for a period of 1,000 years?” is A millennium.",
+      "isTrue": true,
+      "explanation": "A millennium is a span of one thousand years.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t244",
+      "category": "Geography",
+      "prompt": "Where is the Gobi Desert located?",
+      "answer": "East and Central Asia",
+      "statement": "The answer to “Where is the Gobi Desert located?” is North Africa.",
+      "isTrue": false,
+      "explanation": "The Gobi extends across parts of northern China and southern Mongolia.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t245",
+      "category": "History",
+      "prompt": "Which country is home to most of the Great Wall?",
+      "answer": "China",
+      "statement": "The answer to “Which country is home to most of the Great Wall?” is China.",
+      "isTrue": true,
+      "explanation": "The Great Wall is a network of fortifications built and rebuilt in China over many centuries.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t246",
+      "category": "Internet & Memes",
+      "prompt": "What is a backup useful for?",
+      "answer": "Restoring data after loss",
+      "statement": "The answer to “What is a backup useful for?” is Preventing unauthorized access.",
+      "isTrue": false,
+      "explanation": "Backups provide copies that can help recover data after device failure, mistakes, or ransomware.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t247",
+      "category": "Language & Words",
+      "prompt": "What figure of speech uses “like” or “as” to compare things?",
+      "answer": "A simile",
+      "statement": "The answer to “What figure of speech uses “like” or “as” to compare things?” is A simile.",
+      "isTrue": true,
+      "explanation": "A simile makes an explicit comparison, often using like or as.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t248",
+      "category": "Math & Logic",
+      "prompt": "What fraction is equal to 25 percent?",
+      "answer": "One quarter",
+      "statement": "The answer to “What fraction is equal to 25 percent?” is One fifth.",
+      "isTrue": false,
+      "explanation": "Twenty-five percent is 25 out of 100, which simplifies to one quarter.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t249",
+      "category": "Movies & Music",
+      "prompt": "How many lines are on a standard musical staff?",
+      "answer": "Five",
+      "statement": "The answer to “How many lines are on a standard musical staff?” is Five.",
+      "isTrue": true,
+      "explanation": "A standard music staff has five horizontal lines and four spaces.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t250",
+      "category": "Nature & Animals",
+      "prompt": "Which animal is famous for building dams from branches?",
+      "answer": "The beaver",
+      "statement": "The answer to “Which animal is famous for building dams from branches?” is The otter.",
+      "isTrue": false,
+      "explanation": "Beavers build dams and lodges that alter waterways and create wetland habitat.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t251",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If a book has 96 pages and you read half, how many pages remain?",
+      "answer": "48",
+      "statement": "The answer to “If a book has 96 pages and you read half, how many pages remain?” is 48.",
+      "isTrue": true,
+      "explanation": "Half of 96 is 48, so 48 pages remain unread.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t252",
+      "category": "Science",
+      "prompt": "What is the movement of weathered material by water, wind, or ice?",
+      "answer": "Erosion",
+      "statement": "The answer to “What is the movement of weathered material by water, wind, or ice?” is Weathering.",
+      "isTrue": false,
+      "explanation": "Erosion transports rock and soil after weathering has broken or loosened the material.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t253",
+      "category": "Space",
+      "prompt": "What unit describes Earth's average distance from the Sun?",
+      "answer": "An astronomical unit",
+      "statement": "The answer to “What unit describes Earth's average distance from the Sun?” is An astronomical unit.",
+      "isTrue": true,
+      "explanation": "One astronomical unit is defined from Earth's mean distance to the Sun.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t254",
+      "category": "Sports",
+      "prompt": "How many innings are in a standard professional baseball game?",
+      "answer": "Nine",
+      "statement": "The answer to “How many innings are in a standard professional baseball game?” is Seven.",
+      "isTrue": false,
+      "explanation": "A regulation Major League Baseball game is scheduled for nine innings.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t255",
+      "category": "Technology & Coding",
+      "prompt": "What is Git used for?",
+      "answer": "Version control",
+      "statement": "The answer to “What is Git used for?” is Version control.",
+      "isTrue": true,
+      "explanation": "Git tracks changes to files and helps people collaborate on code.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t256",
+      "category": "Art & Culture",
+      "prompt": "What material is commonly shaped and fired to make pottery?",
+      "answer": "Clay",
+      "statement": "The answer to “What material is commonly shaped and fired to make pottery?” is Plaster.",
+      "isTrue": false,
+      "explanation": "Clay can be molded, dried, and fired to make durable ceramic objects.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t257",
+      "category": "Food & Cooking",
+      "prompt": "What can salt do to a dish's flavor balance besides adding its own salty taste?",
+      "answer": "Enhance other flavors",
+      "statement": "The answer to “What can salt do to a dish's flavor balance besides adding its own salty taste?” is Enhance other flavors.",
+      "isTrue": true,
+      "explanation": "Salt can heighten flavor and balance bitterness or sweetness when used carefully.",
+      "value": 200,
+      "trap": true
+    },
+    {
+      "id": "t258",
+      "category": "General Knowledge",
+      "prompt": "Which device keeps track of hours and minutes by counting regular cycles?",
+      "answer": "A clock",
+      "statement": "The answer to “Which device keeps track of hours and minutes by counting regular cycles?” is A stopwatch.",
+      "isTrue": false,
+      "explanation": "Clocks keep time by counting regular cycles, such as a pendulum or electronic oscillator.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t259",
+      "category": "Geography",
+      "prompt": "Which lake is the world's deepest freshwater lake?",
+      "answer": "Lake Baikal",
+      "statement": "The answer to “Which lake is the world's deepest freshwater lake?” is Lake Baikal.",
+      "isTrue": true,
+      "explanation": "Lake Baikal in Siberia reaches a greater depth than any other freshwater lake.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t260",
+      "category": "History",
+      "prompt": "What helped scholars decipher Egyptian hieroglyphs?",
+      "answer": "The Rosetta Stone",
+      "statement": "The answer to “What helped scholars decipher Egyptian hieroglyphs?” is The Behistun Inscription.",
+      "isTrue": false,
+      "explanation": "The Rosetta Stone carries the same decree in hieroglyphic, Demotic, and Greek scripts.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t261",
+      "category": "Internet & Memes",
+      "prompt": "What should you do with an app permission you do not understand?",
+      "answer": "Review it and deny what is unnecessary",
+      "statement": "The answer to “What should you do with an app permission you do not understand?” is Review it and deny what is unnecessary.",
+      "isTrue": true,
+      "explanation": "Grant only the permissions an app needs for the feature you intend to use.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t262",
+      "category": "Language & Words",
+      "prompt": "Who is the main character in a story often called?",
+      "answer": "The protagonist",
+      "statement": "The answer to “Who is the main character in a story often called?” is The antagonist.",
+      "isTrue": false,
+      "explanation": "The protagonist is the central character whose goals and choices shape the story.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t263",
+      "category": "Math & Logic",
+      "prompt": "What is two to the fifth power?",
+      "answer": "32",
+      "statement": "The answer to “What is two to the fifth power?” is 32.",
+      "isTrue": true,
+      "explanation": "Two to the fifth is 2 × 2 × 2 × 2 × 2, which equals 32.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t264",
+      "category": "Movies & Music",
+      "prompt": "Which clef is commonly used for higher-pitched notes?",
+      "answer": "Treble clef",
+      "statement": "The answer to “Which clef is commonly used for higher-pitched notes?” is Bass clef.",
+      "isTrue": false,
+      "explanation": "The treble clef is commonly used for higher-pitched instruments and voices.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t265",
+      "category": "Nature & Animals",
+      "prompt": "What protects a hedgehog from many predators?",
+      "answer": "Sharp spines",
+      "statement": "The answer to “What protects a hedgehog from many predators?” is Sharp spines.",
+      "isTrue": true,
+      "explanation": "Hedgehogs have stiff spines that help deter predators when they curl into a ball.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t266",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "Which is larger: 0.5 or 0.45?",
+      "answer": "0.5",
+      "statement": "The answer to “Which is larger: 0.5 or 0.45?” is 0.45.",
+      "isTrue": false,
+      "explanation": "Writing 0.5 as 0.50 shows that 0.50 is greater than 0.45.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t267",
+      "category": "Science",
+      "prompt": "What landform can build where a river deposits sediment at its mouth?",
+      "answer": "A delta",
+      "statement": "The answer to “What landform can build where a river deposits sediment at its mouth?” is A delta.",
+      "isTrue": true,
+      "explanation": "A river delta forms when sediment is deposited as a river enters a slower body of water.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t268",
+      "category": "Space",
+      "prompt": "About how long does sunlight take to reach Earth?",
+      "answer": "Eight minutes",
+      "statement": "The answer to “About how long does sunlight take to reach Earth?” is About four minutes.",
+      "isTrue": false,
+      "explanation": "Sunlight takes about 8 minutes and 20 seconds to travel one astronomical unit.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t269",
+      "category": "Sports",
+      "prompt": "What is the player who guards the net in ice hockey called?",
+      "answer": "The goaltender",
+      "statement": "The answer to “What is the player who guards the net in ice hockey called?” is The goaltender.",
+      "isTrue": true,
+      "explanation": "The goaltender, also called a goalie, defends the net.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t270",
+      "category": "Technology & Coding",
+      "prompt": "What does JSON commonly represent?",
+      "answer": "Structured data",
+      "statement": "The answer to “What does JSON commonly represent?” is Source code.",
+      "isTrue": false,
+      "explanation": "JSON is a text format for representing structured values such as objects, arrays, strings, and numbers.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t271",
+      "category": "Art & Culture",
+      "prompt": "What is a surface used to mix paint colors called?",
+      "answer": "A palette",
+      "statement": "The answer to “What is a surface used to mix paint colors called?” is A palette.",
+      "isTrue": true,
+      "explanation": "A palette is a surface or container on which artists arrange and mix paints.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t272",
+      "category": "Food & Cooking",
+      "prompt": "What gives lemon juice its characteristic acidity?",
+      "answer": "Citric acid",
+      "statement": "The answer to “What gives lemon juice its characteristic acidity?” is Malic acid.",
+      "isTrue": false,
+      "explanation": "Citric acid is the main organic acid in lemons and many other citrus fruits.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t273",
+      "category": "General Knowledge",
+      "prompt": "What is the freezing point of pure water on the Celsius scale at standard pressure?",
+      "answer": "0 degrees Celsius",
+      "statement": "The answer to “What is the freezing point of pure water on the Celsius scale at standard pressure?” is 0 degrees Celsius.",
+      "isTrue": true,
+      "explanation": "Pure water freezes at 0 degrees Celsius under standard atmospheric pressure.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t274",
+      "category": "Geography",
+      "prompt": "What landform is surrounded by water on three sides?",
+      "answer": "A peninsula",
+      "statement": "The answer to “What landform is surrounded by water on three sides?” is An island.",
+      "isTrue": false,
+      "explanation": "A peninsula projects into water while remaining connected to a larger landmass.",
+      "value": 400,
+      "trap": true
+    },
+    {
+      "id": "t275",
+      "category": "History",
+      "prompt": "Which Roman leader was assassinated in 44 BCE?",
+      "answer": "Julius Caesar",
+      "statement": "The answer to “Which Roman leader was assassinated in 44 BCE?” is Julius Caesar.",
+      "isTrue": true,
+      "explanation": "Julius Caesar was killed by conspirators in Rome on the Ides of March in 44 BCE.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t276",
+      "category": "Internet & Memes",
+      "prompt": "What does encryption do to readable data?",
+      "answer": "Transforms it so a key is needed to read it",
+      "statement": "The answer to “What does encryption do to readable data?” is Compresses data to save space.",
+      "isTrue": false,
+      "explanation": "Encryption makes data unintelligible to people who do not have the appropriate key.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t277",
+      "category": "Language & Words",
+      "prompt": "What is a category of literary works called?",
+      "answer": "A genre",
+      "statement": "The answer to “What is a category of literary works called?” is A genre.",
+      "isTrue": true,
+      "explanation": "Genre groups works by shared form, subject, style, or conventions.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t278",
+      "category": "Math & Logic",
+      "prompt": "What number comes next in the Fibonacci sequence: 0, 1, 1, 2, 3, ...?",
+      "answer": "5",
+      "statement": "The answer to “What number comes next in the Fibonacci sequence: 0, 1, 1, 2, 3, ...?” is 4.",
+      "isTrue": false,
+      "explanation": "Each Fibonacci number is the sum of the two before it, so 2 + 3 = 5.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t279",
+      "category": "Movies & Music",
+      "prompt": "Which clef is commonly used for lower-pitched notes?",
+      "answer": "Bass clef",
+      "statement": "The answer to “Which clef is commonly used for lower-pitched notes?” is Bass clef.",
+      "isTrue": true,
+      "explanation": "The bass clef is commonly used for lower-pitched instruments and voices.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t280",
+      "category": "Nature & Animals",
+      "prompt": "Which neotropical mammal is famous for moving slowly and hanging upside down in trees?",
+      "answer": "The sloth",
+      "statement": "The answer to “Which neotropical mammal is famous for moving slowly and hanging upside down in trees?” is The koala.",
+      "isTrue": false,
+      "explanation": "Sloths are arboreal mammals with slow metabolisms and specialized curved claws.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t281",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "How many corners does a cube have?",
+      "answer": "Eight",
+      "statement": "The answer to “How many corners does a cube have?” is Eight.",
+      "isTrue": true,
+      "explanation": "A cube has eight vertices, commonly called corners.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t282",
+      "category": "Science",
+      "prompt": "What change turns liquid water into water vapor?",
+      "answer": "Evaporation",
+      "statement": "The answer to “What change turns liquid water into water vapor?” is Condensation.",
+      "isTrue": false,
+      "explanation": "Evaporation moves water from a liquid surface into the atmosphere as vapor.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t283",
+      "category": "Space",
+      "prompt": "Between which two planets is the main asteroid belt?",
+      "answer": "Mars and Jupiter",
+      "statement": "The answer to “Between which two planets is the main asteroid belt?” is Mars and Jupiter.",
+      "isTrue": true,
+      "explanation": "Most main-belt asteroids orbit the Sun between the paths of Mars and Jupiter.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t284",
+      "category": "Sports",
+      "prompt": "What is the shortest standard outdoor sprint distance at major athletics meets?",
+      "answer": "100 meters",
+      "statement": "The answer to “What is the shortest standard outdoor sprint distance at major athletics meets?” is 60 meters.",
+      "isTrue": false,
+      "explanation": "The 100-meter dash is a premier short sprint event in track and field.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t285",
+      "category": "Technology & Coding",
+      "prompt": "What does API stand for?",
+      "answer": "Application programming interface",
+      "statement": "The answer to “What does API stand for?” is Application programming interface.",
+      "isTrue": true,
+      "explanation": "An API defines how software components can communicate and use one another's services.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t286",
+      "category": "Art & Culture",
+      "prompt": "Which process creates multiple images by transferring ink from a prepared surface?",
+      "answer": "Printmaking",
+      "statement": "The answer to “Which process creates multiple images by transferring ink from a prepared surface?” is Photography.",
+      "isTrue": false,
+      "explanation": "Printmaking includes techniques such as etching, woodcut, and lithography.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t287",
+      "category": "Food & Cooking",
+      "prompt": "Why can food cook faster in a pressure cooker?",
+      "answer": "Higher pressure raises water's boiling point",
+      "statement": "The answer to “Why can food cook faster in a pressure cooker?” is Higher pressure raises water's boiling point.",
+      "isTrue": true,
+      "explanation": "Higher pressure lets water and steam reach temperatures above the normal boiling point.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t288",
+      "category": "General Knowledge",
+      "prompt": "What polygon has six sides?",
+      "answer": "A hexagon",
+      "statement": "The answer to “What polygon has six sides?” is A pentagon.",
+      "isTrue": false,
+      "explanation": "A hexagon has six sides; the prefix hexa- means six.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t289",
+      "category": "Geography",
+      "prompt": "Which ocean borders the east coast of the United States?",
+      "answer": "The Atlantic Ocean",
+      "statement": "The answer to “Which ocean borders the east coast of the United States?” is The Atlantic Ocean.",
+      "isTrue": true,
+      "explanation": "The Atlantic lies between the Americas and Europe and Africa.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t290",
+      "category": "History",
+      "prompt": "What was the Silk Road?",
+      "answer": "A network of trade routes",
+      "statement": "The answer to “What was the Silk Road?” is A single military road.",
+      "isTrue": false,
+      "explanation": "The Silk Road connected communities across Eurasia through overlapping trade routes.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t291",
+      "category": "Internet & Memes",
+      "prompt": "When a private window closes, what does private browsing mainly avoid saving in the browser's local history?",
+      "answer": "A record of visited pages",
+      "statement": "The answer to “When a private window closes, what does private browsing mainly avoid saving in the browser's local history?” is A record of visited pages.",
+      "isTrue": true,
+      "explanation": "Private browsing mainly limits local history and session data; websites and network operators may still identify activity.",
+      "value": 100,
+      "trap": true
+    },
+    {
+      "id": "t292",
+      "category": "Language & Words",
+      "prompt": "What is the voice that tells a story called?",
+      "answer": "The narrator",
+      "statement": "The answer to “What is the voice that tells a story called?” is The protagonist.",
+      "isTrue": false,
+      "explanation": "A narrator is the voice or character through which a story is told.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t293",
+      "category": "Math & Logic",
+      "prompt": "How many meters are in one kilometer?",
+      "answer": "1,000",
+      "statement": "The answer to “How many meters are in one kilometer?” is 1,000.",
+      "isTrue": true,
+      "explanation": "The metric prefix kilo- means one thousand, so a kilometer is 1,000 meters.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t294",
+      "category": "Movies & Music",
+      "prompt": "What does crescendo mean?",
+      "answer": "Gradually getting louder",
+      "statement": "The answer to “What does crescendo mean?” is Gradually getting softer.",
+      "isTrue": false,
+      "explanation": "A crescendo is a gradual increase in loudness.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t295",
+      "category": "Nature & Animals",
+      "prompt": "How many neck vertebrae do giraffes usually have?",
+      "answer": "Seven",
+      "statement": "The answer to “How many neck vertebrae do giraffes usually have?” is Seven.",
+      "isTrue": true,
+      "explanation": "Like most mammals, giraffes typically have seven cervical vertebrae, although each is very long.",
+      "value": 500,
+      "trap": false
+    },
+    {
+      "id": "t296",
+      "category": "Riddles & Brain Teasers",
+      "prompt": "If three pairs of socks are six socks, how many socks are in five pairs?",
+      "answer": "10",
+      "statement": "The answer to “If three pairs of socks are six socks, how many socks are in five pairs?” is 5.",
+      "isTrue": false,
+      "explanation": "Each pair contains two socks, so five pairs contain ten socks.",
+      "value": 100,
+      "trap": false
+    },
+    {
+      "id": "t297",
+      "category": "Science",
+      "prompt": "Which atmospheric gas layer absorbs much of the Sun's ultraviolet radiation?",
+      "answer": "The ozone layer",
+      "statement": "The answer to “Which atmospheric gas layer absorbs much of the Sun's ultraviolet radiation?” is The ozone layer.",
+      "isTrue": true,
+      "explanation": "Ozone in the stratosphere absorbs much of the Sun's harmful ultraviolet radiation.",
+      "value": 200,
+      "trap": false
+    },
+    {
+      "id": "t298",
+      "category": "Space",
+      "prompt": "Which famous dwarf planet lies beyond Neptune?",
+      "answer": "Pluto",
+      "statement": "The answer to “Which famous dwarf planet lies beyond Neptune?” is Eris.",
+      "isTrue": false,
+      "explanation": "Pluto is a dwarf planet in the Kuiper belt beyond Neptune's orbit.",
+      "value": 300,
+      "trap": false
+    },
+    {
+      "id": "t299",
+      "category": "Sports",
+      "prompt": "What object do runners pass to a teammate in a relay?",
+      "answer": "A baton",
+      "statement": "The answer to “What object do runners pass to a teammate in a relay?” is A baton.",
+      "isTrue": true,
+      "explanation": "Relay runners pass a baton to the next runner within a designated exchange zone.",
+      "value": 400,
+      "trap": false
+    },
+    {
+      "id": "t300",
+      "category": "Technology & Coding",
+      "prompt": "Which language is commonly used to query relational databases?",
+      "answer": "SQL",
+      "statement": "The answer to “Which language is commonly used to query relational databases?” is Python.",
+      "isTrue": false,
+      "explanation": "SQL is used to define, query, and manipulate data in relational databases.",
+      "value": 500,
+      "trap": false
+    }
+  ]
+}

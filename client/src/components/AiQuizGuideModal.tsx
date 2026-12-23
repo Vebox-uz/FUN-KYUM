@@ -1,11 +1,11 @@
-import { useEffect, useId, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { createPortal } from 'react-dom';
 import promptEn from '../../../docs/AI_QUIZ_PROMPT.md?raw';
 import promptUz from '../../../docs/AI_QUIZ_PROMPT_UZ.md?raw';
 import { parseImportedQuizJson, SAMPLE_IMPORT_QUIZ, type ImportResult } from '../lib/quizImport';
 import type { QuizDraft } from '../types';
 import { Icon } from './Icon';
-import { Button, OptionBadge } from './UI';
+import { Button, OptionBadge, useModalBehavior, useRouteModal } from './UI';
 import { useI18n } from '../i18n/useI18n';
 
 export type AiGuideTab = 'guide' | 'prompt' | 'import';
@@ -130,14 +130,19 @@ export default function AiQuizGuideModal({
   initialTab = 'guide',
   currentDraft,
   onApplyImport,
-  onClose
+  onClose: onCloseProp,
+  open = true
 }: {
   initialTab?: AiGuideTab;
   currentDraft: QuizDraft;
   onApplyImport: (result: ImportResult) => void;
   onClose: () => void;
+  open?: boolean;
 }) {
   const { t } = useI18n();
+  const { close: onClose, open: visible } = useRouteModal('ai-guide', open, onCloseProp);
+  const panelRef = useRef<HTMLElement>(null);
+  useModalBehavior({ open: visible, onClose, panelRef });
   const fileInputId = useId();
   const [tab, setTab] = useState<AiGuideTab>(initialTab);
   const [promptLang, setPromptLang] = useState<'en' | 'uz'>('en');
@@ -151,18 +156,11 @@ export default function AiQuizGuideModal({
   const activePrompt = promptLang === 'en' ? promptEn : promptUz;
   const activeFilename = promptLang === 'en' ? 'quizblast-ai-prompt.md' : 'quizblast-ai-prompt-uz.md';
 
+  // The editor keeps this component mounted for direct modal URLs. Sync the
+  // requested tab on each opening without resetting it while the user browses.
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
+    if (visible) setTab(initialTab);
+  }, [visible, initialTab]);
 
   useEffect(() => {
     const trimmed = rawJson.trim();
@@ -237,10 +235,14 @@ export default function AiQuizGuideModal({
     }
   };
 
+  if (!visible) return null;
+
   const modal = (
     <div className="modal-backdrop ai-modal-backdrop" role="presentation" onClick={onClose}>
       <section
+        ref={panelRef}
         className="ai-guide-modal"
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ai-guide-title"

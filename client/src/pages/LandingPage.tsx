@@ -30,7 +30,7 @@ export default function LandingPage() {
       <div className="hero-copy"><div className="hero-kicker"><span className="kicker-mark"><BrandMark size={19}/></span> {t('THE ROOM IS YOURS')} <span className="kicker-line"/></div>
         <h1>{t('Less lecture.')}<br/><span>{t('More “wait,')}</span><br/><em>{t('what was that?”')}</em></h1>
         <p>{t('Make a quiz, throw it on the big screen, and let everyone jump in. No downloads. No awkward warm-up.')}</p>
-        <div className="hero-actions"><Link to="/discover"><Button>{t('Explore quizzes')} <Icon name="arrow"/></Button></Link><Link to="/create" className="text-action">{t('Build your own')} <Icon name="arrow" size={16}/></Link></div>
+        <div className="hero-actions"><Link to="/discover"><Button>{t('Explore quizzes')} <Icon name="arrow"/></Button></Link><Link to="/join"><Button variant="secondary">{t('nav.join')} <Icon name="arrow" size={16}/></Button></Link><Link to="/create" className="text-action">{t('Build your own')} <Icon name="arrow" size={16}/></Link></div>
         <div className="hero-proof"><div className="proof-dots"><i/><i/><i/><i/></div><span><strong>{t('One room.')}</strong> {t('Everyone in.')}</span><span className="proof-rule"/><span>{t('No account to play')}</span></div>
       </div>
       <div className="hero-visual" aria-label={t('Join a QuizBlast game')}>
@@ -41,6 +41,7 @@ export default function LandingPage() {
           <div className="mini-answers"><span className="mini-option coral"><i>▲</i></span><span className="mini-option teal"><i>◆</i></span><span className="mini-option yellow"><i>●</i></span><span className="mini-option blue"><i>■</i></span></div>
           <form className="join-form" onSubmit={submit}><label htmlFor="home-pin">{t('ENTER GAME PIN')}</label><div className="pin-input-wrap"><input id="home-pin" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="[0-9]{6}" placeholder={t('6-digit code')} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 6))}/><button type="submit" aria-label={t('Join game')} disabled={pin.length !== 6}><Icon name="arrow"/></button></div><span className="join-hint">{t('Got a code? Your seat is waiting.')}</span>
             <button type="button" className="hero-scan-button" onClick={() => setScanOpen(true)}><Icon name="qr" size={16}/> {t('join.scan')}</button>
+            <Link to="/join" className="hero-join-page-link">{t('nav.join')} <Icon name="arrow" size={14}/></Link>
           </form>
         </div>
         <div className="hero-sticker sticker-right"><span className="sticker-spark">✳</span> {t('GOOD')}<br/>{t('ENERGY')}</div>

@@ -1,5 +1,6 @@
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { forwardRef, useCallback, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { Quiz } from '../types';
 import { audio } from '../lib/audio';
 import { getQuizArtwork } from '../data/demoArtwork';
@@ -13,8 +14,201 @@ export function Button({ children, variant = 'primary', className = '', onClick,
   return <button className={`button button-${variant} ${className}`} disabled={disabled} onClick={(event) => { if (!disabled) audio.play('click'); onClick?.(event); }} {...props}>{children}</button>;
 }
 
-export function PageTitle({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description?: string; action?: ReactNode }) {
-  return <div className="page-title"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{action && <div className="page-title-action">{action}</div>}</div>;
+export function Container({ children, narrow = false, className = '', ...props }: HTMLAttributes<HTMLDivElement> & { narrow?: boolean }) {
+  return <div className={`container ${narrow ? 'container-narrow' : ''} ${className}`.trim()} {...props}>{children}</div>;
+}
+
+export function Card({ children, className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div className={`card ${className}`.trim()} {...props}>{children}</div>;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className = '', ...props }, ref) {
+  return <input ref={ref} className={`input ${className}`.trim()} {...props}/>;
+});
+
+export function PageHeader({ eyebrow, title, description, action }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode }) {
+  return <header className="page-title"><div>{eyebrow && <p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description && <p className="page-description">{description}</p>}</div>{action && <div className="page-title-action">{action}</div>}</header>;
+}
+
+// Eski sahifalar uchun Moslashuv: PageTitle = PageHeader.
+export function PageTitle(props: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; action?: ReactNode }) {
+  return <PageHeader {...props}/>;
+}
+
+type ModalProps = {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+type DialogRef = { current: HTMLElement | null };
+
+let modalLockCount = 0;
+let overflowBeforeModal = '';
+
+function lockModalScroll() {
+  if (modalLockCount === 0) overflowBeforeModal = document.body.style.overflow;
+  modalLockCount += 1;
+  document.body.style.overflow = 'hidden';
+  return () => {
+    modalLockCount = Math.max(0, modalLockCount - 1);
+    if (modalLockCount === 0) document.body.style.overflow = overflowBeforeModal;
+  };
+}
+
+// Shared by the portal dialog and the older specialized dialogs. Keeping this
+// in one place makes focus restoration and scroll locking consistent on Back,
+// Escape, backdrop clicks, and unmounts.
+export function useModalBehavior({ open, onClose, panelRef, initialFocusRef }: {
+  open: boolean;
+  onClose: () => void;
+  panelRef: DialogRef;
+  initialFocusRef?: DialogRef;
+}) {
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const unlock = lockModalScroll();
+    const panel = panelRef.current;
+    const focusable = () => Array.from(panel?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+    ) ?? []).filter((element) => !element.closest('[hidden]') && element.getAttribute('aria-hidden') !== 'true');
+    const explicitFocus = panel?.querySelector<HTMLElement>('[data-autofocus="true"]');
+    const first = initialFocusRef?.current ?? explicitFocus ?? panel?.querySelector<HTMLElement>('.modal-close') ?? focusable()[0] ?? panel;
+    first?.focus({ preventScroll: true });
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closeRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) {
+        event.preventDefault();
+        panel?.focus();
+        return;
+      }
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      const active = document.activeElement;
+      if (!panel?.contains(active) || active === panel) {
+        event.preventDefault();
+        (event.shiftKey ? lastItem : firstItem).focus();
+      } else if (event.shiftKey && active === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && active === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      unlock();
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [open, panelRef, initialFocusRef]);
+}
+
+export function Modal({ open, onClose, title, description, children, className = '' }: ModalProps) {
+  const { t } = useI18n();
+  const titleId = useId();
+  const descriptionId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useModalBehavior({ open, onClose, panelRef });
+
+  if (!open || typeof document === 'undefined') return null;
+  return createPortal(
+    <div className="modal-backdrop" role="presentation" onClick={() => closeRef.current()}>
+      <section ref={panelRef} className={`modal-panel confirm-modal ${className}`.trim()} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} tabIndex={-1} onClick={(event) => event.stopPropagation()}>
+        <header className="modal-header">
+          <div><h2 id={titleId}>{title}</h2>{description && <p id={descriptionId}>{description}</p>}</div>
+          <button type="button" className="icon-button modal-close" onClick={() => closeRef.current()} aria-label={t('common.close')}><Icon name="close" size={20}/></button>
+        </header>
+        <div className="modal-body">{children}</div>
+      </section>
+    </div>, document.body
+  );
+}
+
+type RouteModalProps = Omit<ModalProps, 'children'> & {
+  route: string;
+  children: ReactNode | ((close: () => void) => ReactNode);
+};
+
+// The query string is a history entry, not a second source of truth for the
+// page. A trigger pushes it; Back clears it and calls onClose. A directly
+// loaded ?modal= URL is closed with replace, so closing never navigates away.
+export function useRouteModal(route: string, open: boolean, onClose: () => void) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const routed = searchParams.get('modal') === route;
+  const pushed = useRef(false);
+  const dismissed = useRef(false);
+  const wasRouted = useRef(routed);
+  const closeCallback = useRef(onClose);
+  const searchParamsRef = useRef(searchParams);
+  const setSearchParamsRef = useRef(setSearchParams);
+  const navigateRef = useRef(navigate);
+  const routedRef = useRef(routed);
+  closeCallback.current = onClose;
+  searchParamsRef.current = searchParams;
+  setSearchParamsRef.current = setSearchParams;
+  navigateRef.current = navigate;
+  routedRef.current = routed;
+
+  const closedByBack = wasRouted.current && !routed && open;
+  const visible = !dismissed.current && !closedByBack && (open || routed);
+
+  useEffect(() => {
+    if (!open && !routed) dismissed.current = false;
+    const backClosed = wasRouted.current && !routed;
+    if (open && !routed && !backClosed && !dismissed.current) {
+      const next = new URLSearchParams(searchParamsRef.current);
+      next.set('modal', route);
+      pushed.current = true;
+      setSearchParamsRef.current(next);
+    }
+    if (backClosed && open) {
+      dismissed.current = true;
+      pushed.current = false;
+      closeCallback.current();
+    }
+    wasRouted.current = routed;
+  }, [open, routed, route]);
+
+  const close = useCallback(() => {
+    dismissed.current = true;
+    closeCallback.current();
+    if (!routedRef.current) return;
+    if (pushed.current) {
+      pushed.current = false;
+      navigateRef.current(-1);
+      return;
+    }
+    const next = new URLSearchParams(searchParamsRef.current);
+    next.delete('modal');
+    setSearchParamsRef.current(next, { replace: true });
+  }, []);
+
+  return { close, routed, open: visible };
+}
+
+export function RouteModal({ route, open, onClose, children, ...props }: RouteModalProps) {
+  const { close, open: visible } = useRouteModal(route, open, onClose);
+  return <Modal {...props} open={visible} onClose={close}>{typeof children === 'function' ? children(close) : children}</Modal>;
 }
 
 export function QuizCard({ quiz, compact = false }: { quiz: Quiz; compact?: boolean }) {

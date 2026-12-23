@@ -56,6 +56,9 @@ describe('Cloudflare Worker API proxy', () => {
         'content-type': 'application/json',
         authorization: 'Bearer abc',
         'cf-connecting-ip': '1.2.3.4',
+        'cf-ipcountry': 'UZ',
+        'cf-ipcity': 'Tashkent',
+        'cf-latitude': '41.3111',
         'x-forwarded-for': '5.6.7.8',
       },
       body: JSON.stringify({ email: 'a@example.com', password: 'secret-password' }),
@@ -74,6 +77,9 @@ describe('Cloudflare Worker API proxy', () => {
     expect(forwarded.headers.get('authorization')).toBe('Bearer abc');
     expect(forwarded.headers.get('host')).toBeNull();
     expect(forwarded.headers.get('cf-connecting-ip')).toBeNull();
+    expect(forwarded.headers.get('cf-ipcountry')).toBeNull();
+    expect(forwarded.headers.get('cf-ipcity')).toBeNull();
+    expect(forwarded.headers.get('cf-latitude')).toBeNull();
     expect(forwarded.headers.get('x-forwarded-for')).toBeNull();
     expect(await forwarded.text()).toBe(JSON.stringify({ email: 'a@example.com', password: 'secret-password' }));
   });

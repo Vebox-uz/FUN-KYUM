@@ -95,7 +95,6 @@ pub fn code_for_message(message: &str) -> Option<&'static str> {
         "Quiz cover thumbnails must use a valid public HTTPS image URL." => "cover_thumb_url_invalid",
         "Quiz title, description, or question count is outside allowed limits." => "quiz_limits_invalid",
         "Search text is too long." => "search_too_long",
-        "Share a location or an address to save it." => "location_missing",
         "Student name must be 2–60 characters." => "student_name_invalid",
         "That nickname is already in this room. Try a small variation." => "nickname_taken",
         "That reaction is not available." => "reaction_unavailable",

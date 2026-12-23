@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { api } from '../lib/api';
 import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, isValidPublicImageUrl, pickPreviewVariant, revokePreviewUrl, uploadImage } from '../lib/images';
@@ -12,7 +12,7 @@ import { Icon } from '../components/Icon';
 import { CustomSelect, type SelectOption } from '../components/CustomSelect';
 import { ImageDropZone, ProgressiveImage } from '../components/Media';
 import { getBackgroundMeta, getCategoryColor, ThemeArt, ThemeSwatch } from '../components/ThemePreview';
-import { Button, OptionBadge, PageTitle } from '../components/UI';
+import { Button, OptionBadge, PageTitle, RouteModal } from '../components/UI';
 import type { AiGuideTab } from '../components/AiQuizGuideModal';
 import type { Difficulty, QuestionOption, QuestionType, Quiz, QuizDraft, QuizQuestion } from '../types';
 import { useI18n, type Translate } from '../i18n/useI18n';
@@ -186,6 +186,8 @@ export default function EditorPage() {
   const pointsOptions = useMemo(() => buildPointsOptions(t), [t]);
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const deleteRoute = new URLSearchParams(location.search).get('modal') === 'delete-quiz';
   const textSize = usePreferences((state) => state.textSize);
   const stepTextSize = usePreferences((state) => state.stepTextSize);
   const [draft, setDraft] = useState<QuizDraft>(() => loadDraft(`quizblast:draft:${id ?? 'new'}`));
@@ -214,6 +216,7 @@ export default function EditorPage() {
   } | null>(null);
   const [questionImageMeta, setQuestionImageMeta] = useState<Record<string, string>>({});
   const { data: existing } = useSWR<Quiz>(id ? `/quizzes/${id}` : null, () => api.quiz(id!), { revalidateOnFocus: false });
+  const deleteTarget = quizToDelete ?? existing ?? null;
   useEffect(() => {
     if (existing) {
       const local = loadDraft(`quizblast:draft:${id}`);
@@ -793,16 +796,26 @@ export default function EditorPage() {
       {error && <p className="form-error editor-error" role="alert">{error}</p>}
       <div className="editor-savebar"><span><Icon name="lock" size={16}/> {draft.visibility === 'public' ? t('This quiz will be visible in Discover.') : draft.visibility === 'unlisted' ? t('Anyone with the link can play this quiz.') : t('Drafts are private unless you publish them.')}</span><div>{id && <Button type="button" variant="danger" onClick={() => setQuizToDelete(existing ?? null)}>{t('Delete quiz')}</Button>}<Button disabled={busy}>{busy ? t('Saving…') : id ? t('Save changes') : t('Save quiz')} <Icon name="arrow" size={17}/></Button></div></div>
     </form>
-    {quizToDelete && <div className="modal-backdrop" role="presentation" onClick={() => setQuizToDelete(null)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">{t('ONE LAST CHECK')}</span><h2 id="delete-title">{t('Delete “')}{quizToDelete.title}”?</h2><p>{t('This removes the quiz and its questions. The action cannot be undone.')}</p><div><Button type="button" variant="secondary" onClick={() => setQuizToDelete(null)}>{t('Keep quiz')}</Button><Button type="button" variant="danger" onClick={() => void deleteQuiz()}>{t('Delete permanently')}</Button></div></section></div>}
+    {id && (quizToDelete || deleteRoute) && <RouteModal
+      open={Boolean(quizToDelete)}
+      route="delete-quiz"
+      onClose={() => setQuizToDelete(null)}
+      title={deleteTarget ? <>{t('Delete “')}{deleteTarget.title}”?</> : t('Delete quiz')}
+      description={t('This removes the quiz and its questions. The action cannot be undone.')}
+      >
+      {(close) => <div className="modal-actions">
+        <Button type="button" variant="secondary" onClick={close}>{t('Keep quiz')}</Button>
+        <Button type="button" variant="danger" disabled={!existing || busy} onClick={() => void deleteQuiz()}>{t('Delete permanently')}</Button>
+      </div>}
+    </RouteModal>}
     <Suspense fallback={null}>
-      {aiGuideTab && (
-        <AiQuizGuideModal
-          initialTab={aiGuideTab}
-          currentDraft={draft}
-          onApplyImport={applyImportResult}
-          onClose={() => setAiGuideTab(null)}
-        />
-      )}
+      <AiQuizGuideModal
+        open={Boolean(aiGuideTab)}
+        initialTab={aiGuideTab ?? 'guide'}
+        currentDraft={draft}
+        onApplyImport={applyImportResult}
+        onClose={() => setAiGuideTab(null)}
+      />
     </Suspense>
   </div>;
 }

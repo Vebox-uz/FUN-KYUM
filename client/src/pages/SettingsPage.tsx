@@ -165,9 +165,6 @@ export default function SettingsPage() {
           </span>
         </div>
         <p className="settings-card-lede">{t('settings.languageHint')}</p>
-        <p className="field-hint language-pack-note">
-          <Icon name="globe" size={14} /> {t('English is built in. Every other language is downloaded once from the server and cached on this device, so the app starts lighter.')}
-        </p>
         <div className="language-choice-grid" role="radiogroup" aria-labelledby="language-heading">
           {LOCALES.map((option) => {
             const active = locale === option.id;
@@ -175,16 +172,14 @@ export default function SettingsPage() {
             const loadingThis = packStatus === 'loading' || (active && packState.loading);
             const failed = packStatus === 'error' && active;
             const note = option.id === 'en'
-              ? t('Built into the app')
+              ? ''
               : loadingThis
                 ? t('Downloading language…')
-                : packStatus === 'cached'
+                : packStatus === 'cached' || packStatus === 'ready'
                   ? t('Saved on this device')
-                  : packStatus === 'ready'
-                    ? t('Downloaded and saved on this device')
-                    : failed
-                      ? t('Could not download. Check your connection.')
-                      : t('Downloaded on demand from the server');
+                  : failed
+                    ? t('Could not download. Check your connection.')
+                    : '';
             return (
               <button
                 key={option.id}
@@ -199,7 +194,7 @@ export default function SettingsPage() {
                 <span className="language-copy">
                   <strong>{t(option.label)}</strong>
                   <span>{option.english} · {option.region}</span>
-                  <span className="language-pack-status">{note}</span>
+                  {note && <span className="language-pack-status">{note}</span>}
                 </span>
                 {loadingThis
                   ? <span className="language-pack-spinner" aria-hidden="true" />
@@ -396,13 +391,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="sound-cache-bar">
-            <div className="sound-cache-info">
-              <Icon name="info" size={16} />
-              <span>
-                <strong>{sound.cachedCount} {t('of')} {sound.totalCount}</strong> {t('audio files cached on this device. Each file is downloaded once and reused across games.')}
-              </span>
-            </div>
+          <div className="sound-cache-bar sound-download-bar">
             <Button
               type="button"
               variant="secondary"
@@ -410,7 +399,7 @@ export default function SettingsPage() {
               onClick={() => void audio.preloadAll()}
             >
               <Icon name={allCached ? 'check' : 'download'} size={16} />
-              {allCached ? t('All cached') : sound.preloading ? t('Caching…') : t('Cache all audio')}
+              {allCached ? t('Done') : sound.preloading ? t('Loading…') : t('Download')}
             </Button>
           </div>
           <p className="field-hint sound-credits">

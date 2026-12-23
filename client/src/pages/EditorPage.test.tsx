@@ -1,16 +1,23 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import EditorPage from './EditorPage';
 import { api } from '../lib/api';
 import { backgrounds } from '../data/backgrounds';
+import type { Quiz } from '../types';
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   localStorage.clear();
+  document.body.style.overflow = '';
 });
+
+function LocationProbe() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname}{location.search}</output>;
+}
 
 describe('EditorPage', () => {
   it('uses custom selects with room theme visual examples and no native <select> tags', async () => {
@@ -97,5 +104,45 @@ describe('EditorPage', () => {
     await user.click(screen.getByRole('combobox', { name: 'Answer style' }));
     await user.click(screen.getByRole('option', { name: /True or false/ }));
     expect(screen.getByAltText('Question media preview')).toHaveAttribute('src', 'https://i.ibb.co/q/slide1.webp');
+  });
+
+  it('opens a direct delete URL with the loaded quiz and cancels without deleting', async () => {
+    const user = userEvent.setup();
+    const quiz: Quiz = {
+      id: 'demo-01',
+      title: 'Solar System, Up Close',
+      description: 'A science round',
+      category: 'Science',
+      difficulty: 'easy',
+      visibility: 'public',
+      questions: [{
+        id: 'q1',
+        type: 'multiple_choice',
+        prompt: 'What is the Sun?',
+        options: [{ id: 'a', text: 'A star' }, { id: 'b', text: 'A planet' }],
+        answer: 'a',
+        timerSeconds: 20,
+        points: 'standard'
+      }],
+      likeCount: 0,
+      playCount: 0,
+      owner: { id: 'owner-1', name: 'Teacher' },
+      updatedAt: '2026-01-01T00:00:00.000Z'
+    };
+    vi.spyOn(api, 'quiz').mockResolvedValue(quiz);
+    const deleteSpy = vi.spyOn(api, 'deleteQuiz').mockResolvedValue(undefined);
+
+    render(<MemoryRouter initialEntries={['/edit/demo-01?modal=delete-quiz']}>
+      <Routes><Route path="/edit/:id" element={<><EditorPage/><LocationProbe/></>}/></Routes>
+    </MemoryRouter>);
+
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Delete “Solar System, Up Close”?');
+    expect(screen.getByRole('button', { name: 'Delete permanently' })).toBeEnabled();
+
+    await user.click(screen.getByRole('button', { name: 'Keep quiz' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByTestId('location')).toHaveTextContent('/edit/demo-01');
+    expect(deleteSpy).not.toHaveBeenCalled();
   });
 });

@@ -10,7 +10,7 @@ import { audio } from '../lib/audio';
 import { loadSeedQuizzes } from '../data/seedLibrary';
 import { isDemoQuiz } from '../data/demoArtwork';
 import type { PlayerSummary, Quiz } from '../types';
-import { Button, Countdown, CountUp, OptionBadge, RoundSettings } from '../components/UI';
+import { Button, Countdown, CountUp, OptionBadge, RoundSettings, RouteModal } from '../components/UI';
 import { CelebrationBurst } from '../components/Celebration';
 import { ProgressiveImage } from '../components/Media';
 import { usePrefetchImage } from '../lib/images';
@@ -374,6 +374,17 @@ export default function HostPage() {
       </div>
     </div>}
     {game.error && !missingHostRoom && <div className="host-error" role="status">{game.error}</div>}
-    {confirmEnd && <div className="modal-backdrop" role="presentation" onClick={() => setConfirmEnd(false)}><section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="end-title" onClick={(event) => event.stopPropagation()}><span className="eyebrow">{t('WRAP THIS UP?')}</span><h2 id="end-title">{t('End the game for everyone?')}</h2><p>{t('Players will see the final result and won’t be able to rejoin.')}</p><div><Button variant="secondary" onClick={() => setConfirmEnd(false)}>{t('Keep playing')}</Button><Button variant="danger" onClick={() => void end()}>{t('End game')}</Button></div></section></div>}
+    <RouteModal
+      open={confirmEnd}
+      route="end-game"
+      onClose={() => setConfirmEnd(false)}
+      title={t('End the game for everyone?')}
+      description={t('Players will see the final result and won’t be able to rejoin.')}
+      >
+      {(close) => <div className="modal-actions">
+        <Button variant="secondary" onClick={close}>{t('Keep playing')}</Button>
+        <Button variant="danger" onClick={() => void end()}>{t('End game')}</Button>
+      </div>}
+    </RouteModal>
   </div>;
 }

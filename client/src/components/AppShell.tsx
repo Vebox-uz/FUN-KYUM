@@ -6,7 +6,7 @@ import { initPreferences, usePreferences } from '../state/preferences';
 import { AudioControl } from './AudioControl';
 import { BrandMark, Icon } from './Icon';
 import { Avatar } from './Media';
-import { Button } from './UI';
+import { Button, Container } from './UI';
 import { useI18n } from '../i18n/useI18n';
 
 export function AppShell() {
@@ -64,6 +64,8 @@ export function AppShell() {
       <Link className="brand" to="/" aria-label={t('nav.home')}><BrandMark/><span>{t('quizblast')}<span className="brand-period">.</span></span></Link>
       <nav id="main-navigation" ref={navRef} className={`main-nav ${menuOpen ? 'nav-open' : ''}`} aria-label={t('Main navigation')}>
         <NavLink to="/discover">{t('nav.discover')}</NavLink>
+        <NavLink to="/games">{t('Games')}</NavLink>
+        <NavLink to="/join" className="join-nav-link">{t('nav.join')}</NavLink>
         <NavLink to="/create">{t('nav.create')}</NavLink>
         {user && <NavLink to="/me">{t('nav.myQuizzes')}</NavLink>}
         {user && <NavLink to="/teacher">{t('nav.teacher')}</NavLink>}
@@ -82,12 +84,12 @@ export function AppShell() {
         <button ref={menuButtonRef} type="button" className="mobile-menu icon-button" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')} aria-controls="main-navigation" aria-expanded={menuOpen}><Icon name={menuOpen ? 'close' : 'menu'}/></button>
       </div>
     </header>
-    <main id="main" className="main-content" tabIndex={-1}><Outlet/></main>
+    <main id="main" className="main-content" tabIndex={-1}><Container narrow={['/settings', '/account', '/login', '/register'].includes(location.pathname)}><Outlet/></Container></main>
     <footer className="site-footer">
       <Link className="footer-brand" to="/" aria-label={t('nav.home')}><BrandMark size={25}/> {t('QuizBlast')}</Link>
       <span>{t('footer.tagline')}</span>
       <nav className="footer-links" aria-label={t('Footer navigation')}>
-        <Link to="/discover">{t('footer.browse')}</Link><Link to="/terms">{t('footer.terms')}</Link><Link to="/privacy">{t('footer.privacy')}</Link><Link to="/cookies">{t('footer.cookies')}</Link><Link to="/community-guidelines">{t('footer.guidelines')}</Link><Link to="/settings">{t('nav.settings')}</Link>{user && <Link to="/account">{t('footer.account')}</Link>}
+        <Link to="/discover">{t('footer.browse')}</Link><Link to="/join">{t('nav.join')}</Link><Link to="/terms">{t('footer.terms')}</Link><Link to="/privacy">{t('footer.privacy')}</Link><Link to="/cookies">{t('footer.cookies')}</Link><Link to="/community-guidelines">{t('footer.guidelines')}</Link><Link to="/settings">{t('nav.settings')}</Link>{user && <Link to="/account">{t('footer.account')}</Link>}
       </nav>
       <a className="footer-vebox" href="https://vebox.uz" target="_blank" rel="noopener noreferrer" aria-label={t('footer.byVebox')}>{t('By Vebox')} <Icon name="external" size={14}/></a>
       <small>© {new Date().getFullYear()} {t('QuizBlast')}</small>
@@ -97,6 +99,8 @@ export function AppShell() {
 }
 
 export function MinimalLayout() {
+  const location = useLocation();
+  const solo = /^\/games\/[^/]+\/?$/.test(location.pathname);
   useEffect(() => { initPreferences(); }, []);
-  return <main id="main" tabIndex={-1} className="game-shell"><AudioControl/><Outlet/></main>;
+  return <main id="main" tabIndex={-1} className={`game-shell${solo ? ' game-shell-solo' : ''}`}><AudioControl/><Outlet/></main>;
 }

@@ -1,3 +1,5 @@
+mod arcade;
+mod arcade_socket;
 mod auth;
 mod classroom;
 mod client_ip;
@@ -22,6 +24,7 @@ use axum::{
 };
 use config::Config;
 use game::RoomManager;
+use arcade::ArcadeRoomManager;
 use middleware::{OriginPolicy, RateLimiter};
 use socketioxide::SocketIo;
 use sqlx::PgPool;
@@ -35,6 +38,7 @@ pub struct AppState {
     pub config: Arc<Config>,
     pub pool: PgPool,
     pub rooms: RoomManager,
+    pub arcades: ArcadeRoomManager,
     pub limits: RateLimiter,
     pub origins: OriginPolicy,
     pub http: reqwest::Client,
@@ -61,13 +65,15 @@ async fn main() -> anyhow::Result<()> {
     }
     let (socket_layer, io) = SocketIo::new_layer();
     let rooms = RoomManager::new(io.clone(), pool.clone());
+    let arcades = ArcadeRoomManager::new(io.clone(), pool.clone());
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(22))
         .user_agent("QuizBlast-API/0.1")
         .build()?;
-    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), limits: RateLimiter::default(), http: http.clone() };
+    let state = AppState { origins: OriginPolicy::new(&config.allowed_origins), config: config.clone(), pool, rooms: rooms.clone(), arcades: arcades.clone(), limits: RateLimiter::default(), http: http.clone() };
     keepalive::spawn(config.clone(), http.clone());
-    socket::register(io, state.clone());
+    socket::register(io.clone(), state.clone());
+    arcade_socket::register(io, state.clone());
     let cors = build_cors_layer(&config.allowed_origins);
     let app = Router::new()
         .route("/", get(health))
@@ -90,6 +96,7 @@ async fn main() -> anyhow::Result<()> {
     let listener = TcpListener::bind(address).await?;
     tracing::info!(%address, "QuizBlast API listening");
     tokio::spawn(async move { rooms.sweeper().await; });
+    tokio::spawn(async move { arcades.sweeper().await; });
     axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>()).with_graceful_shutdown(shutdown_signal()).await?;
     Ok(())
 }

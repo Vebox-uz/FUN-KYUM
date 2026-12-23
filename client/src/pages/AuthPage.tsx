@@ -5,7 +5,6 @@ import { useAuth } from '../state/auth';
 import { BrandMark, Icon } from '../components/Icon';
 import { Button } from '../components/UI';
 import { useI18n } from '../i18n/useI18n';
-import { syncDeviceLocation } from '../lib/device';
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { t } = useI18n();
@@ -25,8 +24,6 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     try {
       const session = isRegister ? await api.register({ displayName: displayName.trim(), email: email.trim(), password }) : await api.login({ email: email.trim(), password });
       setSession(session.user, session.accessToken);
-      // Ask the browser for an approximate location once per session; a refusal is silent.
-      void syncDeviceLocation();
       navigate(destination, { replace: true });
     } catch (cause) {
       setError(cause instanceof ApiError ? cause.message : t('The server is waking up. Please try again shortly.'));

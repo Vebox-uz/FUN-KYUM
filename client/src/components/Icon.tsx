@@ -40,8 +40,12 @@ const paths: Record<string, string> = {
   timer: 'M12 8v4l3 2M9 2h6m-3 1v3m8 8a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'
 };
 
-export function Icon({ name, size = 20, strokeWidth = 1.8, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths; size?: number; strokeWidth?: number }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...props}><path d={paths[name]} /></svg>;
+export type IconSize = 'sm' | 'md' | 'lg';
+const iconSizes: Record<IconSize, number> = { sm: 16, md: 20, lg: 24 };
+
+export function Icon({ name, size = 'md', strokeWidth = 1.8, ...props }: SVGProps<SVGSVGElement> & { name: keyof typeof paths; size?: number | IconSize; strokeWidth?: number }) {
+  const resolvedSize = typeof size === 'string' ? iconSizes[size] : size;
+  return <svg aria-hidden="true" width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...props}><path d={paths[name]} /></svg>;
 }
 
 export function BrandMark({ size = 36 }: { size?: number }) {

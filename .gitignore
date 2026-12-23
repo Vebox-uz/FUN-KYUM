@@ -17,6 +17,8 @@ coverage/
 *.log
 .DS_Store
 scripts/generated/
+audit-shots/
+.arena/
 
 # Python
 __pycache__/
