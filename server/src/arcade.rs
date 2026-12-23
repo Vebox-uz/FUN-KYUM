@@ -995,7 +995,8 @@ fn mask_word(word: &str, guessed: &HashSet<String>) -> String {
 fn scramble(word: &str) -> String {
     let mut chars: Vec<char> = word.chars().collect();
     if chars.len() < 2 { return word.to_owned(); }
-    chars.rotate_left((chars.len() / 2).max(1));
+    let rotation = (chars.len() / 2).max(1);
+    chars.rotate_left(rotation);
     if chars.iter().collect::<String>() == word { chars.reverse(); }
     chars.into_iter().collect()
 }
