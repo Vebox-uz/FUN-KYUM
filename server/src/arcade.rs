@@ -305,7 +305,7 @@ impl ArcadeRoomManager {
             return Err(AppError::Conflict("This session is already in a game.".into()));
         }
         let same_name = room.players.iter().find(|(_, player)| player.nickname.to_lowercase() == normalized).map(|(key, player)| (key.clone(), player.connected));
-        if same_name.is_some_and(|(_, connected)| connected) { return Err(AppError::Conflict("That nickname is already in this room. Try a small variation.".into())); }
+        if same_name.as_ref().is_some_and(|(_, connected)| *connected) { return Err(AppError::Conflict("That nickname is already in this room. Try a small variation.".into())); }
         if same_name.is_none() && room.players.len() >= MAX_PLAYERS { return Err(AppError::Conflict("This room has reached its 200-player limit.".into())); }
         let (id, token, reclaimed) = match same_name {
             Some((existing_id, false)) => {
@@ -436,7 +436,7 @@ impl ArcadeRoomManager {
                 if room.phase == Phase::Question && all_answered(&room) { self.finalize_standard(&mut room); }
             }
             HostCommand::End => {
-                if room.phase == Phase::Closed { return Err(AppError::Conflict("The room is already closed.")); }
+                if room.phase == Phase::Closed { return Err(AppError::Conflict("The room is already closed.".into())); }
                 room.generation = room.generation.wrapping_add(1); room.ends_at_ms = None;
                 if room.started_at.is_some() && room.phase != Phase::Podium { self.show_podium(&mut room); }
                 else { room.phase = Phase::Closed; room.closed_at = Some(Utc::now()); }
@@ -555,7 +555,7 @@ impl ArcadeRoomManager {
                         self.timeout_room(&mut room);
                     }
                     if room.phase == Phase::Lobby {
-                        let grace = chrono::Duration::from_secs(45);
+                        let grace = chrono::Duration::seconds(45);
                         room.players.retain(|_, player| player.connected || player.disconnected_at.is_none_or(|at| now - at < grace));
                         let valid_ids: HashSet<String> = room.players.keys().cloned().collect();
                         room.player_order.retain(|id| valid_ids.contains(id));
