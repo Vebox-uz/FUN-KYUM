@@ -32,6 +32,7 @@ class _EchoHttpHandler(BaseHTTPRequestHandler):
                 "path": self.path,
                 "body": body.decode("utf-8"),
                 "client_ip": self.headers.get("CF-Connecting-IP"),
+                "country": self.headers.get("CF-IPCountry"),
                 "forwarded_for": self.headers.get("X-Forwarded-For"),
                 "spoofed_header": self.headers.get("X-Drop-Me"),
                 "origin": self.headers.get("Origin"),
@@ -74,6 +75,7 @@ class _WebSocketEchoServer:
         self.observed_headers.append(
             {
                 "client_ip": socket.request_headers.get("CF-Connecting-IP"),
+                "country": socket.request_headers.get("CF-IPCountry"),
                 "forwarded_for": socket.request_headers.get("X-Forwarded-For"),
                 "origin": socket.request_headers.get("Origin"),
             }
@@ -134,6 +136,9 @@ class SpaceAppTests(unittest.TestCase):
                 "Origin": "https://quiz.example.com",
                 "X-Forwarded-For": "203.0.113.20, 1.1.1.1",
                 "CF-Connecting-IP": "6.6.6.6",
+                "CF-IPCountry": "UZ",
+                "CF-IPCity": "Tashkent",
+                "CF-Latitude": "41.3111",
                 "X-Real-IP": "7.7.7.7",
                 "True-Client-IP": "8.8.8.8",
                 "Connection": "X-Drop-Me",
@@ -151,6 +156,7 @@ class SpaceAppTests(unittest.TestCase):
                 "path": "/api/v1/proxy-check?mode=test",
                 "body": "hello through the proxy",
                 "client_ip": "1.1.1.1",
+                "country": None,
                 "forwarded_for": None,
                 "spoofed_header": None,
                 "origin": "https://quiz.example.com",
@@ -263,6 +269,7 @@ class SpaceAppTests(unittest.TestCase):
                     "Origin": "https://quiz.example.com",
                     "X-Forwarded-For": "192.0.2.3, 1.1.1.1",
                     "CF-Connecting-IP": "6.6.6.6",
+                    "CF-IPCountry": "UZ",
                 },
             ) as socket:
                 socket.send_text("engine.io-test")
@@ -272,6 +279,7 @@ class SpaceAppTests(unittest.TestCase):
 
         observed = self.websocket_server.observed_headers[-1]
         self.assertEqual(observed["client_ip"], "1.1.1.1")
+        self.assertIsNone(observed["country"])
         self.assertIsNone(observed["forwarded_for"])
         self.assertEqual(observed["origin"], "https://quiz.example.com")
 
@@ -290,6 +298,8 @@ class SpaceAppTests(unittest.TestCase):
                 "query_string": b"",
                 "headers": [
                     (b"cf-connecting-ip", b"6.6.6.6"),
+                    (b"cf-ipcountry", b"UZ"),
+                    (b"cf-ipcity", b"Tashkent"),
                     (b"x-forwarded-for", b"8.8.8.8"),
                     (b"x-real-ip", b"7.7.7.7"),
                     (b"true-client-ip", b"9.9.9.9"),
@@ -301,6 +311,8 @@ class SpaceAppTests(unittest.TestCase):
         )
         names = [name.lower() for name, _ in _request_headers(request)]
         self.assertEqual(names.count(b"cf-connecting-ip"), 1)
+        self.assertNotIn(b"cf-ipcountry", names)
+        self.assertNotIn(b"cf-ipcity", names)
         self.assertNotIn(b"x-forwarded-for", names)
         self.assertNotIn(b"x-real-ip", names)
         self.assertNotIn(b"true-client-ip", names)

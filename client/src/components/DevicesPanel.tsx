@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import useSWR from 'swr';
 import { api } from '../lib/api';
-import { syncDeviceLocation } from '../lib/device';
 import { useI18n } from '../i18n/useI18n';
 import type { AccountNotification, DeviceInfo, DeviceList } from '../types';
 import { Icon } from './Icon';
 import { Button } from './UI';
-import { LocationMap } from './LocationMap';
-import { DeviceLocationModal } from './DeviceLocationModal';
-import 'leaflet/dist/leaflet.css';
 
 function formatWhen(value?: string | null): string {
   if (!value) return '';
@@ -23,11 +19,8 @@ export function DevicesPanel() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
-  const [locating, setLocating] = useState(false);
-  const [locationOpen, setLocationOpen] = useState(false);
   const devices = data?.items ?? [];
-  const currentDevice = devices.find((device) => device.current);
-  const currentIsNewest = Boolean(currentDevice?.mostRecent ?? (data?.mostRecentDeviceId && data.currentDeviceId === data.mostRecentDeviceId));
+  const currentIsNewest = Boolean(devices.find((device) => device.current)?.mostRecent ?? (data?.mostRecentDeviceId && data.currentDeviceId === data.mostRecentDeviceId));
 
   const revoke = async (device: DeviceInfo) => {
     if (busyId) return;
@@ -53,17 +46,6 @@ export function DevicesPanel() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('Could not sign out other devices.'));
     } finally { setBusyId(null); }
-  };
-
-  const shareLocation = async () => {
-    if (locating) return;
-    setError(''); setStatus('');
-    setLocating(true);
-    try {
-      const ok = await syncDeviceLocation();
-      if (ok) { await mutate(); setStatus(t('Location saved for this device.')); }
-      else setError(t('Location permission was not granted, or this browser cannot share a location.'));
-    } finally { setLocating(false); }
   };
 
   return (
@@ -94,7 +76,7 @@ export function DevicesPanel() {
               </strong>
               <span>{device.platform} · {device.browser}</span>
               {device.ipAddress && <span>{t('IP')} {device.ipAddress}</span>}
-              {device.approximateLocation && <span className="device-location-label"><Icon name="globe" size={13}/>{device.approximateLocation}{device.locationSource === 'ip' ? ` · ${t('IP')}` : ''}</span>}
+              {device.country && <span className="device-country-label"><Icon name="globe" size={13}/>{t('devices.country')}: {device.country}</span>}
               <span>{t('Last sign-in: {when}', { when: formatWhen(device.lastLoginAt ?? device.lastSeenAt) })}</span>
             </div>
             <div className="device-actions">
@@ -107,26 +89,11 @@ export function DevicesPanel() {
                 </Button>
               )}
             </div>
-            {device.latitude !== null && device.longitude !== null && (
-              <div className="device-map"><LocationMap latitude={device.latitude} longitude={device.longitude} label={device.label || device.platform} /></div>
-            )}
           </li>
         ))}
       </ul>
-      {currentDevice && (
-        <div className="device-actions-row">
-          <Button type="button" variant="secondary" disabled={locating} onClick={() => void shareLocation()}>
-            <Icon name="globe" size={16}/> {locating ? t('Locating…') : t('Share this device’s location')}
-          </Button>
-          <Button type="button" variant="quiet" onClick={() => setLocationOpen(true)}>
-            <Icon name="globe" size={16}/> {t('Set location on a map')}
-          </Button>
-          <span className="field-hint">{t('Optional. Used only to show where your devices signed in from, like a map in your account.')}</span>
-        </div>
-      )}
       {error && <p className="form-error" role="alert">{error}</p>}
       {status && <p className="success-message" role="status">{status}</p>}
-      <DeviceLocationModal open={locationOpen} onClose={() => setLocationOpen(false)} onSaved={() => { void mutate(); setStatus(t('Location saved for this device.')); }} />
     </section>
   );
 }

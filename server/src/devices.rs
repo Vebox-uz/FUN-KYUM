@@ -1,4 +1,4 @@
-//! Signed-in device tracking, new-device alerts and location metadata.
+//! Signed-in device tracking, new-device alerts and IP-derived country metadata.
 //!
 //! The browser keeps a random device key in `localStorage` and sends it in the
 //! `x-device-key` header. The server hashes it with `JWT_SECRET` (HMAC) so the
@@ -28,10 +28,8 @@ pub struct DeviceRow {
     pub browser: String,
     pub user_agent: String,
     pub ip_address: String,
-    pub approximate_location: String,
-    pub latitude: Option<f64>,
-    pub longitude: Option<f64>,
-    pub location_source: String,
+    /// ISO country code obtained only from a trusted edge proxy's IP header.
+    pub country: String,
     pub first_seen_at: DateTime<Utc>,
     pub last_seen_at: DateTime<Utc>,
     pub last_login_at: Option<DateTime<Utc>>,
@@ -133,10 +131,7 @@ struct DeviceDescription {
     browser: String,
     user_agent: String,
     ip: String,
-    location_label: String,
-    latitude: Option<f64>,
-    longitude: Option<f64>,
-    location_source: String,
+    country: String,
 }
 
 fn describe_device(headers: &HeaderMap, ip: String, trust_proxy_geo: bool) -> DeviceDescription {
@@ -144,26 +139,19 @@ fn describe_device(headers: &HeaderMap, ip: String, trust_proxy_geo: bool) -> De
     let payload = device_info(headers);
     let platform = text_field(payload.as_ref(), "platform", 60).unwrap_or_else(|| detect_platform(&ua));
     let browser = text_field(payload.as_ref(), "browser", 60).unwrap_or_else(|| detect_browser(&ua));
-    let geo = payload.as_ref().and_then(|value| value.get("geo"));
-    let mut latitude = geo.and_then(|value| value.get("latitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 90.0);
-    let mut longitude = geo.and_then(|value| value.get("longitude")).and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 180.0);
-    let mut location_label = text_field(geo, "label", 160).unwrap_or_default();
-    let mut location_source = if latitude.is_some() && longitude.is_some() { "gps".to_owned() } else if !location_label.is_empty() { "manual".to_owned() } else { String::new() };
-    // Only trust geo headers when the deployment has explicitly enabled trusted
-    // proxy headers and the API is private behind that proxy. Cloudflare's edge
-    // can supply an approximate city/country and coordinates without exposing
-    // the visitor's IP to a third-party lookup service.
-    if trust_proxy_geo && location_source.is_empty() {
-        let city = header_text(headers, "cf-ipcity");
-        let region = header_text(headers, "cf-region");
-        let country = header_text(headers, "cf-ipcountry");
-        location_label = [city, region, country].into_iter().flatten().collect::<Vec<_>>().join(", ");
-        latitude = header_text(headers, "cf-latitude").and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite() && value.abs() <= 90.0);
-        longitude = header_text(headers, "cf-longitude").and_then(|value| value.parse::<f64>().ok()).filter(|value| value.is_finite() && value.abs() <= 180.0);
-        if !location_label.is_empty() || (latitude.is_some() && longitude.is_some()) { location_source = "ip".to_owned(); }
-    }
+    // Never accept coordinates or a location label from the browser. A trusted
+    // Cloudflare edge can derive a country from the connecting IP, but city,
+    // region, GPS and manual map data are intentionally not persisted.
+    let country = if trust_proxy_geo {
+        header_text(headers, "cf-ipcountry")
+            .filter(|value| value.len() == 2 && value.chars().all(|c| c.is_ascii_alphabetic()) && !value.eq_ignore_ascii_case("xx"))
+            .map(|value| value.to_ascii_uppercase())
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
     let label = text_field(payload.as_ref(), "label", 80).unwrap_or_else(|| format!("{platform} · {browser}"));
-    DeviceDescription { label, platform, browser, user_agent: ua, ip, location_label, latitude, longitude, location_source }
+    DeviceDescription { label, platform, browser, user_agent: ua, ip, country }
 }
 
 /// Upserts the device row for a fresh login and writes a `new_device` notification
@@ -178,18 +166,17 @@ pub async fn record_device(state: &AppState, user_id: Uuid, headers: &HeaderMap,
         Some(row) => {
             let id: Uuid = row.try_get("id").map_err(|_| AppError::Unavailable)?;
             let revoked_at: Option<DateTime<Utc>> = row.try_get("revoked_at").map_err(|_| AppError::Unavailable)?;
-            sqlx::query("UPDATE user_devices SET label=$2,platform=$3,browser=$4,user_agent=$5,ip_address=$6,approximate_location=CASE WHEN $7<>'' THEN $7 ELSE approximate_location END,latitude=COALESCE($8,latitude),longitude=COALESCE($9,longitude),location_source=CASE WHEN $10<>'' THEN $10 ELSE location_source END,last_seen_at=$11,last_login_at=$11,revoked_at=NULL WHERE id=$12")
+            sqlx::query("UPDATE user_devices SET label=$2,platform=$3,browser=$4,user_agent=$5,ip_address=$6,country=$7,last_seen_at=$8,last_login_at=$8,revoked_at=NULL WHERE id=$9")
                 .bind(id).bind(&info.label).bind(&info.platform).bind(&info.browser).bind(&info.user_agent).bind(&info.ip)
-                .bind(&info.location_label).bind(info.latitude).bind(info.longitude).bind(&info.location_source)
-                .bind(now).bind(id)
+                .bind(&info.country).bind(now).bind(id)
                 .execute(&state.pool).await.map_err(|_| AppError::Unavailable)?;
             (id, revoked_at.is_some())
         }
         None => {
             let id = Uuid::new_v4();
-            sqlx::query("INSERT INTO user_devices(id,user_id,device_key_hash,label,platform,browser,user_agent,ip_address,approximate_location,latitude,longitude,location_source,first_seen_at,last_seen_at,last_login_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$13,$13)")
+            sqlx::query("INSERT INTO user_devices(id,user_id,device_key_hash,label,platform,browser,user_agent,ip_address,country,first_seen_at,last_seen_at,last_login_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$10,$10)")
                 .bind(id).bind(user_id).bind(&key).bind(&info.label).bind(&info.platform).bind(&info.browser).bind(&info.user_agent).bind(&info.ip)
-                .bind(&info.location_label).bind(info.latitude).bind(info.longitude).bind(&info.location_source).bind(now)
+                .bind(&info.country).bind(now)
                 .execute(&state.pool).await.map_err(|_| AppError::Unavailable)?;
             (id, true)
         }
@@ -205,7 +192,7 @@ async fn notify_new_device(state: &AppState, user_id: Uuid, device_id: Uuid, inf
         .bind(user_id).fetch_optional(&state.pool).await.unwrap_or(None);
     if enabled == Some(false) { return Ok(()); }
     let address = if info.ip.is_empty() { "unknown IP".to_owned() } else { info.ip.clone() };
-    let place = if info.location_label.is_empty() { String::new() } else { format!(" · {}", info.location_label) };
+    let place = if info.country.is_empty() { String::new() } else { format!(" · {}", info.country) };
     let body = format!("{} ({}) signed in from {}{}. If this was not you, sign it out below and change your password.", info.label, info.browser, address, place);
     sqlx::query("INSERT INTO account_notifications(user_id,kind,title,body,meta) VALUES($1,'new_device','New device signed in',$2,$3)")
         .bind(user_id)
@@ -216,8 +203,7 @@ async fn notify_new_device(state: &AppState, user_id: Uuid, device_id: Uuid, inf
             "platform": info.platform,
             "browser": info.browser,
             "ipAddress": info.ip,
-            "location": info.location_label,
-            "locationSource": info.location_source
+            "country": info.country
         }))
         .execute(&state.pool).await.map_err(|_| AppError::Unavailable)?;
     Ok(())
@@ -225,7 +211,7 @@ async fn notify_new_device(state: &AppState, user_id: Uuid, device_id: Uuid, inf
 
 pub async fn list_devices(State(state): State<AppState>, user: AuthUser, headers: HeaderMap) -> AppResult<Json<Value>> {
     let current_hash = request_device_hash(&state, user.id, &headers);
-    let rows = sqlx::query("SELECT id,label,platform,browser,user_agent,ip_address,approximate_location,latitude,longitude,location_source,first_seen_at,last_seen_at,last_login_at,revoked_at,device_key_hash FROM user_devices WHERE user_id=$1 AND revoked_at IS NULL ORDER BY COALESCE(last_login_at,last_seen_at) DESC LIMIT 50")
+    let rows = sqlx::query("SELECT id,label,platform,browser,user_agent,ip_address,country,first_seen_at,last_seen_at,last_login_at,revoked_at,device_key_hash FROM user_devices WHERE user_id=$1 AND revoked_at IS NULL ORDER BY COALESCE(last_login_at,last_seen_at) DESC LIMIT 50")
         .bind(user.id).fetch_all(&state.pool).await.map_err(|_| AppError::Unavailable)?;
     let mut devices: Vec<(DeviceRow, Vec<u8>)> = Vec::new();
     for row in rows {
@@ -238,10 +224,7 @@ pub async fn list_devices(State(state): State<AppState>, user: AuthUser, headers
             browser: row.try_get("browser").unwrap_or_default(),
             user_agent: row.try_get("user_agent").unwrap_or_default(),
             ip_address: row.try_get("ip_address").unwrap_or_default(),
-            approximate_location: row.try_get("approximate_location").unwrap_or_default(),
-            latitude: row.try_get("latitude").ok().flatten(),
-            longitude: row.try_get("longitude").ok().flatten(),
-            location_source: row.try_get("location_source").unwrap_or_default(),
+            country: row.try_get("country").unwrap_or_default(),
             first_seen_at: row.try_get("first_seen_at").map_err(|_| AppError::Unavailable)?,
             last_seen_at,
             last_login_at: row.try_get("last_login_at").ok().flatten(),
@@ -348,21 +331,6 @@ pub async fn mark_all_notifications_read(State(state): State<AppState>, user: Au
     Ok(Json(json!({ "ok": true })))
 }
 
-pub async fn update_location(State(state): State<AppState>, user: AuthUser, headers: HeaderMap, Json(payload): Json<Value>) -> AppResult<Json<Value>> {
-    let hash = request_device_hash(&state, user.id, &headers);
-    let latitude = payload.get("latitude").and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 90.0);
-    let longitude = payload.get("longitude").and_then(Value::as_f64).filter(|value| value.is_finite() && value.abs() <= 180.0);
-    let label = text_field(Some(&payload), "label", 160).unwrap_or_default();
-    let source = text_field(Some(&payload), "source", 20).unwrap_or_else(|| "gps".to_owned());
-    if latitude.is_none() && longitude.is_none() && label.is_empty() {
-        return Err(AppError::Validation("Share a location or an address to save it.".into()));
-    }
-    sqlx::query("UPDATE user_devices SET approximate_location=CASE WHEN $3<>'' THEN $3 ELSE approximate_location END,latitude=COALESCE($4,latitude),longitude=COALESCE($5,longitude),location_source=CASE WHEN $3<>'' OR $4 IS NOT NULL THEN $6 ELSE location_source END WHERE user_id=$1 AND device_key_hash=$2")
-        .bind(user.id).bind(&hash).bind(&label).bind(latitude).bind(longitude).bind(&source)
-        .execute(&state.pool).await.map_err(|_| AppError::Unavailable)?;
-    Ok(Json(json!({ "ok": true })))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -374,21 +342,20 @@ mod tests {
         assert!(sanitize_device_key(&"a".repeat(200)).is_none());
     }
     #[test]
-    fn trusted_edge_geo_headers_add_ip_approximate_location_only_when_enabled() {
+    fn trusted_edge_country_is_the_only_location_metadata() {
         let mut headers = HeaderMap::new();
         headers.insert("cf-ipcity", "Tashkent".parse().unwrap());
         headers.insert("cf-region", "Tashkent".parse().unwrap());
-        headers.insert("cf-ipcountry", "UZ".parse().unwrap());
+        headers.insert("cf-ipcountry", "uz".parse().unwrap());
         headers.insert("cf-latitude", "41.3111".parse().unwrap());
         headers.insert("cf-longitude", "69.2401".parse().unwrap());
         let ignored = describe_device(&headers, "203.0.113.1".into(), false);
-        assert!(ignored.location_label.is_empty());
-        assert!(ignored.latitude.is_none());
+        assert!(ignored.country.is_empty());
         let trusted = describe_device(&headers, "203.0.113.1".into(), true);
-        assert_eq!(trusted.location_label, "Tashkent, Tashkent, UZ");
-        assert_eq!(trusted.location_source, "ip");
-        assert_eq!(trusted.latitude, Some(41.3111));
-        assert_eq!(trusted.longitude, Some(69.2401));
+        assert_eq!(trusted.country, "UZ");
+
+        headers.insert("cf-ipcountry", "USA".parse().unwrap());
+        assert!(describe_device(&headers, "203.0.113.1".into(), true).country.is_empty());
     }
 
     #[test]

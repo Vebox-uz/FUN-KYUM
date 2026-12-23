@@ -115,10 +115,8 @@ export interface DeviceInfo {
   browser: string;
   userAgent: string;
   ipAddress: string;
-  approximateLocation: string;
-  latitude: number | null;
-  longitude: number | null;
-  locationSource: string;
+  /** ISO country code derived from the device IP by a trusted edge proxy. */
+  country: string;
   firstSeenAt: string;
   lastSeenAt: string;
   lastLoginAt: string | null;

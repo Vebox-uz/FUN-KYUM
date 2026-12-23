@@ -81,6 +81,9 @@ const DevicesPage = lazy(() => import('./pages/SecurityPages').then((module) => 
 const NotificationsPage = lazy(() => import('./pages/SecurityPages').then((module) => ({ default: module.NotificationsPage })));
 const ClassworkPage = lazy(() => import('./pages/ClassworkPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage').then((module) => ({ default: module.LegalPage })));
+const GamesPage = lazy(() => import('./pages/GamesPage'));
+const ArcadeSoloPage = lazy(() => import('./pages/ArcadeSoloPage'));
+const ArcadeLivePage = lazy(() => import('./pages/ArcadeLivePage'));
 
 function RouteLoading() { return <PageLoading/>; }
 function Root() {
@@ -93,6 +96,7 @@ const router = createBrowserRouter([
   { element: <AppShell/>, errorElement: <ErrorPage/>, children: [
     { index: true, element: routed(<LandingPage/>) },
     { path: 'discover', element: routed(<DiscoverPage/>) },
+    { path: 'games', element: routed(<GamesPage/>) },
     { path: 'quiz/:id', element: routed(<QuizPage/>) },
     { path: 'solo/:id', element: routed(<SoloPage/>) },
     { path: 'challenge/:id', element: routed(<SoloPage/>) },
@@ -116,6 +120,11 @@ const router = createBrowserRouter([
     { path: '*', element: routed(<Navigate to="/404" replace/>) }
   ]},
   { element: <MinimalLayout/>, errorElement: <ErrorPage/>, children: [
+    { path: 'games/:gameId', element: routed(<ArcadeSoloPage/>) },
+    { path: 'games/:gameId/host/new', element: routed(<ArcadeLivePage mode="host"/>) },
+    { path: 'games/:gameId/host/:roomId', element: routed(<ArcadeLivePage mode="host"/>) },
+    { path: 'games/:gameId/play', element: routed(<ArcadeLivePage mode="player"/>) },
+    { path: 'games/:gameId/play/:pin', element: routed(<ArcadeLivePage mode="player"/>) },
     { path: 'classroom/:id', element: routed(<ClassroomPage/>) },
     { path: 'play/:pin', element: routed(<PlayerPage/>) },
     { path: 'classwork/:token', element: routed(<ClassworkPage/>) },

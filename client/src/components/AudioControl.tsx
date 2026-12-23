@@ -158,7 +158,6 @@ export function AudioControl() {
           </button>
 
           <div className="audio-popover-foot">
-            <small>{t('Loaded once & cached (')}{settings.cachedCount}/{settings.totalCount}).</small>
             <Link to="/settings" onClick={() => setOpen(false)}>{t('All settings →')}</Link>
           </div>
         </section>

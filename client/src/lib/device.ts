@@ -1,4 +1,3 @@
-import { api } from './api';
 import { translate } from '../i18n/useI18n';
 import { usePreferences } from '../state/preferences';
 
@@ -59,35 +58,4 @@ export function deviceHeaders(): Record<string, string> {
     'x-device-key': getDeviceKey(),
     'x-device-info': JSON.stringify({ label: info.label, platform: info.platform, browser: info.browser })
   };
-}
-
-/**
- * After the first authenticated request we ask the browser for an approximate
- * location and attach it to the saved device. This is opt-in: the browser asks
- * once, and a refusal simply leaves the device without a location.
- */
-export async function syncDeviceLocation(): Promise<boolean> {
-  if (typeof navigator === 'undefined' || !navigator.geolocation) return false;
-  if (typeof window !== 'undefined' && !window.isSecureContext) return false;
-  try {
-    const already = sessionStorage.getItem('quizblast:geo-asked');
-    if (already === 'denied') return false;
-  } catch { /* ignore */ }
-  return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          await api.updateDeviceLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude, source: 'gps' });
-          resolve(true);
-        } catch {
-          resolve(false);
-        }
-      },
-      () => {
-        try { sessionStorage.setItem('quizblast:geo-asked', 'denied'); } catch { /* ignore */ }
-        resolve(false);
-      },
-      { enableHighAccuracy: false, timeout: 12_000, maximumAge: 600_000 }
-    );
-  });
 }

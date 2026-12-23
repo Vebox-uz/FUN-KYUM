@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import { parseScanPayload } from '../lib/scan';
 import { BrandMark, Icon } from './Icon';
-import { Button } from './UI';
+import { Button, useModalBehavior, useRouteModal } from './UI';
 
 export { extractPin } from '../lib/scan';
 
@@ -13,7 +13,7 @@ const SCAN_INTERVAL_MS = 90;
 
 export function ScanModal({
   open,
-  onClose,
+  onClose: onCloseProp,
   onDetected
 }: {
   open: boolean;
@@ -22,6 +22,7 @@ export function ScanModal({
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const { close: onClose, open: visible } = useRouteModal('scan', open, onCloseProp);
   const [state, setState] = useState<CameraState>('idle');
   const [manualPin, setManualPin] = useState('');
   const [message, setMessage] = useState('');
@@ -29,8 +30,11 @@ export function ScanModal({
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number>(0);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const detectedRef = useRef(false);
   const scanningRef = useRef(false);
+
+  useModalBehavior({ open: visible, onClose, panelRef, initialFocusRef: closeRef });
 
   const stopCamera = useCallback(() => {
     scanningRef.current = false;
@@ -158,7 +162,7 @@ export function ScanModal({
   }, [handlePayload, stopCamera]);
 
   useEffect(() => {
-    if (!open) {
+    if (!visible) {
       stopCamera();
       return;
     }
@@ -166,22 +170,10 @@ export function ScanModal({
     setState('idle');
     setMessage('');
     setManualPin('');
-    closeRef.current?.focus({ preventScroll: true });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); }
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      stopCamera();
-    };
-  }, [open, onClose, stopCamera]);
+  }, [visible, stopCamera]);
 
   useEffect(() => {
-    if (!open || state !== 'starting') return;
+    if (!visible || state !== 'starting') return;
     // If the browser never resolves getUserMedia (headless or blocked), stop waiting.
     const failsafe = window.setTimeout(() => setState((current) => (current === 'starting' ? 'unsupported' : current)), 6000);
     return () => window.clearTimeout(failsafe);
@@ -193,12 +185,14 @@ export function ScanModal({
     finish(payload.pin);
   };
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return (
     <div className="modal-backdrop scan-backdrop" role="presentation" onClick={onClose}>
       <section
+        ref={panelRef}
         className="scan-modal"
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="scan-modal-title"

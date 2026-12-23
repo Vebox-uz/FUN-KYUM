@@ -5,7 +5,7 @@ import { ACCEPTED_IMAGE_ATTR, createPreviewUrl, formatBytes, revokePreviewUrl, u
 import { useAuth } from '../state/auth';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Media';
-import { Button, PageTitle } from '../components/UI';
+import { Button, PageTitle, RouteModal } from '../components/UI';
 import { DevicesPanel, NotificationsPanel } from '../components/DevicesPanel';
 import { useI18n } from '../i18n/useI18n';
 
@@ -509,49 +509,48 @@ export default function AccountPage() {
         </Button>
       </section>
 
-      {logoutAllOpen && (
-        <div className="modal-backdrop" role="presentation" onClick={() => !dangerBusy && setLogoutAllOpen(false)}>
-          <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logout-all-title" onClick={(event) => event.stopPropagation()}>
-            <span className="eyebrow">{t('ACTIVE SESSIONS')}</span>
-            <h2 id="logout-all-title">{t('Sign out on every device?')}</h2>
-            <p>{t('All browsers and phones signed into')} <strong>{user?.email}</strong> {t('(including this one) will need to log in again.')}</p>
-            <div>
-              <Button type="button" variant="secondary" onClick={() => setLogoutAllOpen(false)} disabled={dangerBusy}>{t('Cancel')}</Button>
-              <Button type="button" onClick={() => void confirmLogoutAll()} disabled={dangerBusy}>
-                {dangerBusy ? t('Signing out…') : t('Sign out everywhere')}
-              </Button>
-            </div>
-          </section>
-        </div>
-      )}
+      <RouteModal
+        open={logoutAllOpen}
+        route="logout-all"
+        onClose={() => setLogoutAllOpen(false)}
+        title={t('Sign out on every device?')}
+        description={<>{t('All browsers and phones signed into')} <strong>{user?.email}</strong> {t('(including this one) will need to log in again.')}</>}
+      >
+        {(close) => <div className="modal-actions">
+          <Button type="button" variant="secondary" onClick={close} disabled={dangerBusy}>{t('Cancel')}</Button>
+          <Button type="button" onClick={() => void confirmLogoutAll()} disabled={dangerBusy}>
+            {dangerBusy ? t('Signing out…') : t('Sign out everywhere')}
+          </Button>
+        </div>}
+      </RouteModal>
 
-      {deleteOpen && (
-        <div className="modal-backdrop" role="presentation" onClick={() => !dangerBusy && setDeleteOpen(false)}>
-          <form className="confirm-modal stacked-form" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={(event) => event.stopPropagation()} onSubmit={(event) => void confirmDeleteAccount(event)}>
-            <div>
-              <span className="eyebrow">{t('PERMANENT ACTION')}</span>
-              <h2 id="delete-account-title">{t('Delete your account?')}</h2>
-              <p>{t('This permanently deletes')} <strong>{user?.email}</strong>{t(', your likes, and all personal quizzes you created. Type')} <strong>{t('DELETE')}</strong> {t('below to confirm.')}</p>
-            </div>
-            <label>
-              {t('Type DELETE to confirm')}
-              <input
-                value={deleteConfirm}
-                onChange={(event) => setDeleteConfirm(event.target.value)}
-                placeholder={t('DELETE')}
-                autoFocus
-                autoComplete="off"
-              />
-            </label>
-            <div className="modal-actions">
-              <Button type="button" variant="secondary" onClick={() => setDeleteOpen(false)} disabled={dangerBusy}>{t('Keep account')}</Button>
-              <Button type="submit" variant="danger" disabled={dangerBusy || deleteConfirm.trim().toUpperCase() !== 'DELETE'}>
-                {dangerBusy ? t('Deleting…') : t('Delete permanently')}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+      <RouteModal
+        open={deleteOpen}
+        route="delete-account"
+        onClose={() => setDeleteOpen(false)}
+        title={t('Delete your account?')}
+        description={<>{t('This permanently deletes')} <strong>{user?.email}</strong>{t(', your likes, and all personal quizzes you created. Type')} <strong>{t('DELETE')}</strong> {t('below to confirm.')}</>}
+      >
+        {(close) => <form className="stacked-form" onSubmit={(event) => void confirmDeleteAccount(event)}>
+          <label>
+            {t('Type DELETE to confirm')}
+            <input
+              value={deleteConfirm}
+              onChange={(event) => setDeleteConfirm(event.target.value)}
+              placeholder={t('DELETE')}
+              autoFocus
+              data-autofocus="true"
+              autoComplete="off"
+            />
+          </label>
+          <div className="modal-actions">
+            <Button type="button" variant="secondary" onClick={close} disabled={dangerBusy}>{t('Keep account')}</Button>
+            <Button type="submit" variant="danger" disabled={dangerBusy || deleteConfirm.trim().toUpperCase() !== 'DELETE'}>
+              {dangerBusy ? t('Deleting…') : t('Delete permanently')}
+            </Button>
+          </div>
+        </form>}
+      </RouteModal>
     </section>
   );
 }

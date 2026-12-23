@@ -43,7 +43,6 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   image_upload_invalid: "Invalid or oversized image upload. Maximum file size is 10 MB.",
   image_uploads_not_configured: "Image uploads are not configured on the server yet. Add IMGBB_API_KEY in the Space settings.",
   language_unsupported: "Choose a supported quiz language.",
-  location_missing: "Share a location or an address to save it.",
   multi_answer_required: "Choose one or more correct options.",
   next_not_ready: "The next question is not ready yet.",
   nickname_invalid: "Nickname must be 2–20 characters and cannot contain control characters.",

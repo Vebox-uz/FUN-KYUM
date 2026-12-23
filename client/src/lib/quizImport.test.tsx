@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -173,6 +173,13 @@ describe('AI quiz JSON import & markdown prompts', () => {
     await user.click(screen.getByRole('button', { name: /AI Prompt & Guide/i }));
     expect(await screen.findByRole('heading', { name: /Create a quiz with ChatGPT/i })).toBeInTheDocument();
     expect(screen.getByText(/All 6 supported question types/i)).toBeInTheDocument();
+
+    // Reopening through the import action must select its requested tab even
+    // though the route-aware component stays mounted while closed.
+    await user.click(screen.getByRole('button', { name: 'Close AI guide' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: /Paste or import JSON/i }));
+    expect(await screen.findByRole('tab', { name: /Import JSON/i })).toHaveAttribute('aria-selected', 'true');
 
     await user.click(screen.getByRole('tab', { name: /AI Prompt \(\.md\)/i }));
     expect(screen.getByText(/QuizBlast AI Quiz Generator Prompt/)).toBeInTheDocument();

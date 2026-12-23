@@ -51,15 +51,15 @@ afterEach(() => {
 });
 
 describe('language packs in settings', () => {
-  it('explains that non-English languages download on demand and marks English as built in', async () => {
+  it('keeps language choices simple without technical cache wording', async () => {
     const { originalFetch } = mockPackApi();
     try {
       renderSettings();
-      expect(await screen.findByText(/English is built in/)).toBeInTheDocument();
+      expect(await screen.findByRole('radio', { name: /English/ })).toBeInTheDocument();
       const english = screen.getByRole('radio', { name: /English/ });
       expect(english).toHaveAttribute('aria-checked', 'true');
-      expect(english.textContent).toMatch(/Built into the app/);
-      expect(screen.getByRole('radio', { name: /O‘zbekcha/ }).textContent).toMatch(/Downloaded on demand from the server/);
+      expect(english.textContent).not.toMatch(/built in|server|cached/i);
+      expect(screen.getByRole('radio', { name: /O‘zbekcha/ }).textContent).not.toMatch(/server|cached|downloaded once/i);
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -70,13 +70,13 @@ describe('language packs in settings', () => {
     const { originalFetch, requests } = mockPackApi();
     try {
       renderSettings();
-      await screen.findByText(/English is built in/);
+      await screen.findByRole('radio', { name: /English/ });
 
       await user.click(screen.getByRole('radio', { name: /O‘zbekcha/ }));
       await waitFor(() => expect(getLocalePackState().active?.id).toBe('uz'));
       expect(requests.some((url) => /\/api\/v1\/locales\/uz$/.test(url))).toBe(true);
       expect(usePreferences.getState().locale).toBe('uz');
-      await waitFor(() => expect(screen.getByRole('radio', { name: /O‘zbekcha/ }).textContent).toMatch(/Downloaded and saved on this device/));
+      await waitFor(() => expect(screen.getByRole('radio', { name: /O‘zbekcha/ }).textContent).toMatch(/Saved on this device/));
 
       // Pack now lives on the device cache: switching away and back uses it.
       const before = requests.length;

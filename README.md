@@ -74,13 +74,15 @@ The complete example is [`server/.env.example`](server/.env.example).
 | `DATABASE_URL` | Yes | PostgreSQL connection URL; include the provider's required TLS options. |
 | `JWT_SECRET` | Yes | At least 32 bytes. Signs access tokens and keys privacy-preserving HMAC identifiers for IP and host-session rate limits. Rotating it invalidates access tokens and changes those pseudonymous identifiers. |
 | `ALLOWED_ORIGINS` | Recommended | Comma-separated, exact browser origins such as `https://quiz.example.com`; do not use `*` with credentialed cookies. Include the local Vite origin during local development. |
-| `TRUST_PROXY_HEADERS` | No (default `false`) | When `false`, rate limits and room bans use the socket peer address. The Gradio Space wrapper sets this to `true` only for the loopback-only Rust child process, and sanitizes the Hugging Face ingress's `X-Forwarded-For` into `CF-Connecting-IP`; direct user-supplied client-IP headers are discarded. Do not enable it in a deployment where clients can reach the Rust listener directly. |
+| `TRUST_PROXY_HEADERS` | No (default `false`) | When `false`, rate limits and room bans use the socket peer address and device country metadata is not read from proxy headers. The Gradio Space wrapper sets this to `true` only for the loopback-only Rust child process, and sanitizes the Hugging Face ingress's `X-Forwarded-For` into `CF-Connecting-IP`; direct user-supplied client-IP headers are discarded. When enabled behind a trusted Cloudflare edge, only `cf-ipcountry` supplies the device's IP-derived country. Do not enable it in a deployment where clients can reach the Rust listener directly. |
 | `IMGBB_API_KEY` | No | Enables server-proxied image uploads. Keep the key in server-side secrets only. |
 | `BIND_ADDR` | No | Listener address; defaults to `0.0.0.0:7860`. |
 | `RUST_LOG` | No | `tracing` filter, for example `info,tower_http=info,sqlx=warn`. |
 | `NODE_ENV` | No | Runtime environment marker. |
 
 `TRUST_PROXY_HEADERS` is an explicit trust boundary, not a convenience switch. Outside the Gradio Space bridge, enable it only when the Rust listener cannot be reached directly and the trusted proxy overwrites the client-IP header. The Space bridge binds Rust to loopback and replaces untrusted client-IP headers before forwarding requests.
+
+The bundled Workers and Gradio proxies strip `CF-IPCountry` and legacy Cloudflare location headers before forwarding to the Hugging Face API; a browser cannot supply a country through those paths. IP-derived country is populated only in a deployment whose trusted Cloudflare edge explicitly overwrites both `CF-Connecting-IP` and `CF-IPCountry` and whose Rust configuration has `TRUST_PROXY_HEADERS=true`. Otherwise the country field remains empty.
 
 ## Seed library
 

@@ -27,5 +27,5 @@ export function ServerWakeNotice() {
     return () => { active = false; if (timer) window.clearTimeout(timer); window.removeEventListener('online', online); };
   }, [attempt]);
   if (state === 'ready') return null;
-  return <div className="wake-notice" role="status"><span className={`wake-led ${state}`}/><div><strong>{state === 'offline' ? t('You’re offline') : t('Waking up the game server…')}</strong><span>{state === 'offline' ? t('Your connection will retry when you are back online.') : t('Free servers can take a little longer after a quiet spell. We’ll reconnect automatically.')}</span></div><Icon name="spark" size={18}/></div>;
+  return <div className="wake-notice" role="status"><span className={`wake-led ${state}`}/><div><strong>{state === 'offline' ? t('You’re offline') : t('common.reconnecting')}</strong>{state === 'offline' && <span>{t('Your connection will retry when you are back online.')}</span>}</div><Icon name="spark" size={18}/></div>;
 }

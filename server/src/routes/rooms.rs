@@ -11,10 +11,12 @@ pub async fn check(State(state): State<AppState>, ConnectInfo(peer): ConnectInfo
     // A whole classroom often shares one NAT address, so allow a burst large enough for every student.
     state.limits.check(&format!("room-check:{ip_hash}"), 180, std::time::Duration::from_secs(60)).await?;
     let room = if payload.pin.len() == 6 && payload.pin.bytes().all(|byte| byte.is_ascii_digit()) { state.rooms.public_info(&payload.pin).await } else { None };
+    let arcade_room = if room.is_none() && payload.pin.len() == 6 && payload.pin.bytes().all(|byte| byte.is_ascii_digit()) { state.arcades.public_info(&payload.pin).await } else { None };
     tokio::time::sleep(std::time::Duration::from_millis(25)).await;
-    Ok(Json(match room {
-        Some(room) => serde_json::json!({"valid": !room.locked && room.state == "lobby", "quizTitle": room.quiz_title}),
-        None => serde_json::json!({"valid": false})
+    Ok(Json(match (room, arcade_room) {
+        (Some(room), _) => serde_json::json!({"valid": !room.locked && room.state == "lobby", "quizTitle": room.quiz_title}),
+        (None, Some(room)) => serde_json::json!({"valid": !room.locked && room.state == "lobby", "quizTitle": room.quiz_title, "gameId": room.game_id}),
+        (None, None) => serde_json::json!({"valid": false})
     }))
 }
 

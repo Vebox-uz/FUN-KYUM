@@ -34,7 +34,6 @@ pub fn router() -> Router<AppState> {
         .route("/images", post(images::upload).layer(DefaultBodyLimit::max(10 * 1024 * 1024)))
         .route("/devices", get(devices::list_devices))
         .route("/devices/:id", axum::routing::delete(devices::revoke_device))
-        .route("/devices/location", post(devices::update_location))
         .route("/devices/sign-out-others", post(devices::sign_out_others))
         .route("/notifications", get(devices::list_notifications))
         .route("/notifications/read-all", post(devices::mark_all_notifications_read))

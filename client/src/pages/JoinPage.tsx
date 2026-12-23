@@ -15,19 +15,19 @@ export default function JoinPage() {
   const [error, setError] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
   useEffect(() => { if (routePin) setPin(routePin.replace(/\D/g, '').slice(0, 6)); }, [routePin]);
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (pin.length !== 6 || busy) return;
+  const openRoom = async (code: string) => {
+    if (code.length !== 6 || busy) return;
     setBusy(true); setError('');
     try {
-      const result = await api.checkRoom(pin);
+      const result = await api.checkRoom(code);
       if (!result.valid) throw new Error(t('join.invalidPin'));
-      navigate(`/play/${pin}`);
+      navigate(result.gameId ? `/games/${result.gameId}/play/${code}` : `/play/${code}`);
     } catch (cause) {
       if (cause instanceof ApiError && cause.status >= 500) setError(t('join.serverWaking'));
       else setError(cause instanceof Error ? cause.message : t('join.checkFailed'));
     } finally { setBusy(false); }
   };
+  const submit = (event: FormEvent) => { event.preventDefault(); void openRoom(pin); };
   return <section className="join-page">
     <Link to="/" className="back-link"><Icon name="back" size={17}/> {t('common.back')}</Link>
     <div className="join-intro">
@@ -50,7 +50,7 @@ export default function JoinPage() {
         setScanOpen(false);
         setPin(found);
         setError('');
-        navigate(`/play/${found}`);
+        void openRoom(found);
       }}
     />
   </section>;

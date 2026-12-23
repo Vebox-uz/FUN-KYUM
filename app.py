@@ -97,6 +97,13 @@ def _filtered_headers(raw_headers: list[tuple[bytes, bytes]]) -> list[tuple[byte
     blocked = HOP_BY_HOP_HEADERS | _connection_tokens(raw_headers) | {
         b"host",
         b"cf-connecting-ip",
+        # This Space is not a Cloudflare edge. Never let a browser supply
+        # edge-derived country or legacy location metadata to the Rust API.
+        b"cf-ipcountry",
+        b"cf-ipcity",
+        b"cf-region",
+        b"cf-latitude",
+        b"cf-longitude",
         b"true-client-ip",
         b"x-forwarded-for",
         b"x-real-ip",

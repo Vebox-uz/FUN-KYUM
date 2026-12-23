@@ -8,7 +8,7 @@ import { loadSeedQuizzes } from '../data/seedLibrary';
 import { getQuizArtwork, isDemoQuiz } from '../data/demoArtwork';
 import { recordDemoQuizPlay, useDemoEngagement } from '../lib/demoEngagement';
 import type { AnswerValue, Quiz, QuizQuestion } from '../types';
-import { Button, Countdown, OptionBadge, RoundSettings } from '../components/UI';
+import { Button, OptionBadge, RoundSettings } from '../components/UI';
 import { CelebrationBurst } from '../components/Celebration';
 import { ProgressiveImage } from '../components/Media';
 import { usePrefetchImage } from '../lib/images';
@@ -60,6 +60,12 @@ export default function SoloPage() {
       setRoundCount((prev) => (prev > 0 && prev <= allQuestions.length ? prev : allQuestions.length));
     }
   }, [allQuestions.length]);
+
+  // Savol almashganda eskisi sklroll pozitsiyasi qolmasin.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [phase, index]);
 
   const questions = phase === 'playing' ? roundQuestions : allQuestions;
   const question = questions[index];
@@ -197,7 +203,7 @@ export default function SoloPage() {
       </div>
     </header>
     <div className="solo-progress"><span style={{ width: `${progress}%` }}/></div>
-    <div className="solo-question-head"><div><span className="eyebrow">{quiz.title}</span><h1>{t('Question')} {index + 1}<span> / {questions.length}</span></h1></div><Countdown endsAt={null}/></div>
+    <div className="solo-question-head"><div><span className="eyebrow">{quiz.title}</span><h1>{t('Question')} {index + 1}<span> / {questions.length}</span></h1></div></div>
     <div className={`solo-question-card ${checked ? (correct ? 'card-correct' : 'card-wrong') : ''}`}><p className="question-prompt">{question.prompt}</p>{question.imageUrl && <ProgressiveImage className="solo-image" src={question.imageUrl} thumbSrc={question.imageThumbUrl} alt={t('Question illustration')} priority/>}
       {(question.type === 'multiple_choice' || question.type === 'image' || question.type === 'true_false') && <div className="answer-grid solo-answer-grid">{question.options?.map((option, optionIndex) => <button key={option.id} className={`answer-button option-color-${optionIndex} ${answer === option.id ? 'answer-selected' : ''} ${checked ? option.id === question.answer ? 'answer-correct' : answer === option.id ? 'answer-wrong' : 'answer-dim' : ''}`} onClick={() => !checked && setAnswer(option.id)} disabled={checked}><OptionBadge index={optionIndex} shape={option.shape}/><span>{option.text}</span>{checked && option.id === question.answer && <Icon name="check"/>}</button>)}</div>}
       {question.type === 'multi_select' && <div className="answer-grid solo-answer-grid">{question.options?.map((option, optionIndex) => {
@@ -208,7 +214,7 @@ export default function SoloPage() {
       {question.type === 'type_answer' && <label className="solo-input-label">{t('Your answer')}<input autoFocus value={typeof answer === 'string' ? answer : ''} onChange={(event) => setAnswer(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') submit(); }} disabled={checked} placeholder={t('Type it out…')} maxLength={120}/></label>}
       {question.type === 'number_guess' && <label className="solo-input-label">{t('Your number')}<input type="number" value={typeof answer === 'number' ? answer : ''} onChange={(event) => setAnswer(event.target.value === '' ? null : Number(event.target.value))} disabled={checked} placeholder={t('Make a guess')}/></label>}
       {checked && <div className={`solo-feedback ${correct ? 'feedback-correct' : 'feedback-wrong'}`} role="status"><Icon name={correct ? 'check' : 'info'}/><div><strong>{correct ? (streak >= 3 ? `On fire! ${streak} in a row.` : t('Nailed it.')) : t('Not quite, now you know.')}</strong><span>{question.explanation || correctAnswer(question)}</span></div></div>}
-      <div className="solo-question-actions">{checked ? <Button onClick={next}>{index + 1 === questions.length ? t('See your score') : t('Next question')} <Icon name="arrow"/></Button> : <Button disabled={!selectionReady} onClick={submit}>{t('Check answer')} <Icon name="arrow"/></Button>}<span><Icon name="clock" size={15}/> {t('No timer in practice')}</span></div>
+      <div className="solo-question-actions">{checked ? <Button onClick={next}>{index + 1 === questions.length ? t('See your score') : t('Next question')} <Icon name="arrow"/></Button> : <Button disabled={!selectionReady} onClick={submit}>{t('Check answer')} <Icon name="arrow"/></Button>}</div>
     </div>
   </section>;
 }

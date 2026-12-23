@@ -1,6 +1,7 @@
 export const en = {
   'nav.discover': 'Discover',
   'nav.create': 'Create',
+  'nav.join': 'Join a game',
   'nav.myQuizzes': 'My quizzes',
   'nav.teacher': 'Teacher',
   'nav.homework': 'Homework',
@@ -90,6 +91,16 @@ export const en = {
   'join.invalidPin': 'That PIN is not active. Check the screen and try again.',
   'join.serverWaking': 'The game server is waking up. Try again in a few seconds.',
   'join.checkFailed': 'Could not check that PIN.',
+
+  'devices.country': 'Country (IP)',
+  'mistake.hangman': 'The word is playing hide-and-seek!',
+  'mistake.wordScramble': 'Those letters refused to line up!',
+  'mistake.memoryMatch': 'Not a pair — the cards are teasing us!',
+  'mistake.tugOfWar': 'The rope pulled the other way!',
+  'mistake.trueFalseRush': 'The streak took an unexpected detour!',
+  'mistake.drawGuess': 'Our masterpieces need a little more practice!',
+  'mistake.jeopardy': 'A trap! Even the board can be tricky!',
+  'mistake.encouragement': 'Every guess makes the next one better.',
 
   'scan.title': 'Scan the room code',
   'scan.body': 'Point your camera at the QR code on the host screen.',
